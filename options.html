@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabTidy Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" width="28" height="28" class="brand-icon">
+        <div>
+          <h1>TabTidy Options</h1>
+          <p class="subtitle">Custom rules, category appearance, learned preferences, and optional Deep Classify. Everything is stored locally on this device.</p>
+        </div>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+    </header>
+
+    <section id="suggestions-section" class="card" hidden>
+      <h2>Suggested Sites</h2>
+      <p class="hint">These domains appeared in 3 or more tidy sessions without a matching category.</p>
+      <div id="suggestions-list" class="stack"></div>
+    </section>
+
+    <section class="card">
+      <h2>Custom Rules</h2>
+      <p class="hint">
+        Checked in priority order before anything built in: <strong>Domain contains</strong> → <strong>URL path contains</strong> → <strong>Title contains</strong>.
+        Two worked SharePoint examples are pre-filled below — edit or delete them anytime.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule-block">
+          <h3>Domain contains → Category</h3>
+          <form class="inline-form" data-rule-type="domain">
+            <input type="text" class="input pattern-input" placeholder="e.g. intranet.company.com" required>
+            <select class="input category-select"></select>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <ul id="rules-domain" class="rule-list"></ul>
+        </div>
+
+        <div class="rule-block">
+          <h3>URL path contains → Category</h3>
+          <form class="inline-form" data-rule-type="path">
+            <input type="text" class="input pattern-input" placeholder="e.g. /Recordings/" required>
+            <select class="input category-select"></select>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <ul id="rules-path" class="rule-list"></ul>
+        </div>
+
+        <div class="rule-block">
+          <h3>Title contains → Category</h3>
+          <form class="inline-form" data-rule-type="title">
+            <input type="text" class="input pattern-input" placeholder="e.g. Contoso Intranet" required>
+            <select class="input category-select"></select>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <ul id="rules-title" class="rule-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Categories</h2>
+      <p class="hint">Customize each category's emoji and tab-group colour, or add your own categories (emoji is auto-picked from keywords if left blank).</p>
+      <form id="add-category-form" class="inline-form add-category-form">
+        <input id="new-cat-name" type="text" class="input" placeholder="New category name (e.g. Gaming, Recipes)" required>
+        <input id="new-cat-emoji" type="text" class="input emoji-input" placeholder="Auto" maxlength="8" title="Leave blank to auto-pick emoji">
+        <select id="new-cat-color" class="input color-select"></select>
+        <button type="submit" class="btn btn-primary">Add category</button>
+      </form>
+      <div id="categories-list" class="categories-table"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-row">
+        <div>
+          <h2>Learned Rules</h2>
+          <p class="hint">Created automatically when you drag a tab out of a TabTidy group into a different group (or ungroup it). Stored only in <code>chrome.storage.local</code>.</p>
+        </div>
+        <button id="btn-reset-learned" type="button" class="btn btn-danger">Reset everything learned</button>
+      </div>
+      <div id="learned-empty" class="empty-note">No learned rules yet. Drag any tab between groups after tidying to teach TabTidy.</div>
+      <ul id="learned-list" class="rule-list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-row">
+        <div>
+          <h2>Deep Classify (Optional)</h2>
+          <p class="hint">
+            When enabled, TabTidy requests optional permission for Microsoft 365 domains
+            (<code>*.sharepoint.com</code>, <code>*.office.com</code>, <code>*.microsoft.com</code>)
+            to read <strong>page titles, standard meta tags, and SharePoint site/list names</strong> (<code>_spPageContextInfo</code>) during tidying.
+            It never reads page body content, never modifies pages, and never sends data off your machine. TabTidy works fully without it.
+          </p>
+        </div>
+        <label class="switch-wrap">
+          <input id="chk-deep-classify" type="checkbox">
+          <span class="switch-label">Enable Deep Classify</span>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <script src="classifier.js"></script>
+  <script src="storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

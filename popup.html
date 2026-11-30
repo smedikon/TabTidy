@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabTidy</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon16.png" alt="" class="brand-icon" width="16" height="16">
+        <h1 class="brand-title">TabTidy</h1>
+      </div>
+      <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; Custom Rules" aria-label="Open options">⚙️</button>
+    </header>
+
+    <div id="unsupported-banner" class="banner banner-error" hidden>
+      Tab groups are unavailable in this browser or window. Duplicate closing and tab parking still work.
+    </div>
+
+    <div class="actions">
+      <button id="btn-tidy" class="btn btn-primary" type="button">Tidy tabs</button>
+      <button id="btn-duplicates" class="btn btn-secondary" type="button">Close duplicates</button>
+      <button id="btn-park" class="btn btn-secondary" type="button">Park inactive tabs</button>
+    </div>
+
+    <div class="group-actions" role="group" aria-label="Group controls">
+      <button id="btn-expand-all" class="btn btn-ghost" type="button">Expand all</button>
+      <button id="btn-collapse-all" class="btn btn-ghost" type="button">Collapse all</button>
+      <button id="btn-ungroup-all" class="btn btn-ghost" type="button">Ungroup all</button>
+    </div>
+
+    <label class="checkbox-row">
+      <input id="chk-collapse" type="checkbox">
+      <span>Collapse groups I'm not in</span>
+    </label>
+
+    <section id="suggestions-section" class="suggestions" hidden>
+      <div class="suggestions-heading">Suggested sites</div>
+      <div id="suggestions-list" class="suggestions-list"></div>
+    </section>
+
+    <div id="status-line" class="status-line" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <a id="link-options" href="#" class="footer-link">Rules &amp; settings</a>
+    </footer>
+  </div>
+
+  <script src="classifier.js"></script>
+  <script src="storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
