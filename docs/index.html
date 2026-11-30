@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabTidy Documentation — Chrome &amp; Edge Tab Organizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Crect x='12' y='15' width='40' height='9' rx='4' fill='%2360a5fa'/%3E%3Crect x='12' y='28' width='40' height='9' rx='4' fill='%23facc15'/%3E%3Crect x='12' y='41' width='40' height='9' rx='4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#overview" class="brand">
+        <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#4f46e5"/>
+          <rect x="12" y="15" width="40" height="9" rx="4" fill="#60a5fa"/>
+          <rect x="12" y="28" width="40" height="9" rx="4" fill="#facc15"/>
+          <rect x="12" y="41" width="40" height="9" rx="4" fill="#34d399"/>
+        </svg>
+        <span>TabTidy Docs</span>
+        <span class="brand-badge">MV3 · Chrome &amp; Edge</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="README.md" class="btn btn-sm">Markdown Guide</a>
+        <a href="https://github.com/smedikon/TabTidy" class="btn btn-sm" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <button id="theme-toggle" class="btn btn-sm" type="button">Theme: Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="nav-title">Documentation</p>
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#overview">Overview &amp; Simulator</a></li>
+        <li><a class="nav-link" href="#install">Chrome &amp; Edge Install</a></li>
+        <li><a class="nav-link" href="#features">Features &amp; Shortcuts</a></li>
+        <li><a class="nav-link" href="#categories">20 Built-in Categories</a></li>
+        <li><a class="nav-link" href="#examples">Usage Examples</a></li>
+        <li><a class="nav-link" href="#learning">Learning &amp; Custom Rules</a></li>
+        <li><a class="nav-link" href="#privacy">Permissions &amp; Privacy</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <section id="overview" class="section hero">
+        <div class="pill-row">
+          <span class="pill">Google Chrome &amp; Microsoft Edge</span>
+          <span class="pill">Manifest V3</span>
+          <span class="pill">Zero Build Step</span>
+          <span class="pill">100% Local Storage</span>
+          <span class="pill">Zero Network Calls</span>
+        </div>
+        <h1>Organize, deduplicate, and park browser tabs — and teach it as you go.</h1>
+        <p class="lead">
+          TabTidy sorts open tabs in your current window into named, coloured, emoji-prefixed tab groups,
+          closes duplicate URLs, parks inactive background tabs to free memory, lets you expand, collapse,
+          or ungroup everything at once, and learns from your manual corrections locally.
+        </p>
+
+        <h3>Interactive TabTidy Simulator</h3>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:13.5px;">
+          Try clicking the buttons in the simulated popup below, or move an <code>🔖 Other</code> tab into
+          <code>✉️ Email</code> to watch TabTidy learn for the next tidy run.
+        </p>
+
+        <div class="sim-grid">
+          <div class="browser-mock">
+            <div class="browser-chrome">
+              <div class="window-dots"><span></span><span></span><span></span></div>
+              <div class="browser-caption">Simulated Current Window</div>
+              <button id="sim-reset" class="btn btn-sm" type="button">Reset demo tabs</button>
+            </div>
+            <div id="sim-tab-strip" class="tab-strip"></div>
+          </div>
+
+          <div class="popup-mock">
+            <div class="popup-mock-head">
+              <span>TabTidy</span>
+              <span style="font-size:12px;color:var(--muted);">Popup</span>
+            </div>
+            <div class="popup-btn-stack">
+              <button id="sim-tidy" class="btn btn-primary" type="button">Tidy tabs</button>
+              <button id="sim-dups" class="btn" type="button">Close duplicates</button>
+              <button id="sim-park" class="btn" type="button">Park inactive tabs</button>
+            </div>
+            <div class="popup-btn-row">
+              <button id="sim-expand" class="btn" type="button">Expand all</button>
+              <button id="sim-collapse" class="btn" type="button">Collapse all</button>
+              <button id="sim-ungroup" class="btn" type="button">Ungroup all</button>
+            </div>
+            <label class="sim-check">
+              <input id="sim-collapse-inactive" type="checkbox">
+              <span>Collapse groups I'm not in</span>
+            </label>
+            <div id="sim-status" class="sim-status">Ready — click "Tidy tabs" to group tabs.</div>
+            <div id="sim-learned" class="sim-learned-note">Learned rules: none yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" class="section">
+        <h2>Installation (Google Chrome &amp; Microsoft Edge)</h2>
+        <p class="lead">TabTidy runs from the exact same unpacked folder in both Google Chrome and Microsoft Edge — no build step or bundler required.</p>
+
+        <div class="callout" style="margin-bottom:16px;">
+          <strong>Preparing the folder:</strong> Clone the repository (<code>git clone https://github.com/smedikon/TabTidy.git</code>) or download &amp; extract it to a permanent folder on disk where <code>manifest.json</code> sits directly inside <code>TabTidy/</code>. Keep that folder in place while the unpacked extension is loaded.
+        </div>
+
+        <div class="card-grid-2">
+          <div class="card">
+            <h3>Google Chrome</h3>
+            <ol class="steps-list">
+              <li>Open <code>chrome://extensions</code> in your Chrome address bar.</li>
+              <li>Turn on <strong>Developer mode</strong> (toggle in the top-right corner).</li>
+              <li>Click <strong>Load unpacked</strong> (top-left).</li>
+              <li>Select the <code>TabTidy</code> folder containing <code>manifest.json</code>.</li>
+              <li>Click the <strong>Extensions</strong> puzzle icon in the toolbar and click <strong>Pin</strong> next to <strong>TabTidy</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h3>Microsoft Edge</h3>
+            <ol class="steps-list">
+              <li>Open <code>edge://extensions</code> in your Edge address bar.</li>
+              <li>Turn on <strong>Developer mode</strong> (toggle in the left sidebar or top-right).</li>
+              <li>Click <strong>Load unpacked</strong>.</li>
+              <li>Select the exact same <code>TabTidy</code> folder.</li>
+              <li>Click the <strong>Extensions</strong> icon in the toolbar and click the eye (<strong>Show in toolbar</strong>) icon next to <strong>TabTidy</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <h2>Features &amp; Keyboard Shortcuts</h2>
+        <div class="card-grid-3" style="margin-bottom:20px;">
+          <div class="card">
+            <h3>Tidy tabs</h3>
+            <p>Groups every ungrouped, non-pinned, non-internal tab in the current window by strict signal priority. Reuses existing groups with matching titles and leaves already-grouped tabs alone.</p>
+          </div>
+          <div class="card">
+            <h3>Close duplicates</h3>
+            <p>Normalizes URLs (lowercasing host, stripping trailing slashes, <code>#fragments</code>, <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) while preserving real query parameters. Keeps <strong>pinned → active → leftmost</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Park inactive tabs</h3>
+            <p>Unloads background tabs via <code>chrome.tabs.discard</code> to free RAM without closing them. Never parks active, pinned, audible, or unsaved-form tabs (e.g. leading <code>●</code> or <code>(unsaved)</code>).</p>
+          </div>
+          <div class="card">
+            <h3>Group controls</h3>
+            <p>One-click <strong>Expand all</strong>, <strong>Collapse all</strong>, and <strong>Ungroup all</strong> buttons in the popup, plus a remembered <strong>Collapse groups I'm not in</strong> toggle.</p>
+          </div>
+          <div class="card">
+            <h3>Smart sub-grouping</h3>
+            <p>4+ tabs from the same SharePoint site form <code>🗂️ &lt;Site name&gt;</code>; 4+ tabs from one GitHub/GitLab/Bitbucket repo form <code>💻 &lt;repo&gt;</code>; 4+ tabs in <code>🔖 Other</code> from one site get their own auto-emoji group.</p>
+          </div>
+          <div class="card">
+            <h3>SharePoint &amp; M365 aware</h3>
+            <p>Distinguishes documents (<code>.docx</code>, <code>/Shared Documents/</code>), meeting recordings (<code>stream.aspx</code>, <code>/Recordings/</code>, timestamps), and team sites (<code>/SitePages/</code>, <code>&lt;List&gt; - &lt;Site&gt;</code>).</p>
+          </div>
+        </div>
+
+        <h3>Keyboard Shortcuts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Windows / Linux</th>
+                <th>macOS</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>tidy-tabs</code></td>
+                <td><code>Ctrl+Shift+Y</code></td>
+                <td><code>Command+Shift+Y</code></td>
+                <td>Classify and group ungrouped tabs in current window</td>
+              </tr>
+              <tr>
+                <td><code>close-duplicates</code></td>
+                <td><code>Ctrl+Shift+U</code></td>
+                <td><code>Command+Shift+U</code></td>
+                <td>Close normalized duplicate tabs</td>
+              </tr>
+              <tr>
+                <td><code>park-inactive</code></td>
+                <td><code>Ctrl+Shift+H</code></td>
+                <td><code>Command+Shift+H</code></td>
+                <td>Unload eligible inactive background tabs</td>
+              </tr>
+              <tr>
+                <td><code>expand-all</code></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td>Expand all tab groups in current window</td>
+              </tr>
+              <tr>
+                <td><code>collapse-all</code></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td>Collapse all tab groups in current window</td>
+              </tr>
+              <tr>
+                <td><code>ungroup-all</code></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td><em>Unbound (customizable)</em></td>
+                <td>Ungroup all tabs in current window</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:13px;">
+          Rebind or assign any shortcut at <code>chrome://extensions/shortcuts</code> (Chrome) or <code>edge://extensions/shortcuts</code> (Edge).
+        </p>
+      </section>
+
+      <section id="categories" class="section">
+        <h2>20 Built-in Categories</h2>
+        <p class="lead">
+          Each category ships with at least 12 seeded domains in <code>classifier.js</code> and uses exact Chromium tab-group colour names. All emojis and colours can be customized in Options.
+        </p>
+        <div id="categories-grid" class="cat-grid"></div>
+      </section>
+
+      <section id="examples" class="section">
+        <h2>Step-by-Step Usage Examples</h2>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="example-card">
+            <h3>Example 1: Tidying everyday tabs alongside pinned &amp; internal pages</h3>
+            <div class="example-cols">
+              <div class="example-box">
+                <strong>Before (Open Tabs)</strong>
+                <ul>
+                  <li>Pinned: Google Calendar</li>
+                  <li><code>chrome://extensions</code> (internal page)</li>
+                  <li><code>mail.google.com</code> — Inbox</li>
+                  <li><code>docs.google.com</code> — Q4 Plan</li>
+                  <li><code>youtube.com/watch?v=...</code></li>
+                  <li><code>x.com/home</code>, <code>amazon.com/dp/...</code>, <code>slickdeals.net/f/...</code></li>
+                </ul>
+              </div>
+              <div class="example-box">
+                <strong>After clicking "Tidy tabs"</strong>
+                <ul>
+                  <li>Status: <code>Grouped 6 tabs into 6 groups</code></li>
+                  <li>Pinned tab &amp; <code>chrome://extensions</code> stay untouched and ungrouped</li>
+                  <li>Created groups: <code>✉️ Email</code> (blue), <code>📄 Documents &amp; Office</code> (cyan), <code>🎬 Video &amp; Streaming</code> (red), <code>💬 Social</code> (pink), <code>🛒 Shopping</code> (orange), <code>🏷️ Deals</code> (green)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-card">
+            <h3>Example 2: SharePoint &amp; Microsoft 365 tenant classification</h3>
+            <div class="example-cols">
+              <div class="example-box">
+                <strong>Before (Same <code>*.sharepoint.com</code> host)</strong>
+                <ul>
+                  <li><code>Q4_Budget_Report.xlsx - Project Apollo</code></li>
+                  <li><code>Weekly Sync-20261115_140000-Meeting Recording.mp4</code></li>
+                  <li>5 pages from one team site: <code>Home</code>, <code>News</code>, <code>Tasks</code>, <code>Calendar</code>, <code>Team Directory - Project Apollo</code></li>
+                </ul>
+              </div>
+              <div class="example-box">
+                <strong>After clicking "Tidy tabs"</strong>
+                <ul>
+                  <li><code>Q4_Budget_Report.xlsx</code> → <code>📄 Documents &amp; Office</code></li>
+                  <li><code>Weekly Sync...mp4</code> → <code>🎥 Meetings &amp; Recordings</code></li>
+                  <li>5 team site tabs → smart sub-group <code>🗂️ Project Apollo</code> (yellow)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-card">
+            <h3>Example 3: Deduplicating tracking-parameter URLs</h3>
+            <div class="example-cols">
+              <div class="example-box">
+                <strong>Before</strong>
+                <ul>
+                  <li>Tab 1: <code>https://example.com/post?utm_source=digest#top</code></li>
+                  <li>Tab 2 (active): <code>https://Example.COM/post/</code></li>
+                  <li>Tab 3: <code>https://example.com/post?fbclid=xyz</code></li>
+                  <li>Tab 4: <code>https://example.com/post?page=2</code></li>
+                </ul>
+              </div>
+              <div class="example-box">
+                <strong>After clicking "Close duplicates"</strong>
+                <ul>
+                  <li>Status: <code>Closed 2 duplicates</code></li>
+                  <li>Tab 2 (active) and Tab 4 (<code>?page=2</code>) remain open</li>
+                  <li>Tabs 1 and 3 are closed automatically</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-card">
+            <h3>Example 4: Parking inactive tabs without losing unsaved work</h3>
+            <div class="example-cols">
+              <div class="example-box">
+                <strong>Before</strong>
+                <ul>
+                  <li>Background article tab (inactive, silent)</li>
+                  <li>Active tab, pinned tab, YouTube tab playing audio</li>
+                  <li><code>● Compose Mail</code> and <code>Timesheet (unsaved)</code></li>
+                </ul>
+              </div>
+              <div class="example-box">
+                <strong>After clicking "Park inactive tabs"</strong>
+                <ul>
+                  <li>Status: <code>Parked 1 tab</code></li>
+                  <li>Background article is discarded from memory until clicked</li>
+                  <li>Active, pinned, audible, <code>●</code>, and <code>(unsaved)</code> tabs stay loaded</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-card">
+            <h3>Example 5: Teaching TabTidy via drag-and-drop &amp; frequent strangers</h3>
+            <div class="example-cols">
+              <div class="example-box">
+                <strong>Drag Learning</strong>
+                <ul>
+                  <li>An unknown domain <code>myportal.example</code> lands in <code>🔖 Other</code>.</li>
+                  <li>Drag it into <code>✉️ Email</code>; TabTidy records <code>myportal.example → email</code> locally.</li>
+                  <li>Future tabs from <code>myportal.example</code> tidy directly into <code>✉️ Email</code>.</li>
+                </ul>
+              </div>
+              <div class="example-box">
+                <strong>3-Session Suggestions</strong>
+                <ul>
+                  <li>If an unmatched domain appears in <code>🔖 Other</code> across <strong>3 tidy sessions</strong>, the popup shows: <em>"You open &lt;domain&gt; a lot — which category?"</em></li>
+                  <li>Pick a category and click <strong>Assign</strong> to save a permanent rule.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="learning" class="section">
+        <h2>Classification Priority, Learning &amp; Custom Rules</h2>
+        <p class="lead">Signals are evaluated top-to-bottom — the first matching signal wins:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Signal</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1</strong></td>
+                <td>User Custom Rules</td>
+                <td>Options page rules checked in order: <code>Domain contains</code> → <code>URL path contains</code> → <code>Title contains</code>. Ships with 2 editable SharePoint examples.</td>
+              </tr>
+              <tr>
+                <td><strong>2</strong></td>
+                <td>Learned Rules</td>
+                <td>Created automatically when you drag a tab out of a TabTidy group into another group (or ungrouped). Deletable individually or via <em>Reset everything learned</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>3</strong></td>
+                <td>Domain Rules</td>
+                <td>Built-in table at the top of <code>classifier.js</code> (longest host match wins, e.g. <code>music.youtube.com</code> beats <code>youtube.com</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>4</strong></td>
+                <td>URL Path Patterns</td>
+                <td>SharePoint paths (<code>/Recordings/</code>, <code>stream.aspx</code>, <code>/Shared Documents/</code>, <code>/SitePages/</code>), <code>/deals/</code>, <code>/recipes/</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>5</strong></td>
+                <td>Tab Title Keywords</td>
+                <td>Office extensions, meeting recording date/time stamps, and SharePoint <code>&lt;List/Library&gt; - &lt;Site&gt;</code> patterns.</td>
+              </tr>
+              <tr>
+                <td><strong>6</strong></td>
+                <td>Page Metadata</td>
+                <td>Only active when <strong>Deep Classify</strong> is enabled in Options (<code>window._spPageContextInfo</code> &amp; standard <code>&lt;meta&gt;</code> tags).</td>
+              </tr>
+              <tr>
+                <td><strong>7</strong></td>
+                <td>Fallback</td>
+                <td>Unmatched tabs go into <code>🔖 Other</code> so nothing is silently left ungrouped.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="privacy" class="section">
+        <h2>Permissions &amp; Privacy</h2>
+        <p class="lead">TabTidy keeps permissions minimal and stores everything strictly on your machine in <code>chrome.storage.local</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>When Requested</th>
+                <th>Why It Is Needed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>tabs</code>, <code>tabGroups</code>, <code>storage</code></td>
+                <td>On install (base)</td>
+                <td>Read tab URLs/titles, create/update/collapse/ungroup tab groups, discard inactive tabs, and save rules locally. Zero host permissions required.</td>
+              </tr>
+              <tr>
+                <td><code>scripting</code> + <code>*.sharepoint.com</code>, <code>*.office.com</code>, <code>*.microsoft.com</code></td>
+                <td>Optional — only if you enable <strong>Deep Classify</strong> in Options</td>
+                <td>Reads only page titles, standard <code>&lt;meta&gt;</code> tags, and SharePoint <code>_spPageContextInfo</code> site/list names on demand during tidying. Never reads document body content and never sends data anywhere.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>TabTidy — Manifest V3 extension for Google Chrome &amp; Microsoft Edge.</span>
+        <span><a href="README.md">View Markdown Docs</a> · <a href="https://github.com/smedikon/TabTidy" target="_blank" rel="noreferrer">GitHub Repository</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 TabTidy is a lightweight, zero-dependency Manifest V3 browser extension for **Google Chrome** and **Microsoft Edge** (from the exact same codebase). It organizes open tabs into named, coloured, emoji-prefixed tab groups, closes duplicate tabs, parks inactive tabs to save memory, lets you expand/collapse/ungroup all groups at once, and learns from your manual corrections — 100% locally on your machine.
 
+> **Full Documentation & Interactive Simulator**: Browse the [TabTidy Documentation Portal](./docs/README.md) on GitHub or open [docs/index.html](./docs/index.html) locally in Chrome/Edge for step-by-step installation, usage examples, and an interactive tab-tidying simulator.
+
 ---
 
 ## ASSUMPTIONS
