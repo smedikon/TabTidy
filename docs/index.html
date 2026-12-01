@@ -80,20 +80,22 @@
               <span style="font-size:12px;color:var(--muted);">Popup</span>
             </div>
             <div class="popup-btn-stack">
-              <button id="sim-tidy" class="btn btn-primary" type="button">Tidy tabs</button>
-              <button id="sim-dups" class="btn" type="button">Close duplicates</button>
-              <button id="sim-park" class="btn" type="button">Park inactive tabs</button>
+              <button id="sim-tidy" class="btn btn-primary" type="button">Tidy now</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button id="sim-park" class="btn" type="button">Park inactive</button>
+                <button id="sim-dups" class="btn" type="button">Close duplicates</button>
+              </div>
             </div>
             <div class="popup-btn-row">
-              <button id="sim-expand" class="btn" type="button">Expand all</button>
-              <button id="sim-collapse" class="btn" type="button">Collapse all</button>
-              <button id="sim-ungroup" class="btn" type="button">Ungroup all</button>
+              <button id="sim-expand" class="btn" type="button">Expand</button>
+              <button id="sim-collapse" class="btn" type="button">Collapse</button>
+              <button id="sim-ungroup" class="btn" type="button">Ungroup</button>
             </div>
             <label class="sim-check">
               <input id="sim-collapse-inactive" type="checkbox">
               <span>Collapse groups I'm not in</span>
             </label>
-            <div id="sim-status" class="sim-status">Ready — click "Tidy tabs" to group tabs.</div>
+            <div id="sim-status" class="sim-status">Ready — click "Tidy now" to group tabs.</div>
             <div id="sim-learned" class="sim-learned-note">Learned rules: none yet.</div>
           </div>
         </div>
@@ -136,7 +138,7 @@
         <h2>Features &amp; Keyboard Shortcuts</h2>
         <div class="card-grid-3" style="margin-bottom:20px;">
           <div class="card">
-            <h3>Tidy tabs</h3>
+            <h3>Tidy now</h3>
             <p>Groups every ungrouped, non-pinned, non-internal tab in the current window by strict signal priority. Reuses existing groups with matching titles and leaves already-grouped tabs alone.</p>
           </div>
           <div class="card">
@@ -144,12 +146,12 @@
             <p>Normalizes URLs (lowercasing host, stripping trailing slashes, <code>#fragments</code>, <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) while preserving real query parameters. Keeps <strong>pinned → active → leftmost</strong>.</p>
           </div>
           <div class="card">
-            <h3>Park inactive tabs</h3>
+            <h3>Park inactive</h3>
             <p>Unloads background tabs via <code>chrome.tabs.discard</code> to free RAM without closing them. Never parks active, pinned, audible, or unsaved-form tabs (e.g. leading <code>●</code> or <code>(unsaved)</code>).</p>
           </div>
           <div class="card">
-            <h3>Group controls</h3>
-            <p>One-click <strong>Expand all</strong>, <strong>Collapse all</strong>, and <strong>Ungroup all</strong> buttons in the popup, plus a remembered <strong>Collapse groups I'm not in</strong> toggle.</p>
+            <h3>Expandable group list</h3>
+            <p>Inspect each group's colour chip, emoji, and tabular tab count; expand rows for favicons and drag-to-learn handles, or click <strong>Expand</strong>, <strong>Collapse</strong>, and <strong>Ungroup</strong>.</p>
           </div>
           <div class="card">
             <h3>Smart sub-grouping</h3>

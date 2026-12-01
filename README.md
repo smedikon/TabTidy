@@ -58,18 +58,21 @@ TabTidy is a lightweight, zero-dependency Manifest V3 browser extension for **Go
 
 The extension works identically in both Google Chrome and Microsoft Edge:
 
-1. **Open the popup**: Click the **TabTidy** icon in your browser toolbar (or trigger any action directly via keyboard shortcut).
-2. **Tidy tabs**: Click **Tidy tabs** to classify every ungrouped tab in the current window into named, coloured, emoji-prefixed tab groups.
+1. **Open the popup**: Click the **TabTidy** icon in your browser toolbar (or trigger any action directly via keyboard shortcut). The header shows a live window count (`X open tabs · Y duplicates`).
+2. **Tidy now**: Click **Tidy now** (the primary button, showing the number of ungrouped tabs ready to sort) to classify every ungrouped tab in the current window into named, coloured, emoji-prefixed tab groups.
    - Pinned tabs and browser-internal pages (`chrome://`, `edge://`, `about:`) are safely skipped.
    - Tabs already inside a group stay where they are, and existing groups with matching titles are reused rather than duplicated.
-3. **Close duplicates**: Click **Close duplicates** to close duplicate tabs with matching normalized URLs (ignoring `#fragments`, trailing slashes, `utm_*`, `fbclid`, `gclid`, and other tracking parameters while keeping distinct query parameters). If a copy is pinned it is kept first, otherwise the active copy, otherwise the leftmost tab.
-4. **Park inactive tabs**: Click **Park inactive tabs** to unload background tabs (`chrome.tabs.discard`) and free memory without closing them. Active tabs, pinned tabs, tabs playing audio, already-discarded tabs, internal pages, and tabs with unsaved-form indicators in their titles (such as a leading `●` or `(unsaved)`) are never parked.
-5. **Group controls (Expand all / Collapse all / Ungroup all)**: Use the three buttons directly under the main actions to **Expand all** tab groups, **Collapse all** tab groups, or **Ungroup all** tabs in the current window at once. *(Note: Chromium keeps a group containing the currently focused active tab open if you try to collapse it, or collapses all other groups.)*
-6. **Collapse groups I'm not in**: Check **Collapse groups I'm not in** to automatically collapse every group except the one containing your active tab whenever you tidy or toggle the setting. Your choice is remembered between sessions.
-7. **Teach TabTidy as you browse**:
-   - **Drag learning**: After tidying, if you drag a tab from one group into another (for example, moving a tab out of `🔖 Other` into `✉️ Email`), TabTidy remembers that domain and sends it straight to that category next time. Dragging a single tab out of all groups teaches TabTidy to leave that domain ungrouped (while clicking **Ungroup all** never creates learned rules).
-   - **Frequent stranger suggestions**: When an unmatched site lands in `🔖 Other` across **3 or more** tidy sessions, a suggestion card appears in the popup (`"You open <domain> a lot — which category?"`) with a dropdown and **Assign** button.
-8. **Open Options & Custom Rules**: Click the **⚙️** icon or **Rules & settings** in the popup (or right-click the TabTidy toolbar icon and choose **Options** in Chrome / **Extension options** in Edge) to manage custom rules, customize category emojis and colours, inspect or delete learned rules, reset everything learned, or enable optional **Deep Classify**.
+3. **Park inactive & Close duplicates**: Use the two quieter action buttons beneath **Tidy now** (each displays its live count when nonzero):
+   - **Park inactive**: Unloads background tabs (`chrome.tabs.discard`) to free memory without closing them. Active tabs, pinned tabs, tabs playing audio, already-discarded tabs, internal pages, and tabs with unsaved-form indicators in their titles (such as a leading `●` or `(unsaved)`) are never parked.
+   - **Close duplicates**: Closes duplicate tabs with matching normalized URLs (ignoring `#fragments`, trailing slashes, `utm_*`, `fbclid`, `gclid`, and other tracking parameters while keeping distinct query parameters). If a copy is pinned it is kept first, otherwise the active copy, otherwise the leftmost tab.
+4. **Browse & manage your Groups**:
+   - Click any group row in the popup's **Groups** list to expand it and inspect the tabs inside (favicon + title; click a tab to switch directly to it).
+   - Hover or focus a group row for per-group **Collapse/Expand** and **Ungroup** actions, or use **Expand**, **Collapse**, and **Ungroup** in the toolbar to act on all groups at once.
+   - Toggle **Collapse groups I'm not in** beneath the group list to automatically collapse every group except the one containing your active tab whenever you tidy or switch it on.
+5. **Teach TabTidy as you browse**:
+   - **Drag learning**: Drag any expanded tab row onto another group row in the popup (or use the row's **Move…** menu, or drag tabs directly in the browser tab strip). TabTidy remembers that domain and sends it straight to that category next time. Dragging a single tab out of all groups teaches TabTidy to leave that domain ungrouped (while clicking **Ungroup** never creates learned rules).
+   - **Frequent stranger suggestions**: When an unmatched site lands in `🔖 Other` across **3 or more** tidy sessions, a suggestion card appears above the group list (`"Opened across N tidy sessions — assign a group?"`) with **Accept** and **Dismiss** buttons.
+6. **Open Settings**: Click the **settings sliders icon** in the top-right corner of the popup (or right-click the TabTidy toolbar icon and choose **Options** in Chrome / **Extension options** in Edge) to manage **Preferences** (*Collapse inactive groups*, optional *Deep Classify*, and read-only *Park threshold* / *Suggestion sensitivity* info), **Learned corrections**, **Custom rules**, **Categories**, and the read-only **Keyboard shortcuts** reference.
 
 ---
 

@@ -4,48 +4,81 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TabTidy</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="popup-container">
-    <header class="header">
+  <div class="popup-shell">
+    <header class="popup-header">
       <div class="brand">
         <img src="icons/icon16.png" alt="" class="brand-icon" width="16" height="16">
-        <h1 class="brand-title">TabTidy</h1>
+        <div class="brand-copy">
+          <h1 class="brand-title">TabTidy</h1>
+          <p id="window-summary" class="window-summary num">Checking window…</p>
+        </div>
       </div>
-      <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; Custom Rules" aria-label="Open options">⚙️</button>
+      <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; custom rules" aria-label="Open options">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="2.5" y1="4" x2="13.5" y2="4"></line>
+          <circle cx="5.5" cy="4" r="1.5" fill="var(--bg)"></circle>
+          <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+          <circle cx="10.5" cy="8" r="1.5" fill="var(--bg)"></circle>
+          <line x1="2.5" y1="12" x2="13.5" y2="12"></line>
+          <circle cx="6.5" cy="12" r="1.5" fill="var(--bg)"></circle>
+        </svg>
+      </button>
     </header>
 
     <div id="unsupported-banner" class="banner banner-error" hidden>
-      Tab groups are unavailable in this browser or window. Duplicate closing and tab parking still work.
+      Tab groups are unavailable in this browser window. Duplicate closing and tab parking still work.
     </div>
 
-    <div class="actions">
-      <button id="btn-tidy" class="btn btn-primary" type="button">Tidy tabs</button>
-      <button id="btn-duplicates" class="btn btn-secondary" type="button">Close duplicates</button>
-      <button id="btn-park" class="btn btn-secondary" type="button">Park inactive tabs</button>
-    </div>
+    <section class="actions-block" aria-label="Quick actions">
+      <button id="btn-tidy" class="btn btn-primary" type="button">
+        <span>Tidy now</span>
+        <span id="tidy-count" class="btn-count num" hidden>0</span>
+      </button>
+      <div class="secondary-actions">
+        <button id="btn-park" class="btn btn-secondary" type="button">
+          <span>Park inactive</span>
+          <span id="park-count" class="btn-count num" hidden>0</span>
+        </button>
+        <button id="btn-duplicates" class="btn btn-secondary btn-dup" type="button">
+          <span>Close duplicates</span>
+          <span id="dup-count" class="btn-count btn-count-danger num" hidden>0</span>
+        </button>
+      </div>
+    </section>
 
-    <div class="group-actions" role="group" aria-label="Group controls">
-      <button id="btn-expand-all" class="btn btn-ghost" type="button">Expand all</button>
-      <button id="btn-collapse-all" class="btn btn-ghost" type="button">Collapse all</button>
-      <button id="btn-ungroup-all" class="btn btn-ghost" type="button">Ungroup all</button>
-    </div>
-
-    <label class="checkbox-row">
-      <input id="chk-collapse" type="checkbox">
-      <span>Collapse groups I'm not in</span>
-    </label>
-
-    <section id="suggestions-section" class="suggestions" hidden>
-      <div class="suggestions-heading">Suggested sites</div>
+    <section id="suggestions-section" class="suggestions-card" aria-label="Group suggestions" hidden>
       <div id="suggestions-list" class="suggestions-list"></div>
     </section>
 
-    <div id="status-line" class="status-line" role="status" aria-live="polite"></div>
+    <section id="groups-section" class="groups-section" aria-label="Tab groups">
+      <div class="groups-toolbar">
+        <span id="groups-heading" class="groups-heading num">Groups</span>
+        <div class="group-bulk-actions" role="group" aria-label="All groups controls">
+          <button id="btn-expand-all" class="btn-inline" type="button" title="Expand all tab groups">Expand</button>
+          <button id="btn-collapse-all" class="btn-inline" type="button" title="Collapse all tab groups">Collapse</button>
+          <button id="btn-ungroup-all" class="btn-inline" type="button" title="Ungroup all tabs in this window">Ungroup</button>
+        </div>
+      </div>
 
-    <footer class="footer">
-      <a id="link-options" href="#" class="footer-link">Rules &amp; settings</a>
+      <div id="groups-list" class="groups-list" role="region" aria-label="Current window tab groups"></div>
+      <div id="groups-edge-note" class="edge-note" hidden></div>
+
+      <div class="collapse-pref-row">
+        <span class="collapse-pref-label">Collapse groups I'm not in</span>
+        <button id="chk-collapse" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Collapse groups I'm not in">
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      <p id="status-line" class="status-line num" role="status" aria-live="polite">Ready to tidy this window</p>
     </footer>
   </div>
 

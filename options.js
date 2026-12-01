@@ -4,24 +4,23 @@
   const C = globalThis.TabTidyClassifier;
   const S = globalThis.TabTidyStorage;
 
-  const COLOR_HEX = {
-    grey: '#5f6368',
-    blue: '#1a73e8',
-    red: '#d93025',
-    yellow: '#f9ab00',
-    green: '#1e8e3e',
-    pink: '#d01884',
-    purple: '#9334e6',
-    cyan: '#007b83',
-    orange: '#e8710a'
-  };
-
   const DEEP_CLASSIFY_PERMISSIONS = {
     permissions: ['scripting'],
     origins: ['*://*.sharepoint.com/*', '*://*.office.com/*', '*://*.microsoft.com/*']
   };
 
+  const DEFAULT_SHORTCUT_FALLBACK = [
+    { name: 'tidy-tabs', description: 'Tidy open tabs into groups', shortcut: 'Ctrl+Shift+Y / Cmd+Shift+Y' },
+    { name: 'close-duplicates', description: 'Close duplicate tabs', shortcut: 'Ctrl+Shift+U / Cmd+Shift+U' },
+    { name: 'park-inactive', description: 'Park inactive tabs', shortcut: 'Ctrl+Shift+H / Cmd+Shift+H' },
+    { name: 'expand-all', description: 'Expand all tab groups in the current window', shortcut: '' },
+    { name: 'collapse-all', description: 'Collapse all tab groups in the current window', shortcut: '' },
+    { name: 'ungroup-all', description: 'Ungroup all tabs in the current window', shortcut: '' }
+  ];
+
   const toastEl = document.getElementById('toast');
+  const chkCollapseOptions = document.getElementById('chk-collapse-options');
+  const chkDeepClassify = document.getElementById('chk-deep-classify');
   const suggestionsSection = document.getElementById('suggestions-section');
   const suggestionsList = document.getElementById('suggestions-list');
   const categoriesList = document.getElementById('categories-list');
@@ -32,7 +31,7 @@
   const learnedList = document.getElementById('learned-list');
   const learnedEmpty = document.getElementById('learned-empty');
   const btnResetLearned = document.getElementById('btn-reset-learned');
-  const chkDeepClassify = document.getElementById('chk-deep-classify');
+  const shortcutsListEl = document.getElementById('shortcuts-list');
 
   let toastTimer = null;
   function showToast(text) {
@@ -80,21 +79,33 @@
       const row = document.createElement('div');
       row.className = 'suggestion-row';
 
-      const label = document.createElement('div');
-      label.textContent = `You open ${item.domain} a lot (${item.count} sessions) — which category?`;
+      const copy = document.createElement('div');
+      copy.className = 'setting-copy';
+
+      const dom = document.createElement('div');
+      dom.className = 'setting-title';
+      dom.textContent = item.domain;
+
+      const sub = document.createElement('div');
+      sub.className = 'setting-desc num';
+      sub.textContent = `Seen in ${item.count} tidy sessions — choose a category`;
+
+      copy.appendChild(dom);
+      copy.appendChild(sub);
 
       const controls = document.createElement('div');
       controls.className = 'rule-actions';
 
       const select = document.createElement('select');
       select.className = 'input';
+      select.setAttribute('aria-label', `Category for ${item.domain}`);
       buildCategoryOptions(select, state.categories, null, false);
 
-      const assignBtn = document.createElement('button');
-      assignBtn.type = 'button';
-      assignBtn.className = 'btn btn-primary btn-small';
-      assignBtn.textContent = 'Assign';
-      assignBtn.addEventListener('click', async () => {
+      const acceptBtn = document.createElement('button');
+      acceptBtn.type = 'button';
+      acceptBtn.className = 'btn btn-accept btn-small';
+      acceptBtn.textContent = 'Accept';
+      acceptBtn.addEventListener('click', async () => {
         await S.assignStranger(item.domain, select.value);
         showToast(`Rule added for ${item.domain}`);
         await renderAll();
@@ -110,10 +121,10 @@
       });
 
       controls.appendChild(select);
-      controls.appendChild(assignBtn);
+      controls.appendChild(acceptBtn);
       controls.appendChild(dismissBtn);
 
-      row.appendChild(label);
+      row.appendChild(copy);
       row.appendChild(controls);
       suggestionsList.appendChild(row);
     }
@@ -126,7 +137,7 @@
 
     if (rules.length === 0) {
       const empty = document.createElement('li');
-      empty.className = 'empty-note';
+      empty.className = 'rule-list-empty';
       empty.textContent = 'No rules of this type yet.';
       listEl.appendChild(empty);
       return;
@@ -144,6 +155,7 @@
       patternInput.className = 'input rule-pattern';
       patternInput.value = rule.pattern;
       patternInput.title = 'Edit pattern';
+      patternInput.setAttribute('aria-label', `Pattern ${rule.pattern}`);
       patternInput.addEventListener('change', async () => {
         const nextVal = patternInput.value.trim();
         if (!nextVal) {
@@ -160,6 +172,7 @@
 
       const catSelect = document.createElement('select');
       catSelect.className = 'input';
+      catSelect.setAttribute('aria-label', `Category for ${rule.pattern}`);
       const fallbackCat = catMap.has(rule.categoryId) ? rule.categoryId : 'other';
       buildCategoryOptions(catSelect, state.categories, fallbackCat, true);
       catSelect.addEventListener('change', async () => {
@@ -177,10 +190,10 @@
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger btn-small';
-      delBtn.textContent = 'Delete';
+      delBtn.textContent = 'Remove';
       delBtn.addEventListener('click', async () => {
         await S.deleteCustomRule(rule.id);
-        showToast('Rule deleted');
+        showToast('Rule removed');
         await renderAll();
       });
 
@@ -197,15 +210,16 @@
       const row = document.createElement('div');
       row.className = 'category-row';
 
-      const dot = document.createElement('span');
-      dot.className = 'color-dot';
-      dot.style.backgroundColor = COLOR_HEX[cat.color] || COLOR_HEX.grey;
+      const chip = document.createElement('span');
+      chip.className = 'color-chip';
+      chip.setAttribute('data-color', cat.color || 'grey');
 
       const emojiInput = document.createElement('input');
       emojiInput.type = 'text';
       emojiInput.className = 'input emoji-input';
       emojiInput.value = cat.emoji;
       emojiInput.maxLength = 8;
+      emojiInput.setAttribute('aria-label', `Emoji for ${cat.name}`);
       emojiInput.addEventListener('change', async () => {
         const val = emojiInput.value.trim();
         if (!val) {
@@ -223,14 +237,15 @@
 
       const colorSelect = document.createElement('select');
       colorSelect.className = 'input color-select';
+      colorSelect.setAttribute('aria-label', `Colour for ${cat.name}`);
       buildColorOptions(colorSelect, cat.color);
       colorSelect.addEventListener('change', async () => {
         await S.updateCategory(cat.id, { color: colorSelect.value });
-        dot.style.backgroundColor = COLOR_HEX[colorSelect.value] || COLOR_HEX.grey;
+        chip.setAttribute('data-color', colorSelect.value);
         showToast(`Updated ${cat.name}`);
       });
 
-      row.appendChild(dot);
+      row.appendChild(chip);
       row.appendChild(emojiInput);
       row.appendChild(nameSpan);
       row.appendChild(colorSelect);
@@ -239,10 +254,10 @@
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn btn-danger btn-small';
-        delBtn.textContent = 'Delete';
+        delBtn.textContent = 'Remove';
         delBtn.addEventListener('click', async () => {
           await S.deleteCategory(cat.id);
-          showToast(`Deleted ${cat.name}`);
+          showToast(`Removed ${cat.name}`);
           await renderAll();
         });
         row.appendChild(delBtn);
@@ -260,6 +275,7 @@
     const catMap = new Map(state.categories.map((c) => [c.id, c]));
 
     learnedEmpty.hidden = entries.length > 0;
+    learnedList.hidden = entries.length === 0;
     btnResetLearned.disabled = entries.length === 0 && Object.keys(state.strangerCounts || {}).length === 0;
 
     for (const entry of entries) {
@@ -277,27 +293,41 @@
       arrow.className = 'rule-arrow';
       arrow.textContent = '→';
 
-      const targetSpan = document.createElement('span');
+      const targetWrap = document.createElement('span');
+      targetWrap.className = 'rule-target';
+
       if (entry.categoryId === '__ungrouped__') {
-        targetSpan.textContent = 'Leave ungrouped';
+        targetWrap.textContent = 'Leave ungrouped';
       } else if (entry.customGroupTitle) {
-        targetSpan.textContent = entry.customGroupTitle;
+        const chip = document.createElement('span');
+        chip.className = 'color-chip';
+        chip.setAttribute('data-color', entry.customGroupColor || 'grey');
+        targetWrap.appendChild(chip);
+        targetWrap.append(entry.customGroupTitle);
       } else {
         const cat = catMap.get(entry.categoryId);
-        targetSpan.textContent = cat ? C.formatGroupTitle(cat) : entry.categoryId;
+        if (cat) {
+          const chip = document.createElement('span');
+          chip.className = 'color-chip';
+          chip.setAttribute('data-color', cat.color || 'grey');
+          targetWrap.appendChild(chip);
+          targetWrap.append(C.formatGroupTitle(cat));
+        } else {
+          targetWrap.textContent = entry.categoryId;
+        }
       }
 
       main.appendChild(domSpan);
       main.appendChild(arrow);
-      main.appendChild(targetSpan);
+      main.appendChild(targetWrap);
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger btn-small';
-      delBtn.textContent = 'Delete';
+      delBtn.textContent = 'Remove';
       delBtn.addEventListener('click', async () => {
         await S.deleteLearnedRule(entry.domain);
-        showToast(`Forgot ${entry.domain}`);
+        showToast(`Removed ${entry.domain}`);
         await renderAll();
       });
 
@@ -307,13 +337,62 @@
     }
   }
 
-  function syncDeepClassifyCheckbox(settings) {
+  function renderShortcuts() {
+    shortcutsListEl.innerHTML = '';
+
+    function renderRows(commands) {
+      shortcutsListEl.innerHTML = '';
+      for (const cmd of commands) {
+        if (!cmd.name || cmd.name === '_execute_action') continue;
+        const row = document.createElement('div');
+        row.className = 'setting-row';
+
+        const copy = document.createElement('div');
+        copy.className = 'setting-copy';
+
+        const title = document.createElement('div');
+        title.className = 'setting-title';
+        title.textContent = cmd.description || cmd.name;
+
+        const sub = document.createElement('div');
+        sub.className = 'setting-desc';
+        sub.textContent = cmd.name;
+
+        copy.appendChild(title);
+        copy.appendChild(sub);
+
+        const kbd = document.createElement('span');
+        kbd.className = cmd.shortcut ? 'kbd-badge num' : 'value-badge';
+        kbd.textContent = cmd.shortcut || 'Not bound';
+
+        row.appendChild(copy);
+        row.appendChild(kbd);
+        shortcutsListEl.appendChild(row);
+      }
+    }
+
+    if (chrome.commands && typeof chrome.commands.getAll === 'function') {
+      chrome.commands.getAll((commands) => {
+        if (chrome.runtime && chrome.runtime.lastError) {
+          renderRows(DEFAULT_SHORTCUT_FALLBACK);
+          return;
+        }
+        const filtered = (commands || []).filter((c) => c.name !== '_execute_action');
+        renderRows(filtered.length > 0 ? filtered : DEFAULT_SHORTCUT_FALLBACK);
+      });
+    } else {
+      renderRows(DEFAULT_SHORTCUT_FALLBACK);
+    }
+  }
+
+  function syncPreferencesSwitches(settings) {
+    chkCollapseOptions.setAttribute('aria-checked', String(Boolean(settings.collapseInactiveGroups)));
     if (!chrome.permissions || typeof chrome.permissions.contains !== 'function') {
-      chkDeepClassify.checked = Boolean(settings.deepClassifyEnabled);
+      chkDeepClassify.setAttribute('aria-checked', String(Boolean(settings.deepClassifyEnabled)));
       return;
     }
     chrome.permissions.contains(DEEP_CLASSIFY_PERMISSIONS, (granted) => {
-      chkDeepClassify.checked = Boolean(granted && settings.deepClassifyEnabled);
+      chkDeepClassify.setAttribute('aria-checked', String(Boolean(granted && settings.deepClassifyEnabled)));
     });
   }
 
@@ -331,7 +410,8 @@
     renderRuleSection('title', document.getElementById('rules-title'), state);
     renderCategories(state);
     renderLearnedRules(state);
-    syncDeepClassifyCheckbox(state.settings);
+    syncPreferencesSwitches(state.settings);
+    renderShortcuts();
   }
 
   document.querySelectorAll('form[data-rule-type]').forEach((form) => {
@@ -356,7 +436,7 @@
   newCatName.addEventListener('input', () => {
     if (!newCatEmoji.dataset.userEdited) {
       const suggested = C.autoPickEmoji(newCatName.value, '');
-      newCatEmoji.placeholder = newCatName.value.trim() ? suggested : 'Auto';
+      newCatEmoji.placeholder = newCatName.value.trim() ? suggested : 'Emoji';
     }
   });
 
@@ -371,7 +451,7 @@
     await S.addCategory(name, newCatEmoji.value.trim(), newCatColor.value);
     newCatName.value = '';
     newCatEmoji.value = '';
-    newCatEmoji.placeholder = 'Auto';
+    newCatEmoji.placeholder = 'Emoji';
     delete newCatEmoji.dataset.userEdited;
     showToast(`Added category ${name}`);
     await renderAll();
@@ -379,16 +459,25 @@
 
   btnResetLearned.addEventListener('click', async () => {
     await S.resetLearned();
-    showToast('Reset everything learned');
+    showToast('Cleared all learned corrections');
     await renderAll();
   });
 
-  // Request optional host permissions synchronously in the change handler to preserve user gesture.
-  chkDeepClassify.addEventListener('change', () => {
-    const wantsEnable = chkDeepClassify.checked;
+  chkCollapseOptions.addEventListener('click', async () => {
+    const nextVal = chkCollapseOptions.getAttribute('aria-checked') !== 'true';
+    chkCollapseOptions.setAttribute('aria-checked', String(nextVal));
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, collapseInactiveGroups: nextVal } });
+    showToast(nextVal ? 'Auto-collapse enabled' : 'Auto-collapse disabled');
+  });
+
+  // Request optional host permissions synchronously inside the click handler to preserve user gesture.
+  chkDeepClassify.addEventListener('click', () => {
+    const wantsEnable = chkDeepClassify.getAttribute('aria-checked') !== 'true';
 
     if (wantsEnable) {
       if (!chrome.permissions || typeof chrome.permissions.request !== 'function') {
+        chkDeepClassify.setAttribute('aria-checked', 'true');
         S.loadState().then((st) =>
           S.saveState({ settings: { ...st.settings, deepClassifyEnabled: true } })
         );
@@ -398,11 +487,11 @@
 
       chrome.permissions.request(DEEP_CLASSIFY_PERMISSIONS, (granted) => {
         if (chrome.runtime && chrome.runtime.lastError) {
-          chkDeepClassify.checked = false;
+          chkDeepClassify.setAttribute('aria-checked', 'false');
           showToast('Permission request failed');
           return;
         }
-        chkDeepClassify.checked = Boolean(granted);
+        chkDeepClassify.setAttribute('aria-checked', String(Boolean(granted)));
         S.loadState().then((st) =>
           S.saveState({ settings: { ...st.settings, deepClassifyEnabled: Boolean(granted) } })
         );
@@ -411,12 +500,14 @@
     } else {
       if (chrome.permissions && typeof chrome.permissions.remove === 'function') {
         chrome.permissions.remove(DEEP_CLASSIFY_PERMISSIONS, () => {
+          chkDeepClassify.setAttribute('aria-checked', 'false');
           S.loadState().then((st) =>
             S.saveState({ settings: { ...st.settings, deepClassifyEnabled: false } })
           );
           showToast('Deep Classify disabled');
         });
       } else {
+        chkDeepClassify.setAttribute('aria-checked', 'false');
         S.loadState().then((st) =>
           S.saveState({ settings: { ...st.settings, deepClassifyEnabled: false } })
         );

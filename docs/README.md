@@ -48,13 +48,12 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 
 | Control | What It Does | Default Shortcut |
 |---|---|---|
-| **Tidy tabs** | Classifies every ungrouped, non-pinned, non-internal tab in the current window into named, coloured, emoji-prefixed groups | `Ctrl+Shift+Y` / `Command+Shift+Y` |
-| **Close duplicates** | Closes tabs with equal normalized URLs, keeping **pinned → active → leftmost** | `Ctrl+Shift+U` / `Command+Shift+U` |
-| **Park inactive tabs** | Unloads (`chrome.tabs.discard`) background tabs to save memory while skipping active, pinned, audible, and unsaved-form tabs | `Ctrl+Shift+H` / `Command+Shift+H` |
-| **Expand all** | Expands every collapsed tab group in the current window | *(Rebindable in shortcuts)* |
-| **Collapse all** | Collapses tab groups in the current window | *(Rebindable in shortcuts)* |
-| **Ungroup all** | Ungroups every grouped tab in the current window without creating learned rules | *(Rebindable in shortcuts)* |
-| **Collapse groups I'm not in** | Remembered checkbox that automatically collapses every group except the active tab's group | — |
+| **Tidy now** | Classifies every ungrouped, non-pinned, non-internal tab in the current window into named, coloured, emoji-prefixed groups (shows live count badge) | `Ctrl+Shift+Y` / `Command+Shift+Y` |
+| **Park inactive** | Unloads (`chrome.tabs.discard`) background tabs to save memory while skipping active, pinned, audible, and unsaved-form tabs (shows live count badge) | `Ctrl+Shift+H` / `Command+Shift+H` |
+| **Close duplicates** | Closes tabs with equal normalized URLs, keeping **pinned → active → leftmost** (shows live count badge) | `Ctrl+Shift+U` / `Command+Shift+U` |
+| **Groups list** | Expandable group rows (colour chip, emoji, name, tabular count) revealing tab favicons, titles, drag grips, and per-group Collapse/Ungroup buttons | — |
+| **Expand / Collapse / Ungroup** | Bulk toolbar controls to expand all groups, collapse all groups, or ungroup all tabs in the current window without creating learned rules | *(Rebindable in shortcuts)* |
+| **Collapse groups I'm not in** | Remembered switch that automatically collapses every group except the active tab's group | — |
 
 Customize or assign any shortcut at `chrome://extensions/shortcuts` (Chrome) or `edge://extensions/shortcuts` (Edge).
 
@@ -64,15 +63,15 @@ Customize or assign any shortcut at `chrome://extensions/shortcuts` (Chrome) or 
 
 ### Example 1: Tidying Everyday Tabs Alongside Pinned & Internal Pages
 - **Open tabs**: `Calendar` (pinned), `chrome://extensions`, `mail.google.com`, `docs.google.com`, `youtube.com/watch?v=...`, `x.com/home`, `amazon.com/dp/...`, `slickdeals.net/f/...`
-- **Action**: Click **Tidy tabs**
-- **Result**: Status shows `Grouped 6 tabs into 6 groups`. Six groups are created (`✉️ Email`, `📄 Documents & Office`, `🎬 Video & Streaming`, `💬 Social`, `🛒 Shopping`, `🏷️ Deals`) while the pinned tab and `chrome://extensions` remain untouched and ungrouped.
+- **Action**: Click **Tidy now**
+- **Result**: Footer status shows `Sorted 6 tabs into 6 groups`. Six groups appear in the popup list (`✉️ Email`, `📄 Documents & Office`, `🎬 Video & Streaming`, `💬 Social`, `🛒 Shopping`, `🏷️ Deals`) while the pinned tab and `chrome://extensions` remain untouched and ungrouped.
 
 ### Example 2: Organizing SharePoint & Microsoft 365 Tabs
 - **Open tabs**:
   - `Q4_Budget_Report.xlsx - Project Apollo`
   - `Weekly Sync-20261115_140000-Meeting Recording.mp4`
   - 5 pages from the same team site (`Home - Project Apollo`, `News - Project Apollo`, `Tasks - Project Apollo`, `Calendar - Project Apollo`, `Team Directory - Project Apollo`)
-- **Action**: Click **Tidy tabs**
+- **Action**: Click **Tidy now**
 - **Result**: The spreadsheet lands in `📄 Documents & Office`, the recording lands in `🎥 Meetings & Recordings`, and the 5 team site tabs automatically form their own smart sub-group **`🗂️ Project Apollo`**.
 
 ### Example 3: Cleaning Up Duplicate Tabs with Tracking Parameters
@@ -82,16 +81,16 @@ Customize or assign any shortcut at `chrome://extensions/shortcuts` (Chrome) or 
   3. `https://example.com/article?fbclid=12345`
   4. `https://example.com/article?page=2`
 - **Action**: Click **Close duplicates**
-- **Result**: Status shows `Closed 2 duplicates`. Tabs 1 and 3 are closed; the active copy (Tab 2) and `?page=2` (Tab 4, distinct query parameter) remain open.
+- **Result**: Status shows `closed 2 duplicates`. Tabs 1 and 3 are closed; the active copy (Tab 2) and `?page=2` (Tab 4, distinct query parameter) remain open.
 
-### Example 4: Freeing RAM Safely with "Park inactive tabs"
+### Example 4: Freeing RAM Safely with "Park inactive"
 - **Open tabs**: A silent background article tab, an active tab, a pinned tab, a YouTube tab playing audio, and two tabs with unsaved-form titles (`● Draft Note` and `Timesheet (unsaved)`).
-- **Action**: Click **Park inactive tabs**
-- **Result**: Status shows `Parked 1 tab`. Only the silent, saved background tab is discarded; active, pinned, audible, and unsaved tabs remain loaded.
+- **Action**: Click **Park inactive**
+- **Result**: Status shows `parked 1`. Only the silent, saved background tab is discarded; active, pinned, audible, and unsaved tabs remain loaded.
 
 ### Example 5: Teaching TabTidy New Sites
-1. **Drag learning**: Open an unrecognized site (`portal.example.org`), tidy it into `🔖 Other`, and drag that tab into `✉️ Email`. Next time you open any tab on `portal.example.org` and click **Tidy tabs**, it goes straight to `✉️ Email`.
-2. **Frequent strangers**: Open an unknown domain across **3 or more** tidy sessions. The popup displays *"You open `<domain>` a lot — which category?"* with a dropdown and **Assign** button.
+1. **Drag learning**: Open an unrecognized site (`portal.example.org`), tidy it into `🔖 Other`, expand `🔖 Other` inside the popup, and drag that tab row onto `✉️ Email` (or use its `Move…` dropdown / drag in the browser tab strip). Next time you open any tab on `portal.example.org` and click **Tidy now**, it goes straight to `✉️ Email`.
+2. **Frequent strangers**: Open an unknown domain across **3 or more** tidy sessions. A suggestion card appears above the group list (*"Opened across N tidy sessions — assign a group?"*) with a dropdown, **Accept**, and **Dismiss** buttons.
 
 ---
 
