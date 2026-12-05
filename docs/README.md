@@ -2,6 +2,8 @@
 
 > **Interactive HTML Docs**: Open [docs/index.html](./index.html) in Chrome or Edge for the interactive TabTidy Simulator, live category chips, and theme switcher — or browse the complete guide right here on GitHub.
 
+![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
+
 ## Contents
 
 - [Installation (Google Chrome & Microsoft Edge)](#installation-google-chrome--microsoft-edge)

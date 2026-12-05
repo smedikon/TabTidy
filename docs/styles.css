@@ -686,3 +686,37 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+/* Figures & Diagrams */
+.figure {
+  margin: 22px 0 6px;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fig-caption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.svg-panel { fill: var(--surface-alt); }
+.svg-frame { fill: none; stroke: var(--border); }
+.svg-strip { fill: var(--surface); }
+.svg-pillbox { fill: var(--surface); stroke: var(--border); }
+.svg-tabrow { fill: var(--surface); stroke: var(--border); }
+.svg-box { fill: var(--surface); stroke: var(--border); }
+.svg-t { fill: var(--text); }
+.svg-m { fill: var(--muted); }
+.svg-a { fill: var(--accent); }
+.svg-junk { fill: #d93025; text-decoration: line-through; }
+.svg-badge { fill: rgba(217, 48, 37, 0.12); }
+.svg-badge-t { fill: #d93025; }
+.svg-canon { fill: var(--accent-soft); stroke: var(--accent); }
+.svg-num { fill: var(--accent-soft); }
+.svg-line-a { stroke: var(--accent); fill: none; }
+.svg-line-b { stroke: var(--border); fill: none; }
