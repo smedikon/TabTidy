@@ -94,6 +94,6 @@
 
   <!-- Learned Rule Result -->
   <rect class="svg-rule" x="404" y="204" width="328" height="38" rx="8" />
-  <text class="svg-a" x="418" y="220">Saved locally in Extension Options:</text>
+  <text class="svg-a" x="418" y="220">Saved locally in Learned corrections:</text>
   <text class="svg-kbd-t" x="418" y="235">fastmail.com → ✉️ Email</text>
 </svg>

@@ -215,6 +215,7 @@
   }
 
   function bindSimulator() {
+    if (!document.getElementById('sim-tidy')) return;
     const chkCollapseInactive = document.getElementById('sim-collapse-inactive');
 
     document.getElementById('sim-tidy').addEventListener('click', () => {

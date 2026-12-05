@@ -1,12 +1,13 @@
 # TabTidy Documentation
 
-> **Interactive HTML Docs**: Open [docs/index.html](./index.html) in Chrome or Edge for the interactive TabTidy Simulator, live category chips, and theme switcher — or browse the complete guide right here on GitHub.
+> **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** with screenshots and diagrams.  
+> **Interactive HTML Docs:** Open [docs/index.html](./index.html) (or [docs/tutorial.html](./tutorial.html)) locally in Chrome or Edge for the live TabTidy Simulator and theme switcher.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
 ## Contents
 
-- [Step-by-Step Tutorial (Windows & macOS)](#step-by-step-tutorial-windows--macos)
+- **[Step-by-Step Visual Tutorial (Windows & macOS) →](./tutorial.md)**
 - [Installation (Google Chrome & Microsoft Edge)](#installation-google-chrome--microsoft-edge)
 - [Popup Controls & Keyboard Shortcuts](#popup-controls--keyboard-shortcuts)
 - [5 Concrete Usage Examples](#5-concrete-usage-examples)
@@ -18,66 +19,9 @@
 
 ---
 
-## Step-by-Step Tutorial (Windows & macOS)
-
-New to TabTidy? Follow these four quick steps to install the extension, tidy your first window, teach TabTidy your favorite domains, and tune your preferences on either **Windows** or **macOS**.
-
-### Step 1 — Download, Extract, and Load Unpacked (Windows & macOS)
-
-![Step 1 diagram: preparing the TabTidy folder on Windows or macOS and loading it unpacked in Chrome or Edge](images/tutorial-install-win-mac.svg)
-
-1. **Get the extension folder** (keep it somewhere permanent — deleting or moving the folder later removes the unpacked extension):
-   - **Windows 10 / 11:** Download the repository ZIP from GitHub, right-click it in File Explorer → **Extract All…**, and move the extracted folder to `C:\Users\<YourName>\Documents\TabTidy` (make sure `manifest.json` sits directly inside it).
-   - **macOS:** Double-click the downloaded `.zip` in Finder (or clone the repo) and move the `TabTidy` folder to `~/Documents/TabTidy` (or keep it in a stable folder outside transient cleanup scripts).
-2. **Load into Chrome or Edge:**
-   - Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-   - Enable **Developer mode** (top-right toggle in Chrome; left sidebar in Edge).
-   - Click **Load unpacked** and select your `TabTidy` folder.
-   - Pin **TabTidy** to your toolbar (puzzle icon → pin in Chrome; Extensions icon → eye icon **Show in toolbar** in Edge).
-
-### Step 2 — Run Your First Tidy (Light & Dark Modes)
-
-Click the **TabTidy** icon in your toolbar (or press **`Ctrl+Shift+Y`** on Windows / **`Command+Shift+Y`** on macOS) and click **Tidy now**. Loose tabs sort into colour-coded browser tab groups while the header displays open tabs and detected duplicate counts.
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="images/popup-light.png" alt="TabTidy popup in light mode showing header counts, Tidy now button, Park inactive and Close duplicates actions, and expanded colour-coded groups" width="340" /><br />
-      <sub><strong>Light mode:</strong> Tidy now, secondary actions, and expandable group rows</sub>
-    </td>
-    <td align="center">
-      <img src="images/popup-dark.png" alt="TabTidy popup in dark mode automatically matching OS color scheme" width="340" /><br />
-      <sub><strong>Dark mode:</strong> Automatically follows Windows and macOS dark theme</sub>
-    </td>
-  </tr>
-</table>
-
-- **Secondary actions:** Click **Park inactive** to snapshot stale tabs into a restorable bookmark folder, or **Close duplicates** to clean identical open URLs.
-- **Bulk controls:** Use **Expand**, **Collapse**, **Ungroup**, or toggle **Collapse groups I'm not in** to focus on your active group.
-- **Custom suggestions:** When you visit an ungrouped domain often, TabTidy displays an inline **Accept** / **Dismiss** suggestion card at the top of the group list.
-
-### Step 3 — Keyboard Shortcuts & Drag-to-Learn
-
-![Step 3 diagram: Windows vs macOS keyboard shortcuts and dragging a tab row to teach TabTidy a permanent domain rule](images/tutorial-shortcuts-and-drag.svg)
-
-- **Windows & macOS shortcuts:** Use **`Ctrl+Shift+Y`** (Win) / **`⌘+⇧+Y`** (Mac) to tidy, **`Ctrl+Shift+U`** / **`⌘+⇧+U`** to close duplicates, and **`Ctrl+Shift+H`** / **`⌘+⇧+H`** to park inactive tabs. *(On macOS Chrome, `⌘+⇧+H` may be reserved for Hide Window — rebind it in `chrome://extensions/shortcuts` or `edge://extensions/shortcuts`.)*
-- **Drag-to-learn in 2 seconds:** Expand any group (such as `🔖 Other`), grab a tab row by its 6-dot drag grip, and drop it onto another group row (or use its **`Move…`** dropdown). TabTidy immediately moves the tab and saves a local `domain → group` rule so future tabs from that site sort automatically.
-
-### Step 4 — Tune Preferences & Review Learned Rules in Options
-
-Click the **gear icon** in the top-right corner of the popup (or right-click the toolbar icon → **Options**) to open TabTidy's Options page.
-
-<p align="center">
-  <img src="images/options-light.png" alt="TabTidy Extension Options page showing Deep Classify toggle, Park inactive threshold, Suggestion sensitivity, Learned corrections list, and Keyboard shortcuts reference" width="720" />
-</p>
-
-- **Deep Classify:** Turn on to read page metadata/keywords when a URL alone isn't specific enough (100% local — nothing leaves your browser).
-- **Park inactive tabs after / Suggestion sensitivity:** Choose how long an untouched tab stays open before **Park inactive** scoops it up, and how many visits trigger a new group suggestion.
-- **Learned corrections:** Review or delete saved `domain → group` rules at any time with the **Remove** button.
-
----
-
 ## Installation (Google Chrome & Microsoft Edge)
+
+> Looking for screenshots and folder paths for Windows 10/11 and Finder on macOS? See [Step 1 of the Visual Tutorial](./tutorial.md#step-1--download-extract--load-unpacked-windows--macos).
 
 TabTidy uses a single Manifest V3 codebase with zero build step and zero external dependencies.
 
