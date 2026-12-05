@@ -134,18 +134,11 @@
     if (Object.keys(updates).length > 0) {
       await storageSet(updates);
     }
+    return { ...raw, ...updates };
   }
 
   async function loadState() {
-    await initDefaults();
-    const raw = await storageGet([
-      'categories',
-      'customRules',
-      'learnedRules',
-      'strangerCounts',
-      'settings',
-      'tracking'
-    ]);
+    const raw = await initDefaults();
 
     return {
       categories: mergeCategories(raw.categories),

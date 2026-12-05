@@ -960,39 +960,60 @@
     return null;
   }
 
-  function matchDomainTable(domain, fullUrlNoProtoLower) {
-    let bestCategory = null;
-    let bestMatchLen = -1;
+  // Pre-index DOMAIN_TABLE once at load for O(hostname labels) lookups per tab.
+  const HOST_CATEGORY_MAP = new Map();
+  const PATH_DOMAIN_RULES = [];
+  for (const [categoryId, entries] of Object.entries(DOMAIN_TABLE)) {
+    for (const entry of entries) {
+      const pattern = entry.toLowerCase();
+      if (pattern.includes('/')) {
+        PATH_DOMAIN_RULES.push({ pattern, categoryId });
+      } else if (!HOST_CATEGORY_MAP.has(pattern)) {
+        HOST_CATEGORY_MAP.set(pattern, categoryId);
+      }
+    }
+  }
+  PATH_DOMAIN_RULES.sort((a, b) => b.pattern.length - a.pattern.length);
 
+  function matchDomainTable(domain, fullUrlNoProtoLower) {
     // Specific path overrides on multi-purpose platforms
     if ((domain === 'reddit.com' || domain.endsWith('.reddit.com')) &&
         (/\/r\/(?:deals|buildapcsales|gamedeals|frugalmalefashion|consoledeals)\b/i.test(fullUrlNoProtoLower))) {
       return 'deals';
     }
 
-    for (const [categoryId, entries] of Object.entries(DOMAIN_TABLE)) {
-      for (const entry of entries) {
-        const pattern = entry.toLowerCase();
-        if (pattern.includes('/')) {
-          if (
-            fullUrlNoProtoLower === pattern ||
-            fullUrlNoProtoLower.startsWith(`${pattern}/`) ||
-            fullUrlNoProtoLower.startsWith(`${pattern}?`)
-          ) {
-            if (pattern.length > bestMatchLen) {
-              bestMatchLen = pattern.length;
-              bestCategory = categoryId;
-            }
-          }
-        } else if (domain === pattern || domain.endsWith(`.${pattern}`)) {
-          if (pattern.length > bestMatchLen) {
-            bestMatchLen = pattern.length;
-            bestCategory = categoryId;
-          }
+    let bestPathRule = null;
+    if (fullUrlNoProtoLower) {
+      for (const rule of PATH_DOMAIN_RULES) {
+        if (
+          fullUrlNoProtoLower === rule.pattern ||
+          fullUrlNoProtoLower.startsWith(`${rule.pattern}/`) ||
+          fullUrlNoProtoLower.startsWith(`${rule.pattern}?`)
+        ) {
+          bestPathRule = rule;
+          break;
         }
       }
     }
-    return bestCategory;
+
+    let bestHostCategory = null;
+    let bestHostLen = -1;
+    let cursor = domain;
+    while (cursor) {
+      if (HOST_CATEGORY_MAP.has(cursor)) {
+        bestHostCategory = HOST_CATEGORY_MAP.get(cursor);
+        bestHostLen = cursor.length;
+        break;
+      }
+      const dot = cursor.indexOf('.');
+      if (dot === -1) break;
+      cursor = cursor.slice(dot + 1);
+    }
+
+    if (bestPathRule && bestPathRule.pattern.length > bestHostLen) {
+      return bestPathRule.categoryId;
+    }
+    return bestHostCategory;
   }
 
   function classifySharePointOrM365(rawUrl, domain, pathLower, title, metadata) {

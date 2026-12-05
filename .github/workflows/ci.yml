@@ -1,0 +1,69 @@
+name: CI & Package Extension
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run automated test suite
+        run: node test/run-tests.js
+
+      - name: Check JavaScript syntax
+        run: |
+          for f in background.js classifier.js deep-classify.js storage.js popup.js options.js docs/app.js test/run-tests.js; do
+            node --check "$f"
+          done
+
+      - name: Validate manifest, SVGs, and doc links
+        run: |
+          python3 - <<'PY'
+          import json, os, re, xml.etree.ElementTree as ET
+
+          manifest = json.load(open('manifest.json', encoding='utf-8'))
+          assert manifest['manifest_version'] == 3, 'Expected MV3'
+          assert manifest['permissions'] == ['tabs', 'tabGroups', 'storage']
+
+          for svg in ['docs/images/before-after.svg', 'docs/images/tutorial-install-win-mac.svg', 'docs/images/tutorial-shortcuts-and-drag.svg']:
+              ET.parse(svg)
+
+          for doc in ['README.md', 'PRIVACY.md', 'docs/README.md', 'docs/tutorial.md', 'docs/index.html', 'docs/tutorial.html']:
+              text = open(doc, encoding='utf-8').read()
+              refs = re.findall(r'(?:src|href)="([^"]+)"', text) + re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', text)
+              for ref in refs:
+                  if ref.startswith(('http://', 'https://', '#', 'data:', 'chrome://', 'edge://')):
+                      continue
+                  target = ref.split('#', 1)[0]
+                  if not target:
+                      continue
+                  resolved = os.path.normpath(os.path.join(os.path.dirname(doc), target))
+                  assert os.path.exists(resolved), f'Broken link in {doc}: {ref} -> {resolved}'
+          print('Manifest, SVGs, and documentation links valid.')
+          PY
+
+      - name: Package clean extension ZIP
+        run: python3 scripts/package-extension.py
+
+      - name: Upload extension ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabtidy-extension-zip
+          path: dist/TabTidy-v*.zip
+          if-no-files-found: error

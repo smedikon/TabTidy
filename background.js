@@ -675,6 +675,54 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     });
   }
 
+  async function pruneStaleTracking() {
+    if (typeof chrome === 'undefined' || !chrome.tabs || typeof chrome.tabs.query !== 'function') {
+      return { prunedTabs: 0, prunedGroups: 0 };
+    }
+    return withTrackingLock(async () => {
+      const hasGroupsApi = isTabGroupsAvailable() && typeof chrome.tabGroups.query === 'function';
+      const [allTabs, allGroups, state] = await Promise.all([
+        tabsQuery({}),
+        hasGroupsApi ? tabGroupsQuery({}) : Promise.resolve([]),
+        S.loadState()
+      ]);
+
+      const openTabIds = new Set(allTabs.map((t) => String(t.id)));
+      const openGroupIds = new Set(allGroups.map((g) => String(g.id)));
+      const nextOwnedGroups = {};
+      const nextTabLastGroup = {};
+      let prunedGroups = 0;
+      let prunedTabs = 0;
+
+      for (const [gid, info] of Object.entries(state.tracking.ownedGroups || {})) {
+        if (!hasGroupsApi || openGroupIds.has(gid)) {
+          nextOwnedGroups[gid] = info;
+        } else {
+          prunedGroups += 1;
+        }
+      }
+
+      for (const [tid, info] of Object.entries(state.tracking.tabLastGroup || {})) {
+        if (openTabIds.has(tid)) {
+          nextTabLastGroup[tid] = info;
+        } else {
+          prunedTabs += 1;
+        }
+      }
+
+      if (prunedGroups > 0 || prunedTabs > 0) {
+        await S.saveState({
+          tracking: {
+            ownedGroups: nextOwnedGroups,
+            tabLastGroup: nextTabLastGroup
+          }
+        });
+      }
+
+      return { prunedTabs, prunedGroups };
+    });
+  }
+
   function showActionBadge(text) {
     if (!chrome.action || typeof chrome.action.setBadgeText !== 'function') return;
     try {
@@ -694,8 +742,14 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     if (typeof chrome === 'undefined' || !chrome.runtime) return;
 
     chrome.runtime.onInstalled.addListener(() => {
-      S.initDefaults().catch(() => {});
+      S.initDefaults().then(() => pruneStaleTracking()).catch(() => {});
     });
+
+    if (chrome.runtime.onStartup) {
+      chrome.runtime.onStartup.addListener(() => {
+        pruneStaleTracking().catch(() => {});
+      });
+    }
 
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (!message || !message.action) return false;
@@ -856,6 +910,7 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     expandAll,
     collapseAll,
     handleUserGroupChange,
+    pruneStaleTracking,
     isTabGroupsAvailable,
     collapseInactiveInWindow
   };

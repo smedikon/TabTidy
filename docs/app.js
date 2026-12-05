@@ -123,7 +123,12 @@
       const hdr = document.createElement('div');
       hdr.className = 'sim-group-header';
       hdr.setAttribute('data-color', gInfo.color);
-      hdr.innerHTML = `<span>${gInfo.title} (${tabs.length})</span><span>${gInfo.collapsed ? '▸' : '▾'}</span>`;
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = `${gInfo.title} (${tabs.length})`;
+      const chevronSpan = document.createElement('span');
+      chevronSpan.textContent = gInfo.collapsed ? '▸' : '▾';
+      hdr.appendChild(titleSpan);
+      hdr.appendChild(chevronSpan);
       hdr.addEventListener('click', () => {
         gInfo.collapsed = !gInfo.collapsed;
         renderSim(statusEl.textContent);

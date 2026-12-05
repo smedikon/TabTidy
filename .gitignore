@@ -1,5 +1,17 @@
+# OS & editor artifacts
 .DS_Store
 Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Build / package outputs
+dist/
+*.zip
+*.crx
+*.pem
+
+# Optional local tooling leftovers
+node_modules/
+npm-debug.log*
+.env*
