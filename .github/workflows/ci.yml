@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify-and-package:
@@ -67,3 +67,14 @@ jobs:
           name: tabtidy-extension-zip
           path: dist/TabTidy-v*.zip
           if-no-files-found: error
+
+      - name: Attach extension ZIP to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/TabTidy-v*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/TabTidy-v*.zip --generate-notes
+          fi
