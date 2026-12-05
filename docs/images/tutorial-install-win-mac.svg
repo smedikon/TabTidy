@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="install-title install-desc">
+  <title id="install-title">TabTidy installation on Windows and macOS</title>
+  <desc id="install-desc">Side-by-side diagram showing folder preparation on Windows and macOS on the left, and enabling Developer mode, loading unpacked, and pinning TabTidy in Chrome or Edge on the right.</desc>
+  <style>
+    .svg-canvas { fill: #ffffff; }
+    .svg-panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .svg-frame { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
+    .svg-strip { fill: #f1f5f9; }
+    .svg-pillbox { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; }
+    .svg-pill-green { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1; }
+    .svg-t { fill: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; }
+    .svg-m { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; }
+    .svg-code { fill: #1e293b; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+    .svg-a { fill: #1d4ed8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; }
+    .svg-badge { fill: #1d4ed8; }
+    .svg-badge-t { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; }
+    .svg-btn { fill: #2563eb; }
+    .svg-btn-t { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; font-weight: 600; }
+    .svg-toggle-on { fill: #2563eb; }
+    .svg-toggle-knob { fill: #ffffff; }
+  </style>
+
+  <rect class="svg-canvas" x="0" y="0" width="760" height="300" rx="12" />
+
+  <!-- Left Panel: Prepare Folder -->
+  <rect class="svg-panel" x="14" y="14" width="356" height="272" rx="12" />
+  <text class="svg-t" x="30" y="38">1 · Prepare Folder — Windows vs Mac</text>
+
+  <!-- Windows Card -->
+  <rect class="svg-frame" x="28" y="52" width="328" height="104" rx="9" />
+  <rect class="svg-strip" x="28" y="52" width="328" height="26" rx="9" />
+  <rect class="svg-strip" x="28" y="68" width="328" height="10" />
+  <text class="svg-t" x="40" y="69">Windows 10 / 11 (File Explorer)</text>
+  <rect class="svg-pillbox" x="40" y="88" width="304" height="24" rx="6" />
+  <text class="svg-m" x="50" y="104">Right-click TabTidy.zip → Extract All…</text>
+  <text class="svg-m" x="40" y="129">Keep permanently outside Downloads:</text>
+  <text class="svg-code" x="40" y="146">C:\Users\You\Documents\TabTidy\manifest.json</text>
+
+  <!-- macOS Card -->
+  <rect class="svg-frame" x="28" y="168" width="328" height="104" rx="9" />
+  <rect class="svg-strip" x="28" y="168" width="328" height="26" rx="9" />
+  <rect class="svg-strip" x="28" y="184" width="328" height="10" />
+  <text class="svg-t" x="40" y="185">macOS (Finder)</text>
+  <rect class="svg-pillbox" x="40" y="204" width="304" height="24" rx="6" />
+  <text class="svg-m" x="50" y="220">Double-click .zip (or clone) → move to Documents</text>
+  <text class="svg-m" x="40" y="245">Select folder containing manifest.json:</text>
+  <text class="svg-code" x="40" y="262">~/Documents/TabTidy/manifest.json</text>
+
+  <!-- Right Panel: Load Unpacked & Pin -->
+  <rect class="svg-panel" x="390" y="14" width="356" height="272" rx="12" />
+  <text class="svg-t" x="406" y="38">2 · Load Unpacked &amp; Pin — Chrome &amp; Edge</text>
+
+  <!-- Browser Address Bar Mock -->
+  <rect class="svg-frame" x="404" y="52" width="328" height="36" rx="8" />
+  <circle cx="419" cy="70" r="4" fill="#ef4444" />
+  <circle cx="432" cy="70" r="4" fill="#f59e0b" />
+  <circle cx="445" cy="70" r="4" fill="#22c55e" />
+  <rect class="svg-strip" x="460" y="59" width="260" height="22" rx="6" />
+  <text class="svg-code" x="470" y="74">chrome://extensions  |  edge://extensions</text>
+
+  <!-- Step 1: Developer mode -->
+  <rect class="svg-frame" x="404" y="98" width="328" height="52" rx="9" />
+  <circle class="svg-badge" cx="424" cy="124" r="10" />
+  <text class="svg-badge-t" x="424" y="128" text-anchor="middle">1</text>
+  <text class="svg-t" x="444" y="120">Turn on Developer mode</text>
+  <text class="svg-m" x="444" y="137">Chrome: top-right · Edge: left sidebar</text>
+  <rect class="svg-toggle-on" x="684" y="114" width="34" height="19" rx="9.5" />
+  <circle class="svg-toggle-knob" cx="708" cy="123.5" r="7" />
+
+  <!-- Step 2: Load unpacked -->
+  <rect class="svg-frame" x="404" y="160" width="328" height="52" rx="9" />
+  <circle class="svg-badge" cx="424" cy="186" r="10" />
+  <text class="svg-badge-t" x="424" y="190" text-anchor="middle">2</text>
+  <text class="svg-t" x="444" y="182">Click Load unpacked</text>
+  <text class="svg-m" x="444" y="199">Select your TabTidy folder</text>
+  <rect class="svg-btn" x="634" y="174" width="84" height="24" rx="6" />
+  <text class="svg-btn-t" x="676" y="190" text-anchor="middle">Load unpacked</text>
+
+  <!-- Step 3: Pin TabTidy -->
+  <rect class="svg-frame" x="404" y="222" width="328" height="52" rx="9" />
+  <circle class="svg-badge" cx="424" cy="248" r="10" />
+  <text class="svg-badge-t" x="424" y="252" text-anchor="middle">3</text>
+  <text class="svg-t" x="444" y="244">Pin TabTidy to toolbar</text>
+  <text class="svg-m" x="444" y="261">Chrome: Extensions → Pin · Edge: eye icon</text>
+  <rect class="svg-pill-green" x="652" y="236" width="66" height="24" rx="6" />
+  <text class="svg-a" x="685" y="252" text-anchor="middle" style="fill:#15803d;">Pinned</text>
+</svg>

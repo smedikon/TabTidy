@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="usage-title usage-desc">
+  <title id="usage-title">TabTidy Windows and macOS keyboard shortcuts and drag-to-learn workflow</title>
+  <desc id="usage-desc">Left panel lists default keyboard shortcuts for Windows and macOS. Right panel shows dragging a tab row from Other to Email to teach TabTidy a permanent domain rule.</desc>
+  <style>
+    .svg-canvas { fill: #ffffff; }
+    .svg-panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .svg-frame { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
+    .svg-kbd { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+    .svg-chip-email { fill: #fef2f2; stroke: #fecaca; stroke-width: 1; }
+    .svg-chip-other { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+    .svg-t { fill: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; }
+    .svg-m { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; }
+    .svg-s { fill: #64748b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; }
+    .svg-kbd-t { fill: #0f172a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+    .svg-a { fill: #1d4ed8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 600; }
+    .svg-line-a { stroke: #2563eb; stroke-width: 1.8; fill: none; stroke-dasharray: 4 3; }
+    .svg-rule { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; }
+  </style>
+
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <rect class="svg-canvas" x="0" y="0" width="760" height="270" rx="12" />
+
+  <!-- Left Panel: Shortcuts -->
+  <rect class="svg-panel" x="14" y="14" width="356" height="242" rx="12" />
+  <text class="svg-t" x="30" y="38">Windows vs macOS Keyboard Shortcuts</text>
+
+  <!-- Column headers -->
+  <text class="svg-s" x="30" y="59">Action</text>
+  <text class="svg-s" x="150" y="59">Windows</text>
+  <text class="svg-s" x="262" y="59">macOS</text>
+
+  <!-- Row 1 -->
+  <rect class="svg-frame" x="28" y="68" width="328" height="46" rx="8" />
+  <text class="svg-t" x="40" y="95">Tidy now</text>
+  <rect class="svg-kbd" x="148" y="79" width="98" height="24" rx="5" />
+  <text class="svg-kbd-t" x="197" y="95" text-anchor="middle">Ctrl+Shift+Y</text>
+  <rect class="svg-kbd" x="260" y="79" width="84" height="24" rx="5" />
+  <text class="svg-kbd-t" x="302" y="95" text-anchor="middle">⌘+⇧+Y</text>
+
+  <!-- Row 2 -->
+  <rect class="svg-frame" x="28" y="122" width="328" height="46" rx="8" />
+  <text class="svg-t" x="40" y="149">Close dupes</text>
+  <rect class="svg-kbd" x="148" y="133" width="98" height="24" rx="5" />
+  <text class="svg-kbd-t" x="197" y="149" text-anchor="middle">Ctrl+Shift+U</text>
+  <rect class="svg-kbd" x="260" y="133" width="84" height="24" rx="5" />
+  <text class="svg-kbd-t" x="302" y="149" text-anchor="middle">⌘+⇧+U</text>
+
+  <!-- Row 3 -->
+  <rect class="svg-frame" x="28" y="176" width="328" height="46" rx="8" />
+  <text class="svg-t" x="40" y="203">Park inactive</text>
+  <rect class="svg-kbd" x="148" y="187" width="98" height="24" rx="5" />
+  <text class="svg-kbd-t" x="197" y="203" text-anchor="middle">Ctrl+Shift+H</text>
+  <rect class="svg-kbd" x="260" y="187" width="84" height="24" rx="5" />
+  <text class="svg-kbd-t" x="302" y="203" text-anchor="middle">⌘+⇧+H*</text>
+
+  <text class="svg-s" x="30" y="241">*macOS Chrome reserves ⌘+⇧+H for Hide; rebind in chrome://extensions/shortcuts</text>
+
+  <!-- Right Panel: Drag to Learn -->
+  <rect class="svg-panel" x="390" y="14" width="356" height="242" rx="12" />
+  <text class="svg-t" x="406" y="38">Drag-to-Learn in 2 Seconds</text>
+
+  <!-- Source Group: Other -->
+  <rect class="svg-frame" x="404" y="54" width="328" height="74" rx="9" />
+  <rect class="svg-chip-other" x="416" y="63" width="82" height="22" rx="11" />
+  <text class="svg-t" x="426" y="78">🔖 Other</text>
+  <text class="svg-s" x="508" y="78">Click chevron to expand</text>
+
+  <!-- Draggable tab row -->
+  <rect class="svg-frame" x="416" y="92" width="304" height="28" rx="6" style="fill:#f8fafc;" />
+  <!-- 6-dot grip -->
+  <circle cx="427" cy="102" r="1.3" fill="#64748b" />
+  <circle cx="432" cy="102" r="1.3" fill="#64748b" />
+  <circle cx="427" cy="107" r="1.3" fill="#64748b" />
+  <circle cx="432" cy="107" r="1.3" fill="#64748b" />
+  <circle cx="427" cy="112" r="1.3" fill="#64748b" />
+  <circle cx="432" cy="112" r="1.3" fill="#64748b" />
+  <text class="svg-m" x="444" y="110">fastmail.com — Inbox (3 unread)</text>
+  <rect class="svg-kbd" x="656" y="96" width="56" height="20" rx="4" />
+  <text class="svg-s" x="684" y="109" text-anchor="middle">Move…</text>
+
+  <!-- Target Group: Email -->
+  <rect class="svg-frame" x="404" y="148" width="328" height="44" rx="9" style="stroke:#2563eb; stroke-width:1.5;" />
+  <rect class="svg-chip-email" x="416" y="159" width="82" height="22" rx="11" />
+  <text class="svg-t" x="426" y="174">✉️ Email</text>
+  <text class="svg-a" x="508" y="174">Drop onto target group row</text>
+
+  <!-- Curved arrow from grip to Email -->
+  <path class="svg-line-a" d="M 416 106 C 394 115, 394 162, 412 169" marker-end="url(#arrowBlue)" />
+
+  <!-- Learned Rule Result -->
+  <rect class="svg-rule" x="404" y="204" width="328" height="38" rx="8" />
+  <text class="svg-a" x="418" y="220">Saved locally in Extension Options:</text>
+  <text class="svg-kbd-t" x="418" y="235">fastmail.com → ✉️ Email</text>
+</svg>

@@ -33,6 +33,7 @@
       <p class="nav-title">Documentation</p>
       <ul class="nav-list">
         <li><a class="nav-link" href="#overview">Overview &amp; Simulator</a></li>
+        <li><a class="nav-link" href="#tutorial">Tutorial (Win &amp; Mac)</a></li>
         <li><a class="nav-link" href="#install">Chrome &amp; Edge Install</a></li>
         <li><a class="nav-link" href="#features">Features &amp; Shortcuts</a></li>
         <li><a class="nav-link" href="#categories">20 Built-in Categories</a></li>
@@ -103,6 +104,72 @@
             <div id="sim-status" class="sim-status">Ready — click "Tidy now" to group tabs.</div>
             <div id="sim-learned" class="sim-learned-note">Learned rules: none yet.</div>
           </div>
+        </div>
+      </section>
+
+      <section id="tutorial" class="section">
+        <h2>Step-by-Step Tutorial (Windows &amp; macOS)</h2>
+        <p class="section-lead">Follow these four steps to install TabTidy, tidy your first window, teach it your domains, and customize preferences on Windows or macOS.</p>
+
+        <div class="tutorial-steps">
+          <article class="card tutorial-card">
+            <h3>1. Download, Extract &amp; Load Unpacked (Windows &amp; macOS)</h3>
+            <div class="card-grid-2">
+              <div>
+                <h4>Windows 10 / 11</h4>
+                <ol class="steps-list">
+                  <li>Download the repository ZIP from GitHub, right-click it in File Explorer, and select <strong>Extract All…</strong>.</li>
+                  <li>Move the folder to a permanent location such as <code>C:\Users\&lt;You&gt;\Documents\TabTidy</code> (with <code>manifest.json</code> directly inside).</li>
+                </ol>
+              </div>
+              <div>
+                <h4>macOS</h4>
+                <ol class="steps-list">
+                  <li>Double-click the downloaded <code>.zip</code> in Finder (or clone the repo).</li>
+                  <li>Move the <code>TabTidy</code> folder to a permanent path like <code>~/Documents/TabTidy</code> so Finder cleanup never deletes it.</li>
+                </ol>
+              </div>
+            </div>
+            <p class="tutorial-note">Next, open <code>chrome://extensions</code> or <code>edge://extensions</code>, turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong> on your <code>TabTidy</code> folder, and pin the icon to your toolbar.</p>
+            <figure class="figure">
+              <img class="tutorial-img" src="images/tutorial-install-win-mac.svg" alt="Visual guide showing Windows and macOS folder setup alongside Chrome and Edge Developer mode and Load unpacked steps" />
+              <figcaption class="fig-caption">Prepare a permanent folder on Windows or macOS, then enable Developer mode and Load unpacked in Chrome or Edge.</figcaption>
+            </figure>
+          </article>
+
+          <article class="card tutorial-card">
+            <h3>2. Run Your First Tidy (Light &amp; Dark Modes)</h3>
+            <p>Click the <strong>TabTidy</strong> toolbar icon (or press <code>Ctrl+Shift+Y</code> on Windows / <code>Command+Shift+Y</code> on macOS) and click <strong>Tidy now</strong>. Loose tabs group instantly while the header tracks open tabs and duplicates.</p>
+            <div class="tutorial-shots">
+              <figure class="figure">
+                <img class="tutorial-img" src="images/popup-light.png" alt="TabTidy popup in light mode with Tidy now button, Park inactive and Close duplicates actions, and expanded colour-coded groups" />
+                <figcaption class="fig-caption">Light mode: primary Tidy now action, Park inactive, Close duplicates, and expandable group rows.</figcaption>
+              </figure>
+              <figure class="figure">
+                <img class="tutorial-img" src="images/popup-dark.png" alt="TabTidy popup in dark mode matching OS appearance" />
+                <figcaption class="fig-caption">Dark mode: automatically follows Windows and macOS system appearance.</figcaption>
+              </figure>
+            </div>
+            <p class="tutorial-note">Use <strong>Expand</strong>, <strong>Collapse</strong>, <strong>Ungroup</strong>, or toggle <strong>Collapse groups I'm not in</strong> to manage multiple groups at once. When a new frequent domain appears, click <strong>Accept</strong> or <strong>Dismiss</strong> on the suggestion card.</p>
+          </article>
+
+          <article class="card tutorial-card">
+            <h3>3. Keyboard Shortcuts &amp; Drag-to-Learn</h3>
+            <p>Trigger any core action from the keyboard, or expand a group row and drag a tab by its 6-dot grip onto another group (or pick <strong>Move…</strong>) to teach TabTidy a permanent local rule.</p>
+            <figure class="figure">
+              <img class="tutorial-img" src="images/tutorial-shortcuts-and-drag.svg" alt="Windows and macOS keyboard shortcut comparison alongside drag-to-learn workflow moving a tab from Other to Email" />
+              <figcaption class="fig-caption">Windows vs macOS default shortcuts and 2-second drag-to-learn workflow (macOS Chrome reserves ⌘+⇧+H; rebind under chrome://extensions/shortcuts).</figcaption>
+            </figure>
+          </article>
+
+          <article class="card tutorial-card">
+            <h3>4. Tune Preferences &amp; Learned Rules in Options</h3>
+            <p>Click the <strong>gear icon</strong> in the top-right corner of the popup (or right-click the toolbar icon → <strong>Options</strong>) to toggle <strong>Deep Classify</strong>, set your <strong>Park inactive</strong> threshold and <strong>Suggestion sensitivity</strong>, and inspect or remove saved <code>domain → group</code> rules.</p>
+            <figure class="figure">
+              <img class="tutorial-img" src="images/options-light.png" alt="TabTidy Extension Options page with Deep Classify switch, Park inactive threshold, Suggestion sensitivity, Learned corrections, and Keyboard shortcuts" />
+              <figcaption class="fig-caption">TabTidy Extension Options: adjust thresholds, manage learned domain rules, and view active shortcuts.</figcaption>
+            </figure>
+          </article>
         </div>
       </section>
 

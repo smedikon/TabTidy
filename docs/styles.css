@@ -682,7 +682,8 @@ th {
   .sim-grid,
   .card-grid-2,
   .card-grid-3,
-  .example-cols {
+  .example-cols,
+  .tutorial-shots {
     grid-template-columns: 1fr;
   }
 }
@@ -696,6 +697,43 @@ th {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Tutorial layout */
+.tutorial-steps {
+  display: grid;
+  gap: 18px;
+}
+
+.tutorial-card h3 {
+  margin-top: 0;
+}
+
+.tutorial-card h4 {
+  margin: 10px 0 6px;
+  font-size: 0.95rem;
+}
+
+.tutorial-note {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.tutorial-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.tutorial-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .fig-caption {
