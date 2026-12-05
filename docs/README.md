@@ -2,7 +2,7 @@
 
 > **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
 > **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
-> **Latest Download:** Grab the clean runtime-only extension bundle (`TabTidy-v1.0.0.zip`) from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
+> **Latest Download:** Grab the latest extension `.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -24,11 +24,11 @@
 
 > Looking for screenshots and folder paths for Windows 10/11 and Finder on macOS? See [Step 1 of the Visual Tutorial](./tutorial.md#step-1--download-extract--load-unpacked-windows--macos).
 
-TabTidy uses a single Manifest V3 codebase with zero build step and zero external dependencies.
+TabTidy works identically in both Google Chrome and Microsoft Edge from the same download.
 
 ### 1. Get the `TabTidy` Folder
 
-- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.0.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** (clean 15-file runtime bundle, no `docs/` or `test/`) and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option A — Download Release ZIP (Recommended):** Download the latest TabTidy `.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
@@ -57,7 +57,7 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 | Control | What It Does | Default Shortcut |
 |---|---|---|
 | **Tidy now** | Classifies every ungrouped, non-pinned, non-internal tab in the current window into named, coloured, emoji-prefixed groups (shows live count badge) | `Ctrl+Shift+Y` / `Command+Shift+Y` |
-| **Park inactive** | Unloads (`chrome.tabs.discard`) background tabs to save memory while skipping active, pinned, audible, and unsaved-form tabs (shows live count badge) | `Ctrl+Shift+H` / `Command+Shift+H` |
+| **Park inactive** | Unloads inactive background tabs from memory to save RAM while skipping active, pinned, audible, and unsaved-form tabs (shows live count badge) | `Ctrl+Shift+H` / `Command+Shift+H` |
 | **Close duplicates** | Closes tabs with equal normalized URLs, keeping **pinned → active → leftmost** (shows live count badge) | `Ctrl+Shift+U` / `Command+Shift+U` |
 | **Groups list** | Expandable group rows (colour chip, emoji, name, tabular count) revealing tab favicons, titles, drag grips, and per-group Collapse/Ungroup buttons | — |
 | **Expand / Collapse / Ungroup** | Bulk toolbar controls to expand all groups, collapse all groups, or ungroup all tabs in the current window without creating learned rules | *(Rebindable in shortcuts)* |
@@ -154,11 +154,11 @@ flowchart TD
 
 ## Custom Rules, Adaptation & Drag Learning
 
-Open **Options** via the **⚙️** button or **Rules & settings** link in the popup (or right-click the TabTidy toolbar icon → **Options** / **Extension options**):
+Open **TabTidy Settings** via the top-right **settings sliders icon** in the popup (or right-click the TabTidy toolbar icon → **Options** / **Extension options**):
 
 - **Custom Rules**: Add, edit, or delete rules for `Domain contains`, `URL path contains`, and `Title contains`. Pre-seeded with two editable SharePoint examples (`/Recordings/` and `Contoso Intranet`).
 - **Categories**: Change the emoji or colour of any built-in category, or add custom categories (if you leave the emoji blank, TabTidy picks one automatically from a built-in keyword dictionary and falls back to `🔖`).
-- **Learned Rules**: Inspect every domain learned from your drags, delete individual entries, or click **Reset everything learned**.
+- **Learned Rules**: Inspect every domain learned from your drags, delete individual entries, or click **Reset all learned**.
 
 ---
 
@@ -174,7 +174,7 @@ Open **Options** via the **⚙️** button or **Rules & settings** link in the p
 
 - **Why didn't Collapse all collapse the active tab's group?**
   Chromium automatically keeps a group containing the currently focused tab expanded, or expands it if you switch to a tab inside it. All other groups collapse.
-- **Why did a site stay ungrouped when I clicked Tidy tabs?**
+- **Why did a site stay ungrouped when I clicked Tidy now?**
   TabTidy intentionally skips **pinned tabs**, **browser-internal pages** (`chrome://`, `edge://`, `about:`), and tabs **already inside a group** (or domains you explicitly dragged out of all groups to learn `Leave ungrouped`).
 - **How do I undo a learned rule?**
-  Open **Options** (`⚙️`), find the domain under **Learned Rules**, and click **Delete** (or click **Reset everything learned**).
+  Open **TabTidy Settings**, find the domain under **Learned corrections**, and click **Remove** (or click **Reset all learned**).

@@ -81,7 +81,7 @@
       parked: false
     }));
     simGroups = {};
-    renderSim('Ready — click "Tidy tabs" to group tabs.');
+    renderSim('Ready — click "Tidy now" to group tabs.');
   }
 
   function updateLearnedNote() {

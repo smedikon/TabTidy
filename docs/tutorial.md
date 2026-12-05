@@ -1,4 +1,4 @@
-[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.0.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download Latest ZIP](https://github.com/smedikon/TabTidy/releases/latest)
 
 # TabTidy Step-by-Step Tutorial (Windows & macOS)
 
@@ -22,8 +22,8 @@ Keep the `TabTidy` folder in a permanent location on your computer — Chrome an
 
 | Platform | How to Prepare the Folder | Recommended Folder Path |
 |---|---|---|
-| **Windows 10 / 11** | Download [`TabTidy-v1.0.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest), right-click it in File Explorer → **Extract All…**, and keep it in a permanent folder outside `Downloads` (`manifest.json` sits directly inside the release ZIP — no `TabTidy-main` wrapper unless you used **Code → Download ZIP**). | `C:\Users\<YourName>\Documents\TabTidy` |
-| **macOS** | Download [`TabTidy-v1.0.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and double-click in Finder (or run `git clone https://github.com/smedikon/TabTidy.git`), then keep/move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
+| **Windows 10 / 11** | Download [the latest TabTidy `.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest), right-click it in File Explorer → **Extract All…**, and keep it in a permanent folder outside `Downloads` (`manifest.json` sits directly inside the release ZIP — no `TabTidy-main` wrapper unless you used **Code → Download ZIP**). | `C:\Users\<YourName>\Documents\TabTidy` |
+| **macOS** | Download [the latest TabTidy `.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and double-click in Finder (or run `git clone https://github.com/smedikon/TabTidy.git`), then keep/move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
 
 ### Load into Google Chrome or Microsoft Edge
 
@@ -59,7 +59,7 @@ Click the **TabTidy** icon in your browser toolbar (or press **`Ctrl+Shift+Y`** 
 
 - **Primary action (`Tidy now`):** Groups ungrouped tabs in priority order while leaving pinned tabs, internal browser pages (`chrome://`, `edge://`), and already-grouped tabs alone.
 - **Secondary actions:**
-  - **Park inactive:** Unloads background tabs via `chrome.tabs.discard` immediately to free RAM without closing them — automatically protecting active, pinned, audible, and unsaved-form (`●`, `(unsaved)`) tabs.
+  - **Park inactive:** Unloads background tabs from memory immediately to free RAM without closing them — automatically protecting active, pinned, audible, and unsaved-form (`●`, `(unsaved)`) tabs.
   - **Close duplicates:** Closes tabs with matching normalized URLs while keeping **pinned → active → leftmost**.
 - **Group list & bulk controls:** Click any group row to expand favicons and tab titles (click a tab to switch directly to it), use **Expand**, **Collapse**, **Ungroup**, or toggle **Collapse groups I'm not in**.
 - **Inline suggestions & settings:** When an unmatched domain lands in `🔖 Other` across 3+ tidy sessions, a suggestion card with **Accept** and **Dismiss** appears above the group list. Click the top-right **settings sliders icon** (`Options & custom rules`) to open **TabTidy Settings**.
@@ -110,4 +110,4 @@ Click the **settings sliders icon** in the top-right corner of the popup (or rig
 
 ---
 
-[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.0.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download Latest ZIP](https://github.com/smedikon/TabTidy/releases/latest)
