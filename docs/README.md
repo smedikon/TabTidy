@@ -2,7 +2,7 @@
 
 > **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
 > **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
-> **Latest Download:** Grab the latest extension `.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
+> **Latest Download:** Grab `TabTidy-v1.0.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -28,7 +28,7 @@ TabTidy works identically in both Google Chrome and Microsoft Edge from the same
 
 ### 1. Get the `TabTidy` Folder
 
-- **Option A — Download Release ZIP (Recommended):** Download the latest TabTidy `.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.0.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git

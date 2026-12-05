@@ -4,7 +4,7 @@
 
 TabTidy sorts open browser tabs into named, coloured, emoji-prefixed tab groups, closes duplicate URLs safely, parks inactive tabs to save memory, and learns from your manual drag corrections — all stored locally on your machine with zero network requests.
 
-[Download Latest ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
+[Download v1.0.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](./docs/images/before-after.svg)
 
@@ -27,7 +27,7 @@ The same download works identically in both **Google Chrome** and **Microsoft Ed
 
 ### 1. Get the Extension Folder
 
-- **Option A — Download Release ZIP (No Git required):** Download the latest TabTidy `.zip` from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
+- **Option A — Download Release ZIP (No Git required):** Download **`TabTidy-v1.0.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
