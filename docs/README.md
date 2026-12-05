@@ -1,7 +1,8 @@
 # TabTidy Documentation
 
-> **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** with screenshots and diagrams.  
-> **Interactive HTML Docs:** Open [docs/index.html](./index.html) (or [docs/tutorial.html](./tutorial.html)) locally in Chrome or Edge for the live TabTidy Simulator and theme switcher.
+> **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
+> **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
+> **Latest Download:** Grab the clean runtime-only extension bundle (`TabTidy-v1.0.0.zip`) from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -26,11 +27,12 @@
 TabTidy uses a single Manifest V3 codebase with zero build step and zero external dependencies.
 
 ### 1. Get the `TabTidy` Folder
-Clone the repository (or download and extract the ZIP):
 
-```bash
-git clone https://github.com/smedikon/TabTidy.git
-```
+- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.0.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** (clean 15-file runtime bundle, no `docs/` or `test/`) and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option B — Clone with Git:**
+  ```bash
+  git clone https://github.com/smedikon/TabTidy.git
+  ```
 
 Keep the folder in a permanent location on your disk (make sure `manifest.json` sits directly inside `TabTidy/`).
 
