@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabTidy",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Tidy tabs into colour-coded emoji groups, close duplicates, park inactive tabs, stash workspaces, and learn rules — 100% locally.",
   "icons": {
     "16": "icons/icon16.png",

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TabTidy v1.4.0 Visual Tutorial (Windows &amp; macOS) — Chrome &amp; Edge Tab Organizer</title>
-  <meta name="description" content="5-step visual guide to installing, using, and updating TabTidy v1.4.0 on Windows and macOS in Google Chrome and Microsoft Edge.">
-  <meta property="og:title" content="TabTidy v1.4.0 Visual Tutorial (Windows &amp; macOS)">
+  <title>TabTidy v1.4.1 Visual Tutorial (Windows &amp; macOS) — Chrome &amp; Edge Tab Organizer</title>
+  <meta name="description" content="5-step visual guide to installing, using, and updating TabTidy v1.4.1 on Windows and macOS in Google Chrome and Microsoft Edge.">
+  <meta property="og:title" content="TabTidy v1.4.1 Visual Tutorial (Windows &amp; macOS)">
   <meta property="og:description" content="Install TabTidy in Chrome or Edge, tidy tabs into 21 categories, use the searchable Move popover and Pinned workspaces, configure 4-tab Settings, and update with git pull.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://smedikon.github.io/TabTidy/tutorial.html">
@@ -30,7 +30,7 @@
           <span class="brand-text">
             <span class="brand-title-row">
               <span class="brand-name">TabTidy Tutorial</span>
-              <span class="pill">v1.4.0 · Win &amp; Mac, 5 Steps</span>
+              <span class="pill">v1.4.1 · Win &amp; Mac, 5 Steps</span>
             </span>
             <span class="brand-sub">Step-by-step setup, shortcuts, settings, and Git updates</span>
           </span>
@@ -38,7 +38,7 @@
       </div>
       <div class="header-actions">
         <input id="docs-filter" class="search-input" type="search" placeholder="Filter tutorial…" aria-label="Filter tutorial">
-        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
+        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.4.1 (.zip)</a>
         <a href="index.html" class="btn btn-secondary">Overview</a>
         <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Switch color theme">Theme: Dark</button>
       </div>
@@ -133,7 +133,7 @@
           use Windows and macOS shortcuts, teach TabTidy by dragging, and update in seconds with <code>git pull</code>.
         </p>
         <div class="cta-row">
-          <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.4.1 (.zip)</a>
           <a href="index.html" class="btn btn-secondary">Overview and Simulator</a>
         </div>
         <span class="pill">Windows 10/11 and macOS, Google Chrome and Microsoft Edge, 100% local</span>
@@ -153,14 +153,14 @@
           <div class="bay-cell">
             <h4>Windows 10 / 11</h4>
             <ol class="steps-list">
-              <li>Clone into <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.0.zip</code></a> there).</li>
+              <li>Clone into <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.1.zip</code></a> there).</li>
               <li>Confirm <code>manifest.json</code> sits directly inside that <code>TabTidy</code> folder.</li>
             </ol>
           </div>
           <div class="bay-cell">
             <h4>macOS</h4>
             <ol class="steps-list">
-              <li>Clone into <code>~/Documents/TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.0.zip</code></a> outside transient <code>Downloads</code> cleanup).</li>
+              <li>Clone into <code>~/Documents/TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.1.zip</code></a> outside transient <code>Downloads</code> cleanup).</li>
               <li>Confirm <code>manifest.json</code> sits directly inside that <code>TabTidy</code> folder.</li>
             </ol>
           </div>
@@ -181,15 +181,15 @@
         <div class="bay-2">
           <div class="bay-cell">
             <h4>Dark mode</h4>
-            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.0 Popup — Dark Mode">
-              <img class="shot-preview-popup" src="images/popup-dark.png" alt="TabTidy v1.4.0 popup in dark mode matching OS appearance with clickable duplicate pill, Search and Dev groups, Pinned workspaces, and Undo">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.1 Popup — Dark Mode">
+              <img class="shot-preview-popup" src="images/popup-dark.png" alt="TabTidy v1.4.1 popup in dark mode with header theme switcher, clickable duplicate pill, Search and Dev groups, Pinned workspaces, and Undo">
             </div>
-            <p>Automatically follows Windows and macOS dark appearance.</p>
+            <p>Follows Windows/macOS appearance in <strong>Auto</strong> mode, or cycle <strong>Auto → Dark → Light</strong> with the header theme icon.</p>
           </div>
           <div class="bay-cell">
             <h4>Light mode</h4>
-            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.0 Popup — Light Mode">
-              <img class="shot-preview-popup" src="images/popup-light.png" alt="TabTidy v1.4.0 popup in light mode with Tidy now, clickable duplicate pill, inline suggestion card, Search and Dev groups, Collapsed badges, Pinned workspaces, and Undo">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.1 Popup — Light Mode">
+              <img class="shot-preview-popup" src="images/popup-light.png" alt="TabTidy v1.4.1 popup in light mode with header theme switcher, Tidy now, clickable duplicate pill, inline suggestion card, Search and Dev groups, Collapsed badges, Pinned workspaces, and Undo">
             </div>
             <p>Scope switch, duplicate pill, Search &amp; Dev groups, Pinned workspaces, and 5-step Undo.</p>
           </div>
@@ -221,9 +221,9 @@
         <h2>Step 4 — Configure Settings, Rules &amp; Autopilot</h2>
         <p class="lead">Click the <strong>settings sliders icon</strong> in the top-right corner of the popup (or right-click the toolbar icon and pick <strong>Options</strong>) to open <strong>TabTidy Settings</strong>.</p>
 
-        <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy v1.4.0 Settings — 4-Tab Layout" style="margin:12px 0 0;">
-          <img class="shot-dark" src="images/options-dark.png" alt="TabTidy v1.4.0 4-tab Settings page in dark mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
-          <img class="shot-light" src="images/options-light.png" alt="TabTidy v1.4.0 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
+        <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy v1.4.1 Settings — 4-Tab Layout &amp; Appearance" style="margin:12px 0 0;">
+          <img class="shot-dark" src="images/options-dark.png" alt="TabTidy v1.4.1 4-tab Settings page in dark mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Appearance (Auto/Light/Dark) control, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
+          <img class="shot-light" src="images/options-light.png" alt="TabTidy v1.4.1 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Appearance (Auto/Light/Dark) control, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
           <div class="shot-fade">
             <button type="button" class="btn btn-secondary btn-sm shot-expand-btn">Expand full Settings page</button>
           </div>
@@ -231,7 +231,7 @@
         <p class="fig-caption">TabTidy Settings (4-tab layout): General (+ collapsed Advanced), Rules &amp; Learned, Categories, and Backup &amp; Shortcuts.</p>
 
         <ul class="steps-list" style="margin-top:14px;">
-          <li><strong>General (with collapsed Advanced):</strong> Toggle <strong>Collapse inactive groups</strong>, opt-in <strong>Auto-tidy new tabs</strong>, <strong>Park threshold</strong>, and <strong>Scheduled Auto-Park</strong>, act on inline <strong>Suggested sites</strong> (dynamically reflecting your chosen threshold), and expand <strong>Advanced</strong> for optional <strong>Deep Classify (Microsoft 365)</strong>, <strong>Suggestion sensitivity</strong>, and <strong>Smart sub-group threshold</strong>.</li>
+          <li><strong>General (with collapsed Advanced):</strong> Pick <strong>Appearance (Theme)</strong> (<strong>Auto</strong>, <strong>Light</strong>, or <strong>Dark</strong> — synced live with the popup header theme button), toggle <strong>Collapse inactive groups</strong>, opt-in <strong>Auto-tidy new tabs</strong>, <strong>Park threshold</strong>, and <strong>Scheduled Auto-Park</strong>, act on inline <strong>Suggested sites</strong> (dynamically reflecting your chosen threshold), and expand <strong>Advanced</strong> for optional <strong>Deep Classify (Microsoft 365)</strong>, <strong>Suggestion sensitivity</strong>, and <strong>Smart sub-group threshold</strong>.</li>
           <li><strong>Rules &amp; Learned:</strong> Unified rule builder (<code>Domain</code> hostname-only, <code>URL path</code>, or <code>Title</code> → any category or <strong>Leave ungrouped</strong>), collapsible <strong>Test a URL</strong> bar, searchable custom rules, and inline-editable/promotable <strong>Learned corrections</strong> (with confirmation before <em>Reset all learned</em>).</li>
           <li><strong>Categories &amp; Backup:</strong> Search all <strong>21 built-in</strong> plus custom categories, <strong>rename custom categories inline</strong> with rule-count delete confirmations, and use <strong>Export JSON</strong> / <strong>Import JSON (Merge)</strong> under <strong>Backup &amp; Shortcuts</strong>.</li>
         </ul>
@@ -304,7 +304,7 @@
       <footer class="doc-footer">
         <span>TabTidy Visual Tutorial (Windows &amp; macOS)</span>
         <div class="doc-footer-links">
-          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.4.1 (.zip)</a>
           <a href="index.html">Overview &amp; Simulator</a>
           <a href="https://github.com/smedikon/TabTidy/blob/main/docs/tutorial.md" target="_blank" rel="noreferrer">Markdown Tutorial</a>
           <a href="https://github.com/smedikon/TabTidy" target="_blank" rel="noreferrer">GitHub Repository</a>

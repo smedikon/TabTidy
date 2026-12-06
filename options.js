@@ -6,6 +6,13 @@
 
   const UNGROUPED_ID = '__ungrouped__';
   const CUSTOM_GROUP_SENTINEL = '__custom_group__';
+  const THEME_CACHE_KEY = 'tabtidy_theme_v1';
+  const VALID_THEMES = (S && Array.isArray(S.VALID_THEMES)) ? S.VALID_THEMES : ['auto', 'light', 'dark'];
+  const THEME_LABELS = {
+    auto: 'Theme: Auto (system)',
+    light: 'Theme: Light',
+    dark: 'Theme: Dark'
+  };
   const VALID_TABS = ['general', 'rules', 'categories', 'backup'];
   const RULE_TYPE_ORDER = { domain: 0, path: 1, title: 2 };
   const RULE_TYPE_LABELS = { domain: 'Domain', path: 'Path', title: 'Title' };
@@ -36,6 +43,10 @@
   const tabCategoriesCount = document.getElementById('tab-categories-count');
 
   // General tab
+  const themeSegmented = document.getElementById('theme-segmented');
+  const themeButtons = themeSegmented
+    ? Array.from(themeSegmented.querySelectorAll('.theme-segment[role="radio"]'))
+    : [];
   const chkCollapseOptions = document.getElementById('chk-collapse-options');
   const chkAutoTidy = document.getElementById('chk-auto-tidy');
   const selParkThreshold = document.getElementById('sel-park-threshold');
@@ -97,6 +108,63 @@
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
     }, 2600);
+  }
+
+  function normalizeTheme(value) {
+    const v = typeof value === 'string' ? value.trim().toLowerCase() : 'auto';
+    return VALID_THEMES.includes(v) ? v : 'auto';
+  }
+
+  function applyThemeToDom(theme) {
+    const normalized = normalizeTheme(theme);
+    document.documentElement.setAttribute('data-theme', normalized);
+    try {
+      localStorage.setItem(THEME_CACHE_KEY, normalized);
+    } catch (_err) {
+      // Ignore storage access errors in restricted contexts.
+    }
+    return normalized;
+  }
+
+  function syncThemeRadios(theme) {
+    const normalized = applyThemeToDom(theme);
+    for (const btn of themeButtons) {
+      const isSelected = btn.getAttribute('data-theme-value') === normalized;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-checked', String(isSelected));
+      btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+    }
+    return normalized;
+  }
+
+  // Apply cached theme synchronously before storage resolves to prevent flash-of-wrong-theme.
+  try {
+    const cachedTheme = localStorage.getItem(THEME_CACHE_KEY);
+    if (cachedTheme) syncThemeRadios(cachedTheme);
+  } catch (_err) {
+    // Ignore storage access errors in restricted contexts.
+  }
+
+  async function persistThemeFallback(theme) {
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, theme } });
+  }
+
+  function setThemePreference(theme) {
+    const normalized = syncThemeRadios(theme);
+    if (latestState && latestState.settings) {
+      latestState = { ...latestState, settings: { ...latestState.settings, theme: normalized } };
+    }
+    if (chrome.runtime && typeof chrome.runtime.sendMessage === 'function') {
+      chrome.runtime.sendMessage({ action: 'setTheme', value: normalized }, async (res) => {
+        if ((chrome.runtime && chrome.runtime.lastError) || !res || !res.ok) {
+          await persistThemeFallback(normalized);
+        }
+      });
+    } else {
+      persistThemeFallback(normalized);
+    }
+    showToast(THEME_LABELS[normalized] || 'Theme updated');
   }
 
   function capitalize(word) {
@@ -252,6 +320,7 @@
   // ---------------------------------------------------------------------------
 
   function syncPreferencesSwitches(settings) {
+    syncThemeRadios(settings.theme);
     chkCollapseOptions.setAttribute('aria-checked', String(Boolean(settings.collapseInactiveGroups)));
     selParkThreshold.value = String(typeof settings.parkThresholdMinutes === 'number' ? settings.parkThresholdMinutes : 0);
     selSuggestionThreshold.value = String(typeof settings.suggestionThreshold === 'number' ? settings.suggestionThreshold : 3);
@@ -1012,6 +1081,53 @@
   // ---------------------------------------------------------------------------
 
   // General preferences
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-theme-value');
+      if (val) setThemePreference(val);
+    });
+  });
+
+  if (themeSegmented) {
+    themeSegmented.addEventListener('keydown', (e) => {
+      const activeEl = document.activeElement;
+      const currentIdx = themeButtons.indexOf(activeEl);
+      if (currentIdx === -1) return;
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        nextIdx = (currentIdx + 1) % themeButtons.length;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        nextIdx = (currentIdx - 1 + themeButtons.length) % themeButtons.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = themeButtons.length - 1;
+      }
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        const nextBtn = themeButtons[nextIdx];
+        nextBtn.focus();
+        setThemePreference(nextBtn.getAttribute('data-theme-value'));
+      }
+    });
+  }
+
+  if (chrome.storage && chrome.storage.onChanged && typeof chrome.storage.onChanged.addListener === 'function') {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== 'local' || !changes || !changes.settings || !changes.settings.newValue) return;
+      const nextSettings = changes.settings.newValue;
+      if (latestState && latestState.settings) {
+        latestState = { ...latestState, settings: { ...latestState.settings, ...nextSettings } };
+      }
+      if (typeof nextSettings.theme === 'string') {
+        syncThemeRadios(nextSettings.theme);
+      }
+      if (typeof nextSettings.collapseInactiveGroups === 'boolean') {
+        chkCollapseOptions.setAttribute('aria-checked', String(nextSettings.collapseInactiveGroups));
+      }
+    });
+  }
+
   chkCollapseOptions.addEventListener('click', async () => {
     const nextVal = chkCollapseOptions.getAttribute('aria-checked') !== 'true';
     chkCollapseOptions.setAttribute('aria-checked', String(nextVal));

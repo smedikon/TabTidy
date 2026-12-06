@@ -2676,6 +2676,9 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
             await S.saveState({ settings: nextSettings });
             return { ok: true, settings: nextSettings };
           }
+          if (message.action === 'setTheme') {
+            return await setTheme(message.value);
+          }
           if (message.action === 'syncAlarms') {
             const st = await S.loadState();
             await syncAutoParkAlarm(Boolean(st.settings.autoParkEnabled));
@@ -2884,11 +2887,20 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     }
   }
 
+  async function setTheme(value) {
+    const state = await S.loadState();
+    const nextTheme = S.VALID_THEMES.includes(value) ? value : 'auto';
+    const nextSettings = { ...state.settings, theme: nextTheme };
+    await S.saveState({ settings: nextSettings });
+    return { ok: true, settings: nextSettings };
+  }
+
   registerListeners();
 
   root.TabTidyBackground = {
     UNDO_STACK_KEY,
     MAX_UNDO_STACK,
+    setTheme,
     tidyTabs,
     closeDuplicates,
     parkInactiveTabs,

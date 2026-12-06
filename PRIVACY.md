@@ -12,7 +12,7 @@ TabTidy is designed to organize your browser tabs completely locally on your dev
 
 ## 2. Data Stored Locally on Your Device
 
-TabTidy uses Chromium's local extension storage (`chrome.storage.local`) for persistent settings and session-only storage (`chrome.storage.session` for the 5-step Undo stack and popup/Side Panel `sessionStorage` for temporary status feedback — never `localStorage` or `chrome.storage.sync`) strictly on your computer to remember:
+TabTidy uses Chromium's local extension storage (`chrome.storage.local`) for persistent settings, session-only storage (`chrome.storage.session` for the 5-step Undo stack and popup/Side Panel `sessionStorage` for temporary status feedback), and a single local-only `localStorage` cache key (`tabtidy_theme_v1`) solely to avoid a flash of the wrong light/dark theme before extension storage loads (never `chrome.storage.sync`) strictly on your computer to remember:
 
 - Category customizations (names, emojis, tab-group colours, and custom categories)
 - Your custom classification rules (`Domain` hostname-only, `URL path`, and `Title`, targeting any category or `Leave ungrouped`)
@@ -20,7 +20,7 @@ TabTidy uses Chromium's local extension storage (`chrome.storage.local`) for per
 - Aggregated counts of unmatched domains seen across tidy sessions (for optional group suggestions)
 - Active tab/group ID mappings used only to distinguish manual Chrome groups and drags from TabTidy-managed groups
 - Stashed tab groups and reusable **Pinned workspaces** saved when you click **Stash** (and optionally **Pin**) on a group
-- User preferences (such as `Collapse groups I'm not in`, `Auto-tidy new tabs`, `Park threshold`, `Scheduled Auto-Park`, `Suggestion sensitivity`, `Smart sub-group threshold`, and `Deep Classify`)
+- User preferences (such as `Appearance / Theme` (`Auto`, `Light`, or `Dark`), `Collapse groups I'm not in`, `Auto-tidy new tabs`, `Park threshold`, `Scheduled Auto-Park`, `Suggestion sensitivity`, `Smart sub-group threshold`, and `Deep Classify`)
 - Up to 5 recent Undo snapshots in `chrome.storage.session` and the current session's popup status text in `sessionStorage` (both cleared automatically when your browser session ends)
 
 This data never uses `chrome.storage.sync` and never leaves your browser profile. You can clear learned rules anytime inside **TabTidy Settings → Rules & Learned** or remove all stored extension data by uninstalling TabTidy.

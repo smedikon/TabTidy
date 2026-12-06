@@ -50,6 +50,35 @@
         <div class="grouped-list">
           <div class="setting-row">
             <div class="setting-copy">
+              <div class="setting-title">Appearance</div>
+              <div class="setting-desc">Auto follows your system light or dark appearance.</div>
+            </div>
+            <div id="theme-segmented" class="theme-segmented" role="radiogroup" aria-label="Appearance theme">
+              <button type="button" class="theme-segment is-active" role="radio" data-theme-value="auto" aria-checked="true" tabindex="0">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.5"></circle>
+                  <path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor" stroke="none"></path>
+                </svg>
+                <span>Auto</span>
+              </button>
+              <button type="button" class="theme-segment" role="radio" data-theme-value="light" aria-checked="false" tabindex="-1">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="3"></circle>
+                  <path d="M8 2v1.2M8 12.8V14M2 8h1.2M12.8 8H14M3.76 3.76l.85.85M11.39 11.39l.85.85M12.24 3.76l-.85.85M4.61 11.39l-.85.85"></path>
+                </svg>
+                <span>Light</span>
+              </button>
+              <button type="button" class="theme-segment" role="radio" data-theme-value="dark" aria-checked="false" tabindex="-1">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13.2 9.8A5.4 5.4 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z"></path>
+                </svg>
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
               <div class="setting-title">Collapse inactive groups</div>
               <div class="setting-desc">Automatically folds other tab groups live when you switch to a tab inside a group (ignores pinned &amp; ungrouped tabs).</div>
             </div>

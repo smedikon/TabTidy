@@ -5,6 +5,8 @@
   const S = globalThis.TabTidyStorage;
 
   const SESSION_STATUS_KEY = 'tabtidy_session_status_v1';
+  const THEME_CACHE_KEY = 'tabtidy_theme_v1';
+  const THEME_CYCLE = { auto: 'dark', dark: 'light', light: 'auto' };
   const UNGROUPED_PREFIX = '__ungrouped__:';
   const PINNED_PREFIX = '__pinned__:';
   const VALID_COLORS = (C && Array.isArray(C.VALID_GROUP_COLORS) && C.VALID_GROUP_COLORS.length)
@@ -27,6 +29,7 @@
   const btnResort = document.getElementById('btn-resort');
   const btnScopeWindow = document.getElementById('scope-window');
   const btnScopeAll = document.getElementById('scope-all');
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
   const openSidePanelBtn = document.getElementById('open-sidepanel-btn');
   const openOptionsBtn = document.getElementById('open-options-btn');
   const unsupportedBanner = document.getElementById('unsupported-banner');
@@ -57,6 +60,7 @@
   // View & interaction state
   let currentWindowId = null;
   let currentScope = 'window';
+  let currentTheme = 'auto';
   let hasAutoExpandedActiveGroup = false;
   const expandedGroupIds = new Set();
   const collapsedWindowIds = new Set();
@@ -584,6 +588,50 @@
         c.setAttribute('r', '1.1');
         svg.appendChild(c);
       }
+    } else if (type === 'theme-auto') {
+      svg.setAttribute('width', '16');
+      svg.setAttribute('height', '16');
+      const ring = document.createElementNS(ns, 'circle');
+      ring.setAttribute('cx', '8');
+      ring.setAttribute('cy', '8');
+      ring.setAttribute('r', '5.5');
+      const half = document.createElementNS(ns, 'path');
+      half.setAttribute('d', 'M8 2.5a5.5 5.5 0 0 1 0 11z');
+      half.setAttribute('fill', 'currentColor');
+      half.setAttribute('stroke', 'none');
+      svg.append(ring, half);
+    } else if (type === 'theme-dark') {
+      svg.setAttribute('width', '16');
+      svg.setAttribute('height', '16');
+      const moon = document.createElementNS(ns, 'path');
+      moon.setAttribute('d', 'M12.8 9.8A5.4 5.4 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6z');
+      svg.appendChild(moon);
+    } else if (type === 'theme-light') {
+      svg.setAttribute('width', '16');
+      svg.setAttribute('height', '16');
+      const core = document.createElementNS(ns, 'circle');
+      core.setAttribute('cx', '8');
+      core.setAttribute('cy', '8');
+      core.setAttribute('r', '3');
+      svg.appendChild(core);
+      const rays = [
+        ['8', '2', '8', '3.3'],
+        ['8', '12.7', '8', '14'],
+        ['2', '8', '3.3', '8'],
+        ['12.7', '8', '14', '8'],
+        ['3.8', '3.8', '4.7', '4.7'],
+        ['11.3', '11.3', '12.2', '12.2'],
+        ['12.2', '3.8', '11.3', '4.7'],
+        ['4.7', '11.3', '3.8', '12.2']
+      ];
+      for (const [x1, y1, x2, y2] of rays) {
+        const ray = document.createElementNS(ns, 'line');
+        ray.setAttribute('x1', x1);
+        ray.setAttribute('y1', y1);
+        ray.setAttribute('x2', x2);
+        ray.setAttribute('y2', y2);
+        svg.appendChild(ray);
+      }
     } else {
       svg.setAttribute('width', '14');
       svg.setAttribute('height', '14');
@@ -596,6 +644,50 @@
     }
     return svg;
   }
+
+  function normalizeTheme(val) {
+    const valid = (S && Array.isArray(S.VALID_THEMES) && S.VALID_THEMES.length)
+      ? S.VALID_THEMES
+      : ['auto', 'light', 'dark'];
+    return valid.includes(val) ? val : 'auto';
+  }
+
+  function readCachedTheme() {
+    try {
+      return normalizeTheme(window.localStorage.getItem(THEME_CACHE_KEY));
+    } catch (_) {
+      return 'auto';
+    }
+  }
+
+  function themeStatusLabel(theme) {
+    if (theme === 'dark') return 'Theme: Dark';
+    if (theme === 'light') return 'Theme: Light';
+    return 'Theme: Auto (system)';
+  }
+
+  function applyTheme(theme) {
+    const next = normalizeTheme(theme);
+    currentTheme = next;
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      window.localStorage.setItem(THEME_CACHE_KEY, next);
+    } catch (_) {
+      // ignore storage errors
+    }
+    if (themeToggleBtn) {
+      const nextStep = THEME_CYCLE[next] || 'dark';
+      const nextStepLabel = nextStep === 'dark' ? 'Dark' : (nextStep === 'light' ? 'Light' : 'Auto');
+      const tip = `${themeStatusLabel(next)} — click for ${nextStepLabel}`;
+      themeToggleBtn.title = tip;
+      themeToggleBtn.setAttribute('aria-label', tip);
+      themeToggleBtn.innerHTML = '';
+      themeToggleBtn.appendChild(createSvgIcon(`theme-${next}`));
+    }
+  }
+
+  // Apply cached theme synchronously to avoid flash-of-wrong-theme before storage loads
+  applyTheme(readCachedTheme());
 
   function createFaviconEl(favUrl) {
     if (/^(?:https?:|data:)/i.test(favUrl || '')) {
@@ -2732,6 +2824,7 @@
     ]);
 
     syncScopeButtons(state.settings.actionScope);
+    applyTheme(state.settings.theme);
 
     let windowSections = [];
     let scopeTabs = [];
@@ -2901,6 +2994,23 @@
     }
   });
 
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', async () => {
+      const prevTheme = currentTheme;
+      const nextTheme = THEME_CYCLE[currentTheme] || 'dark';
+      applyTheme(nextTheme);
+      const res = await sendRuntimeMessage({ action: 'setTheme', value: nextTheme });
+      if (res && res.ok) {
+        const confirmed = res.settings && res.settings.theme ? res.settings.theme : nextTheme;
+        applyTheme(confirmed);
+        setStatus(themeStatusLabel(confirmed), false);
+      } else {
+        applyTheme(prevTheme);
+        setStatus((res && res.error) || 'Could not update theme.', true);
+      }
+    });
+  }
+
   openOptionsBtn.addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
   });
@@ -3010,6 +3120,15 @@
       if (chrome.storage && chrome.storage.onChanged) {
         chrome.storage.onChanged.addListener(scheduleLiveRefresh);
       }
+    }
+
+    if (chrome.storage && chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName && areaName !== 'local') return;
+        if (changes && changes.settings && changes.settings.newValue && typeof changes.settings.newValue.theme === 'string') {
+          applyTheme(changes.settings.newValue.theme);
+        }
+      });
     }
 
     currentWindowId = await getCurrentWindowId();

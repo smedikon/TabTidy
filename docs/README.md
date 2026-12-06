@@ -2,7 +2,7 @@
 
 > **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
 > **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
-> **Latest Download:** Grab `TabTidy-v1.4.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
+> **Latest Download:** Grab `TabTidy-v1.4.1.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -33,7 +33,7 @@ TabTidy works identically in both Google Chrome and Microsoft Edge from the same
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
   ```
-- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.4.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.4.1.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 
 Keep the folder in a permanent location on your disk (make sure `manifest.json` sits directly inside `TabTidy/`).
 
@@ -68,6 +68,7 @@ Keep your settings, custom rules, learned corrections, and stashed groups intact
 | **Move popover** | Searchable per-tab popover to move into **Open groups**, unopened **Other categories** (auto-creating the group), inline **`+ New group…`** (ephemeral or *Save as reusable category*), or **Ungroup**, with smart **`Remember for <domain>`** & footer **`Don't learn`** | — |
 | **Groups, Pinned & Ungrouped** | Collapsible **`Pinned`** drawer, full-width tab rows with active/audible/parked/`Dup` badges and overlay **Move**/`×` controls, popup drawer `▸` separate from tab-bar **`Collapsed`** badge, group hover **Fold bar** + **Stash** + **`⋯`** (**Rename & recolor**, **Park group**, **Ungroup**, **Close group**), and drag-to-**`Ungrouped`** | — |
 | **Unfold bar / Fold bar / Ungroup** | Scoped bulk controls to unfold all groups in the browser tab bar, fold all groups in the tab bar, or ungroup tabs without creating learned rules | *(Rebindable in shortcuts)* |
+| **Theme switcher (`Auto` / `Dark` / `Light`)** | Header icon cycles between **Auto (System)**, **Dark**, and **Light** modes (or pick directly in **Settings → General → Appearance**), synced live across popup, Side Panel, and Settings | — |
 | **Search & Side Panel** | Live-filter open tabs or groups across the current scope (`↑`/`↓` + `Enter` to activate any match), or pop out into the persistent **Side Panel** (live-refresh guarded while menus/inputs are open) | — |
 | **Expandable Stashes & Pinned Workspaces** | **Stash** saves a group safely (never closing `chrome://` tabs or the last tab in a window). Expand any stash to preview, open, or remove single tabs with relative timestamps (`2h ago`); toggle **`Pin`** for a reusable **Pinned workspace** (**Open** keeps the template saved; unpinned stashes are one-shot **Restore**) | — |
 | **This window / All windows** | Renders **`This window`** plus collapsible **`Window 2`**, **`Window 3`**… sections with cross-window search, tab focusing across windows, and scoped bulk actions & Undo | — |
@@ -169,13 +170,13 @@ flowchart TD
 
 Open **TabTidy Settings** via the top-right **settings sliders icon** in the popup (or right-click the TabTidy toolbar icon → **Options** / **Extension options**). Settings are organized into **4 focused tabs** (keyboard `←`/`→` accessible):
 
-1. **General**: Everyday preferences (**Collapse inactive groups**, **Auto-tidy new tabs**, **Park threshold** `Immediate / 15m / 30m / 1h / 4h`, and **Scheduled Auto-Park**), inline **Suggested sites** (only shown when non-empty, reflecting your configured threshold), and a collapsed **`Advanced`** disclosure housing **Deep Classify (Microsoft 365)**, **Suggestion sensitivity** (`Off / 2 / 3 / 5 sessions`), and **Smart sub-group threshold** (`Off / 3 / 4 / 6 tabs`).
+1. **General**: Everyday preferences (**Appearance / Theme**: `Auto`, `Light`, or `Dark`, **Collapse inactive groups**, **Auto-tidy new tabs**, **Park threshold** `Immediate / 15m / 30m / 1h / 4h`, and **Scheduled Auto-Park**), inline **Suggested sites** (only shown when non-empty, reflecting your configured threshold), and a collapsed **`Advanced`** disclosure housing **Deep Classify (Microsoft 365)**, **Suggestion sensitivity** (`Off / 2 / 3 / 5 sessions`), and **Smart sub-group threshold** (`Off / 3 / 4 / 6 tabs`).
 2. **Rules & Learned**:
    - **Unified Rule Builder**: One form `[Match: Domain | URL path | Title] [Pattern] → [Category or Leave ungrouped]`. **`Domain`** rules match hostnames only (never URL paths or query strings).
    - **Collapsible `Test a URL` Rule Tester**: Preview which rule or built-in signal matches any URL/title live.
    - **Searchable Custom Rules & Editable Learned Rules**: Filter custom rules with type badges and inline editing; edit any learned rule's target category (or **`Leave ungrouped`**) inline, **promote** it to a permanent Custom rule, or delete it (with inline confirmation before **Reset all learned**).
 3. **Categories**: Compact add-category form (optional auto-picked emoji), searchable list with **inline rename for custom categories**, emoji & colour pickers for all 21 built-in and custom categories, and inline confirmation showing how many attached custom/learned rules will be removed before deleting a custom category.
-4. **Backup & Shortcuts**: Local JSON **Export** and **Import (Merge)** (preserving pinned workspaces and `Leave ungrouped` custom rules) plus the Keyboard Shortcuts reference.
+4. **Backup & Shortcuts**: Local JSON **Export** and **Import (Merge)** (preserving theme preference, pinned workspaces, and `Leave ungrouped` custom rules) plus the Keyboard Shortcuts reference.
 
 ---
 

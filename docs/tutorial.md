@@ -1,4 +1,4 @@
-[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.4.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.4.1 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
 
 # TabTidy Step-by-Step Tutorial (Windows & macOS)
 
@@ -25,8 +25,8 @@ Keep the `TabTidy` folder in a permanent location on your computer — Chrome an
 
 | Platform | How to Prepare the Folder | Recommended Folder Path |
 |---|---|---|
-| **Windows 10 / 11** | Run `git clone https://github.com/smedikon/TabTidy.git` in PowerShell, or download [`TabTidy-v1.4.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) → **Extract All…** into a permanent folder outside `Downloads`. | `C:\Users\<YourName>\Documents\TabTidy` |
-| **macOS** | Run `git clone https://github.com/smedikon/TabTidy.git` in Terminal, or download [`TabTidy-v1.4.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
+| **Windows 10 / 11** | Run `git clone https://github.com/smedikon/TabTidy.git` in PowerShell, or download [`TabTidy-v1.4.1.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) → **Extract All…** into a permanent folder outside `Downloads`. | `C:\Users\<YourName>\Documents\TabTidy` |
+| **macOS** | Run `git clone https://github.com/smedikon/TabTidy.git` in Terminal, or download [`TabTidy-v1.4.1.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
 
 ### Load into Google Chrome or Microsoft Edge
 
@@ -50,12 +50,12 @@ Click the **TabTidy** icon in your browser toolbar (or press **`Ctrl+Shift+Y`** 
 <table>
   <tr>
     <td align="center">
-      <img src="images/popup-light.png" alt="TabTidy v1.4.0 popup in light mode showing clickable duplicate pill, This window and All windows scope, Tidy now, inline suggestion card, Search and Dev groups with Collapsed badges, Pinned workspaces, and Undo" width="340" /><br />
-      <sub><strong>Light mode:</strong> Tidy now, scope switch, duplicate pill, Search &amp; Dev groups, Pinned workspaces, and Undo</sub>
+      <img src="images/popup-light.png" alt="TabTidy v1.4.1 popup in light mode showing header theme toggle, clickable duplicate pill, This window and All windows scope, Tidy now, inline suggestion card, Search and Dev groups with Collapsed badges, Pinned workspaces, and Undo" width="340" /><br />
+      <sub><strong>Light mode:</strong> Header theme toggle, scope switch, duplicate pill, Search &amp; Dev groups, Pinned workspaces, and Undo</sub>
     </td>
     <td align="center">
-      <img src="images/popup-dark.png" alt="TabTidy v1.4.0 popup in dark mode automatically matching OS color scheme" width="340" /><br />
-      <sub><strong>Dark mode:</strong> Automatically follows Windows and macOS dark theme</sub>
+      <img src="images/popup-dark.png" alt="TabTidy v1.4.1 popup in dark mode showing header theme toggle, Search and Dev groups, Pinned workspaces, and Undo" width="340" /><br />
+      <sub><strong>Dark mode:</strong> Follows Windows/macOS appearance in <strong>Auto</strong> mode, or switch anytime with the header theme icon (<code>Auto → Dark → Light</code>)</sub>
     </td>
   </tr>
 </table>
@@ -95,10 +95,10 @@ Click the **TabTidy** icon in your browser toolbar (or press **`Ctrl+Shift+Y`** 
 Click the **settings sliders icon** in the top-right corner of the popup (or right-click the toolbar icon → **Options** in Chrome / **Extension options** in Edge) to open **TabTidy Settings**.
 
 <p align="center">
-  <img src="images/options-light.png" alt="TabTidy v1.4.0 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure" width="760" />
+  <img src="images/options-light.png" alt="TabTidy v1.4.1 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Appearance (Auto/Light/Dark) control, Everyday preferences, Suggested sites, and collapsed Advanced disclosure" width="760" />
 </p>
 
-- **General (with collapsed `Advanced`):** Toggle **Collapse inactive groups**, opt-in **Auto-tidy new tabs**, **Park threshold**, and **Scheduled Auto-Park**, review inline **Suggested sites** (when non-empty, dynamically matching your chosen threshold), and expand **`Advanced`** for optional **Deep Classify (Microsoft 365)**, **Suggestion sensitivity**, and **Smart sub-group threshold**.
+- **General (with collapsed `Advanced`):** Choose your **Appearance (Theme)** (**`Auto`** | **`Light`** | **`Dark`** — synced live with the popup header theme button), toggle **Collapse inactive groups**, opt-in **Auto-tidy new tabs**, **Park threshold**, and **Scheduled Auto-Park**, review inline **Suggested sites** (when non-empty, dynamically matching your chosen threshold), and expand **`Advanced`** for optional **Deep Classify (Microsoft 365)**, **Suggestion sensitivity**, and **Smart sub-group threshold**.
 - **Rules & Learned:** Create rules in one unified builder (`Domain` hostname-only, `URL path`, or `Title` → any category or **`Leave ungrouped`**), test any URL in the collapsible **`Test a URL`** bar, search custom rules with inline editing, and edit any **Learned correction** inline or **promote** it to a permanent Custom rule (with inline confirmation before **Reset all learned**).
 - **Categories:** Add custom categories (with auto-picked emoji), filter all **21 built-in** plus custom categories, **rename custom categories inline**, customize emojis & colours, and get a rule-count confirmation before deleting a custom category.
 - **Backup & Shortcuts:** Use **Export JSON** / **Import JSON (Merge)** (preserving pinned workspaces and `Leave ungrouped` custom rules) and review Keyboard shortcuts.
@@ -135,4 +135,4 @@ If you cloned with Git, updating takes one command and one click in Chrome or Ed
 
 ---
 
-[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.4.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.4.1 ZIP](https://github.com/smedikon/TabTidy/releases/latest)

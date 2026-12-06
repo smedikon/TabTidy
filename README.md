@@ -4,7 +4,7 @@
 
 TabTidy sorts open browser tabs into named, coloured, emoji-prefixed tab groups, closes duplicate URLs safely, parks inactive tabs to save memory, and learns from your manual drag corrections — all stored locally on your machine with zero network requests.
 
-[Download v1.4.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
+[Download v1.4.1 ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](./docs/images/before-after.svg)
 
@@ -18,7 +18,7 @@ TabTidy sorts open browser tabs into named, coloured, emoji-prefixed tab groups,
 - **Clarified Controls, 380px Row Density & Duplicate Preview:** Popup drawer chevrons (`▸`) stay distinct from browser tab-strip folding (**`Unfold bar`** / **`Fold bar`**, per-group fold icon, and subtle **`Collapsed`** badge). Group rows pair 2 quick hover icons (**Fold bar**, **Stash**) with a **`⋯` overflow menu** (**Rename & recolor**, **Park group**, **Ungroup**, **Close group**). Full-width tab rows show active, audible, parked, and `Dup` badges with hover/focus overlay **Move** + `×` controls, a collapsible **`Pinned`** section, drag-to-**`Ungrouped`**, and a clickable **`N duplicates`** header filter previewing **`Keep`** (`pinned → active → leftmost`) vs **`Close`** pairs before 1-click **Close duplicates**.
 - **Expandable Stashed Groups & Pinned Workspaces:** Expand any stashed group to preview, open, or remove individual tabs with relative timestamps (`2h ago`). Toggle **`Pin`** to turn a stash into a reusable **Pinned workspace** (**Open** launches a fresh copy while keeping the template saved; unpinned stashes remain one-shot **Restore**). Safe stashing never closes internal `chrome://` tabs or the last tab in a window, and stash deletion is undoable.
 - **Live Focus Mode, Park Inactive & Opt-In Autopilot:** **`Collapse groups I'm not in`** reacts live on group-to-group tab switches (~150ms debounce) while ignoring pinned and ungrouped tabs. **Park inactive** unloads idle background tabs immediately or after `15m / 30m / 1h / 4h` while protecting active, pinned, audible, and unsaved-form tabs, alongside optional **Auto-tidy new tabs** and **Scheduled Auto-Park** — plus a persistent **Side Panel** that guards open menus against background refreshes.
-- **Simplified 4-Tab Settings & 100% Local Privacy:** Organized into **General** (everyday controls, inline suggestions, collapsed **Advanced**), **Rules & Learned** (unified `Domain` / `URL path` / `Title` rule builder with hostname-only `Domain` matching, **`Leave ungrouped`** custom rules, collapsible **`Test a URL`**, and inline-editable/promotable Learned rules), **Categories** (inline custom category rename and rule-count delete confirmation), and **Backup & Shortcuts** (local JSON Export / Merge Import). Zero external dependencies, zero analytics, and zero host permissions requested on install.
+- **Simplified 4-Tab Settings, Appearance Theme & 100% Local Privacy:** Switch between **`Auto` (System)**, **`Light`**, and **`Dark`** modes from the popup header theme button or **Settings → General** (synced live across popup, Side Panel, and Settings, and preserved in backups). Settings are organized into **General** (everyday controls, **Appearance**, inline suggestions, collapsed **Advanced**), **Rules & Learned** (unified `Domain` / `URL path` / `Title` rule builder with hostname-only `Domain` matching, **`Leave ungrouped`** custom rules, collapsible **`Test a URL`**, and inline-editable/promotable Learned rules), **Categories** (inline custom category rename and rule-count delete confirmation), and **Backup & Shortcuts** (local JSON Export / Merge Import). Zero external dependencies, zero analytics, and zero host permissions requested on install.
 
 ---
 
@@ -32,7 +32,7 @@ The same download works identically in both **Google Chrome** and **Microsoft Ed
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
   ```
-- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.4.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
+- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.4.1.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
 
 Keep that folder in place — Chrome and Edge read unpacked extensions directly from disk.
 
@@ -54,7 +54,7 @@ Keep that folder in place — Chrome and Edge read unpacked extensions directly 
 
 ## How to Use & Keyboard Shortcuts
 
-1. Click the **TabTidy** icon in your toolbar to view live counts (`X open tabs · Y duplicates` — click **`Y duplicates`** to preview `Keep` vs `Close` pairs), switch between **This window** and **All windows**, filter tabs with `↑`/`↓` + `Enter`, click **Tidy now**, **Park inactive**, **Close duplicates**, or **Re-sort**, or pop TabTidy into the persistent **Side Panel**.
+1. Click the **TabTidy** icon in your toolbar to view live counts (`X open tabs · Y duplicates` — click **`Y duplicates`** to preview `Keep` vs `Close` pairs), switch between **This window** and **All windows**, filter tabs with `↑`/`↓` + `Enter`, click **Tidy now**, **Park inactive**, **Close duplicates**, or **Re-sort**, cycle **Auto / Dark / Light** theme via the header theme icon, or pop TabTidy into the persistent **Side Panel**.
 2. Expand **Pinned**, **Ungrouped**, or any group row to view, close (`×`), drag tabs between groups (or onto **Ungrouped** to ungroup), click **Move** to open the searchable **Move popover** (open groups, unopened categories, or **`+ New group…`** with smart `Remember for <domain>` and footer **`Don't learn`**), use **`⋯`** on a group for **Rename & recolor / Park group / Ungroup / Close group**, or click **Stash** to save a group (and optionally **Pin** it as a reusable workspace).
 3. Click the **settings sliders icon** in the top-right corner of the popup (or right-click the toolbar icon → **Options**) to open the 4-tab **TabTidy Settings** (**General** + **Advanced**, **Rules & Learned**, **Categories**, and **Backup & Shortcuts**).
 

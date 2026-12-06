@@ -351,6 +351,64 @@ h2 {
   white-space: nowrap;
 }
 
+/* Appearance 3-way segmented control */
+.theme-segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  flex: 0 0 auto;
+}
+
+.theme-segment {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.theme-segment:hover {
+  color: var(--text);
+}
+
+.theme-segment.is-active,
+.theme-segment[aria-checked="true"] {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme="dark"] .theme-segment.is-active,
+:root[data-theme="dark"] .theme-segment[aria-checked="true"] {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-segment.is-active,
+  :root:not([data-theme="light"]) .theme-segment[aria-checked="true"] {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+}
+
 /* Accessible button-based switch */
 .switch-btn {
   min-width: 44px;
@@ -810,6 +868,10 @@ code {
 }
 
 @media (max-width: 740px) {
+  .setting-row {
+    flex-wrap: wrap;
+  }
+
   .categories-grid {
     grid-template-columns: 1fr;
   }
@@ -833,6 +895,7 @@ code {
   .switch-thumb,
   .btn,
   .settings-tab,
+  .theme-segment,
   .disclosure-trigger,
   .disclosure-chevron {
     transition: none;

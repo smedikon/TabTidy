@@ -1828,7 +1828,79 @@ assert(!((await S.loadState()).tracking.ownedGroups[String(tripUndoClose.groupId
 await BG.reSortWindow(1, 'window');
 assertEqual(mock.tabs.filter((t) => t.groupId === tripUndoClose.groupId).length, 2, 'Undo-closed manual group stays intact across reSortWindow');
 
-print(`ALL TABTIDY AUTOMATED TESTS PASSED! (${assertionCount} assertions across 17 test suites)`);
+// =========================================================================
+// Test 17: Appearance / Theme Support (Auto, Light, Dark)
+// =========================================================================
+mock.resetAllStorage();
+
+// 17a. VALID_THEMES, DEFAULT_SETTINGS.theme, and normalizeSettings validation
+assert(Array.isArray(S.VALID_THEMES) && S.VALID_THEMES.length === 3, 'VALID_THEMES has 3 entries');
+assertEqual(S.VALID_THEMES.join(','), 'auto,light,dark', 'VALID_THEMES contains auto, light, dark');
+assertEqual(S.DEFAULT_SETTINGS.theme, 'auto', 'DEFAULT_SETTINGS.theme defaults to auto');
+
+assertEqual(S.normalizeSettings({}).theme, 'auto', 'normalizeSettings defaults missing theme to auto');
+assertEqual(S.normalizeSettings(null).theme, 'auto', 'normalizeSettings handles null input');
+assertEqual(S.normalizeSettings({ theme: 'light' }).theme, 'light', 'normalizeSettings keeps light');
+assertEqual(S.normalizeSettings({ theme: 'dark' }).theme, 'dark', 'normalizeSettings keeps dark');
+assertEqual(S.normalizeSettings({ theme: 'auto' }).theme, 'auto', 'normalizeSettings keeps auto');
+assertEqual(S.normalizeSettings({ theme: 'sepia' }).theme, 'auto', 'normalizeSettings rejects invalid theme string');
+assertEqual(S.normalizeSettings({ theme: 'DARK' }).theme, 'auto', 'normalizeSettings rejects non-lowercase theme string');
+assertEqual(S.normalizeSettings({ theme: 42 }).theme, 'auto', 'normalizeSettings rejects non-string theme');
+
+const freshThemeState = await S.loadState();
+assertEqual(freshThemeState.settings.theme, 'auto', 'Fresh loadState defaults settings.theme to auto');
+
+// 17b. BG.setTheme & runtime.onMessage { action: 'setTheme', value } + getPopupState sync
+let themeMsg = await mock.sendMessage({ action: 'setTheme', value: 'dark' });
+assert(themeMsg.ok && themeMsg.settings && themeMsg.settings.theme === 'dark', 'setTheme message sets dark');
+assertEqual((await S.loadState()).settings.theme, 'dark', 'setTheme dark persisted to storage');
+let popupThemeState = await mock.sendMessage({ action: 'getPopupState' });
+assert(popupThemeState.ok && popupThemeState.settings.theme === 'dark', 'getPopupState reflects dark theme');
+
+themeMsg = await mock.sendMessage({ action: 'setTheme', value: 'light' });
+assert(themeMsg.ok && themeMsg.settings.theme === 'light', 'setTheme message sets light');
+assertEqual((await S.loadState()).settings.theme, 'light', 'setTheme light persisted to storage');
+
+const invalidThemeRes = await BG.setTheme('midnight');
+assert(invalidThemeRes.ok && invalidThemeRes.settings.theme === 'auto', 'setTheme normalizes invalid theme to auto');
+assertEqual((await S.loadState()).settings.theme, 'auto', 'Normalized auto theme persisted');
+
+// 17c. exportBackup & importBackupMerge theme handling
+await BG.setTheme('dark');
+const exportedDark = S.exportBackup(await S.loadState());
+assertEqual(exportedDark.settings.theme, 'dark', 'exportBackup includes settings.theme');
+
+const exportedInvalidFallback = S.exportBackup({ settings: { theme: 'neon' } });
+assertEqual(exportedInvalidFallback.settings.theme, 'auto', 'exportBackup normalizes invalid theme to auto');
+
+// Import valid theme ('light') overwrites current ('dark')
+const impLight = await S.importBackupMerge({
+  app: 'TabTidy',
+  schemaVersion: 1,
+  settings: { theme: 'light' }
+});
+assert(impLight.ok, 'importBackupMerge with valid theme succeeds');
+assertEqual((await S.loadState()).settings.theme, 'light', 'importBackupMerge applies valid theme from backup');
+
+// Import invalid theme does NOT clobber existing local theme ('light')
+const impInvalidTheme = await S.importBackupMerge({
+  app: 'TabTidy',
+  schemaVersion: 1,
+  settings: { theme: 'sepia' }
+});
+assert(impInvalidTheme.ok, 'importBackupMerge with invalid theme succeeds safely');
+assertEqual((await S.loadState()).settings.theme, 'light', 'importBackupMerge ignores invalid theme without clobbering local theme');
+
+// Import legacy backup without theme preserves existing local theme ('light')
+const impLegacyNoTheme = await S.importBackupMerge({
+  app: 'TabTidy',
+  schemaVersion: 1,
+  settings: { collapseInactiveGroups: true }
+});
+assert(impLegacyNoTheme.ok, 'importBackupMerge without theme succeeds');
+assertEqual((await S.loadState()).settings.theme, 'light', 'importBackupMerge preserves local theme when omitted from backup');
+
+print(`ALL TABTIDY AUTOMATED TESTS PASSED! (${assertionCount} assertions across 18 test suites)`);
 }
 
 main().catch((err) => {

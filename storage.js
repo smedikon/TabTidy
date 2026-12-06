@@ -26,6 +26,7 @@
   const VALID_SUGGESTION_THRESHOLDS = [0, 2, 3, 5];
   const VALID_SUBGROUP_THRESHOLDS = [0, 3, 4, 6];
   const VALID_ACTION_SCOPES = ['window', 'all'];
+  const VALID_THEMES = ['auto', 'light', 'dark'];
 
   const DEFAULT_SETTINGS = {
     collapseInactiveGroups: false,
@@ -35,7 +36,8 @@
     smartSubgroupThreshold: 4,
     autoTidyEnabled: false,
     autoParkEnabled: false,
-    actionScope: 'window'
+    actionScope: 'window',
+    theme: 'auto'
   };
 
   function normalizeSettings(rawSettings) {
@@ -44,6 +46,7 @@
     const sug = src.suggestionThreshold === 0 ? 0 : Number(src.suggestionThreshold);
     const sub = src.smartSubgroupThreshold === 0 ? 0 : Number(src.smartSubgroupThreshold);
     const scope = typeof src.actionScope === 'string' ? src.actionScope : 'window';
+    const theme = typeof src.theme === 'string' ? src.theme : 'auto';
     return {
       collapseInactiveGroups: Boolean(src.collapseInactiveGroups),
       deepClassifyEnabled: Boolean(src.deepClassifyEnabled),
@@ -52,7 +55,8 @@
       smartSubgroupThreshold: VALID_SUBGROUP_THRESHOLDS.includes(sub) ? sub : 4,
       autoTidyEnabled: Boolean(src.autoTidyEnabled),
       autoParkEnabled: Boolean(src.autoParkEnabled),
-      actionScope: VALID_ACTION_SCOPES.includes(scope) ? scope : 'window'
+      actionScope: VALID_ACTION_SCOPES.includes(scope) ? scope : 'window',
+      theme: VALID_THEMES.includes(theme) ? theme : 'auto'
     };
   }
 
@@ -588,7 +592,8 @@
         smartSubgroupThreshold: settings.smartSubgroupThreshold,
         autoTidyEnabled: settings.autoTidyEnabled,
         autoParkEnabled: settings.autoParkEnabled,
-        actionScope: settings.actionScope
+        actionScope: settings.actionScope,
+        theme: settings.theme
       },
       categories: clone((state && state.categories) || []),
       customRules: clone((state && state.customRules) || []),
@@ -631,6 +636,9 @@
         : {}),
       ...(typeof inSettings.actionScope === 'string'
         ? { actionScope: inSettings.actionScope }
+        : {}),
+      ...(typeof inSettings.theme === 'string' && VALID_THEMES.includes(inSettings.theme)
+        ? { theme: inSettings.theme }
         : {}),
       deepClassifyEnabled: state.settings.deepClassifyEnabled
     });
@@ -746,9 +754,11 @@
     VALID_SUGGESTION_THRESHOLDS,
     VALID_SUBGROUP_THRESHOLDS,
     VALID_ACTION_SCOPES,
+    VALID_THEMES,
     DEFAULT_CUSTOM_RULES,
     DEFAULT_SETTINGS,
     SUGGESTION_THRESHOLD,
+    normalizeSettings,
     initDefaults,
     mergeCategories,
     normalizeStashedGroup,

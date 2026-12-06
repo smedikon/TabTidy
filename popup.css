@@ -635,8 +635,12 @@ body.sidepanel-mode .groups-list {
   line-height: 1;
 }
 
+:root[data-theme="dark"] .group-emoji {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 @media (prefers-color-scheme: dark) {
-  .group-emoji {
+  :root:not([data-theme="light"]) .group-emoji {
     background: rgba(255, 255, 255, 0.12);
   }
 }
