@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TabTidy Options</title>
+  <title>TabTidy Settings</title>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="options.css">
 </head>
@@ -14,220 +14,282 @@
         <img src="icons/icon48.png" alt="" width="28" height="28" class="brand-icon">
         <div>
           <h1>TabTidy Settings</h1>
-          <p class="subtitle">Local rules, group appearance, learned corrections, and shortcuts. Stored only in <code>chrome.storage.local</code>.</p>
+          <p class="subtitle">Local rules, categories, learned corrections, and shortcuts. Stored only in <code>chrome.storage.local</code>.</p>
         </div>
       </div>
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     </header>
 
-    <section class="section">
-      <div class="section-header">
-        <h2>Preferences</h2>
-      </div>
-      <div class="grouped-list">
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Collapse inactive groups</div>
-            <div class="setting-desc">Automatically collapse every group except the active tab's group after tidying.</div>
-          </div>
-          <button id="chk-collapse-options" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Collapse inactive groups">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </button>
-        </div>
+    <nav class="settings-tabs" role="tablist" aria-label="Settings sections">
+      <button id="tab-general" type="button" class="settings-tab is-active" data-tab="general" role="tab" aria-selected="true" aria-controls="panel-general" tabindex="0">
+        <span>General</span>
+        <span id="tab-suggestions-count" class="tab-pill-count tab-pill-accent num" hidden>0</span>
+      </button>
+      <button id="tab-rules" type="button" class="settings-tab" data-tab="rules" role="tab" aria-selected="false" aria-controls="panel-rules" tabindex="-1">
+        <span>Rules &amp; Learned</span>
+        <span id="tab-rules-count" class="tab-pill-count num">0</span>
+      </button>
+      <button id="tab-categories" type="button" class="settings-tab" data-tab="categories" role="tab" aria-selected="false" aria-controls="panel-categories" tabindex="-1">
+        <span>Categories</span>
+        <span id="tab-categories-count" class="tab-pill-count num">0</span>
+      </button>
+      <button id="tab-backup" type="button" class="settings-tab" data-tab="backup" role="tab" aria-selected="false" aria-controls="panel-backup" tabindex="-1">
+        <span>Backup &amp; Shortcuts</span>
+      </button>
+    </nav>
 
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Deep Classify (Microsoft 365)</div>
-            <div class="setting-desc">
-              Optional permission for <code>*.sharepoint.com</code>, <code>*.office.com</code>, and <code>*.microsoft.com</code>
-              to read page titles, meta tags, and <code>_spPageContextInfo</code> site/list names. Never reads page content or leaves this device.
+    <!-- Tab 1: General -->
+    <div id="panel-general" class="settings-panel" role="tabpanel" aria-labelledby="tab-general">
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Everyday preferences</h2>
+            <p class="section-hint">Core behaviors for tab-bar focus, automatic grouping, and memory saving.</p>
+          </div>
+        </div>
+        <div class="grouped-list">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <div class="setting-title">Collapse inactive groups</div>
+              <div class="setting-desc">Automatically folds other tab groups live when you switch to a tab inside a group (ignores pinned &amp; ungrouped tabs).</div>
+            </div>
+            <button id="chk-collapse-options" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Collapse inactive groups">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <div class="setting-title">Auto-tidy new tabs</div>
+              <div class="setting-desc">Automatically sort newly opened web tabs once they finish loading. Never overwrites your Undo stack and always respects pinned &amp; <em>Leave ungrouped</em> rules.</div>
+            </div>
+            <button id="chk-auto-tidy" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Auto-tidy new tabs">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <div class="setting-title">Park threshold</div>
+              <div class="setting-desc">Wait until background tabs stay untouched for this long before <strong>Park inactive</strong> unloads them. Active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs are always protected.</div>
+            </div>
+            <select id="sel-park-threshold" class="input setting-select" aria-label="Park inactive tabs threshold">
+              <option value="0">Immediate</option>
+              <option value="15">After 15 min</option>
+              <option value="30">After 30 min</option>
+              <option value="60">After 1 hour</option>
+              <option value="240">After 4 hours</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <div class="setting-title">Scheduled Auto-Park</div>
+              <div class="setting-desc">Periodically unload idle background tabs automatically (enforces at least a 15-minute idle safety delay even if Park threshold is Immediate).</div>
+            </div>
+            <button id="chk-auto-park" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Scheduled Auto-Park">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="suggestions-section" class="section" hidden>
+        <div class="section-header">
+          <div>
+            <h2>Suggested sites</h2>
+            <p id="suggestions-hint" class="section-hint">Domains seen in 3 or more tidy sessions without a matching category.</p>
+          </div>
+        </div>
+        <div id="suggestions-list" class="grouped-list"></div>
+      </section>
+
+      <section class="section">
+        <details id="advanced-disclosure" class="disclosure-card">
+          <summary class="disclosure-trigger">
+            <span class="disclosure-heading">
+              <span>Advanced</span>
+              <span class="disclosure-trigger-sub">Deep Classify (Microsoft 365), Suggestion sensitivity, Smart sub-group threshold</span>
+            </span>
+            <span class="disclosure-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="disclosure-body">
+            <div class="setting-row">
+              <div class="setting-copy">
+                <div class="setting-title">Deep Classify (Microsoft 365)</div>
+                <div class="setting-desc">
+                  Optional host permission for <code>*.sharepoint.com</code>, <code>*.office.com</code>, and <code>*.microsoft.com</code>
+                  to read page titles, meta tags, and <code>_spPageContextInfo</code> site/list names. Never reads page content or leaves this device.
+                </div>
+              </div>
+              <button id="chk-deep-classify" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Enable Deep Classify">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <div class="setting-title">Suggestion sensitivity</div>
+                <div class="setting-desc">How many tidy sessions an unmatched domain must appear in Other before suggesting a group.</div>
+              </div>
+              <select id="sel-suggestion-threshold" class="input setting-select" aria-label="Suggestion sensitivity">
+                <option value="0">Off</option>
+                <option value="2">After 2 sessions</option>
+                <option value="3">After 3 sessions</option>
+                <option value="5">After 5 sessions</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <div class="setting-title">Smart sub-group threshold</div>
+                <div class="setting-desc">Split repeated tabs from the same SharePoint site, code repository, or domain into their own named sub-group.</div>
+              </div>
+              <select id="sel-subgroup-threshold" class="input setting-select" aria-label="Smart sub-group threshold">
+                <option value="0">Off</option>
+                <option value="3">After 3 tabs</option>
+                <option value="4">After 4 tabs</option>
+                <option value="6">After 6 tabs</option>
+              </select>
             </div>
           </div>
-          <button id="chk-deep-classify" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Enable Deep Classify">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </button>
-        </div>
+        </details>
+      </section>
+    </div>
 
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Park threshold</div>
-            <div class="setting-desc">Wait until background tabs stay untouched for this long before <strong>Park inactive</strong> unloads them. Active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs are always protected.</div>
-          </div>
-          <select id="sel-park-threshold" class="input setting-select" aria-label="Park inactive tabs threshold">
-            <option value="0">Immediate</option>
-            <option value="15">After 15 min</option>
-            <option value="30">After 30 min</option>
-            <option value="60">After 1 hour</option>
-            <option value="240">After 4 hours</option>
-          </select>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Suggestion sensitivity</div>
-            <div class="setting-desc">How many tidy sessions an unmatched domain must appear in Other before suggesting a group.</div>
-          </div>
-          <select id="sel-suggestion-threshold" class="input setting-select" aria-label="Suggestion sensitivity">
-            <option value="0">Off</option>
-            <option value="2">After 2 sessions</option>
-            <option value="3">After 3 sessions</option>
-            <option value="5">After 5 sessions</option>
-          </select>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Smart sub-group threshold</div>
-            <div class="setting-desc">Split repeated tabs from the same SharePoint site, code repository, or domain into their own named sub-group.</div>
-          </div>
-          <select id="sel-subgroup-threshold" class="input setting-select" aria-label="Smart sub-group threshold">
-            <option value="0">Off</option>
-            <option value="3">After 3 tabs</option>
-            <option value="4">After 4 tabs</option>
-            <option value="6">After 6 tabs</option>
-          </select>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Auto-tidy new tabs</div>
-            <div class="setting-desc">Automatically sort newly opened web tabs into groups once they finish loading (always respects pinned and <em>Leave ungrouped</em> rules).</div>
-          </div>
-          <button id="chk-auto-tidy" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Auto-tidy new tabs">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </button>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Scheduled Auto-Park</div>
-            <div class="setting-desc">Periodically unload inactive background tabs in the background (enforces at least a 15-minute idle safety delay even if Park threshold is Immediate).</div>
-          </div>
-          <button id="chk-auto-park" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Scheduled Auto-Park">
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section id="suggestions-section" class="section" hidden>
-      <div class="section-header">
-        <div>
-          <h2>Suggested sites</h2>
-          <p class="section-hint">Domains seen in 3 or more tidy sessions without a matching category.</p>
-        </div>
-      </div>
-      <div id="suggestions-list" class="grouped-list"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <h2>Learned corrections</h2>
-          <p class="section-hint">Saved automatically when you drag a tab out of a TabTidy group into another group or ungroup it.</p>
-        </div>
-        <button id="btn-reset-learned" type="button" class="btn btn-danger">Reset all learned</button>
-      </div>
-      <div id="learned-empty" class="empty-row">No learned corrections yet. Drag a tab between groups after tidying to teach TabTidy.</div>
-      <ul id="learned-list" class="grouped-list rule-list"></ul>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <h2>Custom rules</h2>
-          <p class="section-hint">Checked before built-in rules in order: <strong>Domain contains</strong> → <strong>URL path contains</strong> → <strong>Title contains</strong>.</p>
-        </div>
-      </div>
-
-      <div class="rules-stack">
-        <div class="rule-block rule-tester-block">
-          <h3>Rule tester</h3>
+    <!-- Tab 2: Rules & Learned -->
+    <div id="panel-rules" class="settings-panel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <details id="tester-disclosure" class="disclosure-card">
+        <summary class="disclosure-trigger">
+          <span class="disclosure-heading">
+            <span>Test a URL</span>
+            <span class="disclosure-trigger-sub">Preview which category and rule matches any URL or tab title</span>
+          </span>
+          <span class="disclosure-chevron" aria-hidden="true">▸</span>
+        </summary>
+        <div class="disclosure-body tester-body">
           <div class="inline-form">
-            <input id="rule-test-url" type="text" class="input pattern-input" placeholder="Test URL or domain (e.g. docs.google.com/document/d/1)" aria-label="Test URL for rule tester">
-            <input id="rule-test-title" type="text" class="input pattern-input" placeholder="Optional page title" aria-label="Test page title for rule tester">
+            <input id="rule-test-url" type="text" class="input input-sm pattern-input" placeholder="Test URL or domain (e.g. google.com/search?q=tabs or docs.google.com/document/d/1)" aria-label="Test URL for rule tester">
+            <input id="rule-test-title" type="text" class="input input-sm title-test-input" placeholder="Optional page title" aria-label="Test page title for rule tester">
           </div>
           <div id="rule-test-result" class="rule-test-result">Enter a URL or title above to preview which group and rule matches it.</div>
         </div>
-        <div class="rule-block">
-          <h3>Domain contains → category</h3>
-          <form class="inline-form" data-rule-type="domain">
-            <input type="text" class="input pattern-input" placeholder="e.g. intranet.company.com" aria-label="Domain contains pattern" required>
-            <select class="input category-select" aria-label="Target category for domain rule"></select>
-            <button type="submit" class="btn btn-primary">Add rule</button>
-          </form>
-          <ul id="rules-domain" class="grouped-list rule-list"></ul>
-        </div>
+      </details>
 
-        <div class="rule-block">
-          <h3>URL path contains → category</h3>
-          <form class="inline-form" data-rule-type="path">
-            <input type="text" class="input pattern-input" placeholder="e.g. /Recordings/" aria-label="URL path contains pattern" required>
-            <select class="input category-select" aria-label="Target category for URL path rule"></select>
-            <button type="submit" class="btn btn-primary">Add rule</button>
-          </form>
-          <ul id="rules-path" class="grouped-list rule-list"></ul>
-        </div>
-
-        <div class="rule-block">
-          <h3>Title contains → category</h3>
-          <form class="inline-form" data-rule-type="title">
-            <input type="text" class="input pattern-input" placeholder="e.g. Contoso Intranet" aria-label="Title contains pattern" required>
-            <select class="input category-select" aria-label="Target category for title rule"></select>
-            <button type="submit" class="btn btn-primary">Add rule</button>
-          </form>
-          <ul id="rules-title" class="grouped-list rule-list"></ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <h2>Categories</h2>
-          <p class="section-hint">Customize category emojis and Chromium tab-group colours, or add your own category.</p>
-        </div>
-      </div>
-      <form id="add-category-form" class="inline-form add-category-form">
-        <input id="new-cat-name" type="text" class="input cat-name-input" placeholder="New category name (e.g. Gaming, Recipes)" aria-label="New category name" required>
-        <input id="new-cat-emoji" type="text" class="input emoji-input" placeholder="Emoji" maxlength="8" title="Optional emoji — auto-picked from category name if left blank" aria-label="Optional category emoji (auto-picked if blank)">
-        <select id="new-cat-color" class="input color-select" aria-label="Category tab-group colour"></select>
-        <button type="submit" class="btn btn-primary">Add category</button>
-      </form>
-      <div id="categories-list" class="categories-grid"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <h2>Backup &amp; transfer</h2>
-          <p class="section-hint">Export your categories, custom rules, learned corrections, and settings as local JSON, or merge a backup file without overwriting your current setup.</p>
-        </div>
-      </div>
-      <div class="grouped-list">
-        <div class="setting-row">
-          <div class="setting-copy">
-            <div class="setting-title">Export or merge settings backup</div>
-            <div class="setting-desc">Runs 100% offline. Importing merges missing categories, custom rules, and learned corrections into your existing setup.</div>
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Custom rules</h2>
+            <p class="section-hint">Checked before learned &amp; built-in rules in order: <strong>Domain</strong> → <strong>URL path</strong> → <strong>Title</strong>.</p>
           </div>
-          <div class="backup-actions">
-            <button id="btn-export-backup" type="button" class="btn btn-small">Export JSON</button>
-            <button id="btn-import-backup" type="button" class="btn btn-primary btn-small">Import JSON (Merge)</button>
-            <input id="import-backup-file" type="file" accept="application/json,.json" hidden>
+          <div class="filter-controls">
+            <select id="custom-rules-type-filter" class="input input-sm filter-type-select" aria-label="Filter custom rules by match type">
+              <option value="all">All types</option>
+              <option value="domain">Domain</option>
+              <option value="path">Path</option>
+              <option value="title">Title</option>
+            </select>
+            <input id="custom-rules-search" type="search" class="input input-sm filter-search-input" placeholder="Filter custom rules…" aria-label="Filter custom rules">
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section">
-      <div class="section-header">
-        <div>
-          <h2>Keyboard shortcuts</h2>
-          <p class="section-hint">Read-only reference. Rebind shortcuts in <code>chrome://extensions/shortcuts</code> or <code>edge://extensions/shortcuts</code>.</p>
+        <div class="rule-builder-card">
+          <form id="unified-rule-form" class="inline-form">
+            <select id="new-rule-type" class="input rule-type-select" aria-label="Match type">
+              <option value="domain">Domain</option>
+              <option value="path">URL path</option>
+              <option value="title">Title</option>
+            </select>
+            <input id="new-rule-pattern" type="text" class="input pattern-input" placeholder="e.g. intranet.company.com" aria-label="Rule match pattern" required>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+            <select id="new-rule-target" class="input category-select" aria-label="Target category or leave ungrouped"></select>
+            <button type="submit" class="btn btn-primary">Add rule</button>
+          </form>
+          <p id="rule-builder-helper" class="form-helper">Domain rules match hostnames only (e.g. <code>intranet.company.com</code>) — choose <strong>URL path</strong> for paths or query parameters.</p>
         </div>
-      </div>
-      <div id="shortcuts-list" class="grouped-list"></div>
-    </section>
+
+        <ul id="custom-rules-list" class="grouped-list rule-list"></ul>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Learned corrections</h2>
+            <p class="section-hint">Saved when you move a tab with <strong>Remember</strong> enabled or drag a focused site in the tab bar. Edit inline or promote to a custom rule.</p>
+          </div>
+          <div class="filter-controls">
+            <input id="learned-rules-search" type="search" class="input input-sm filter-search-input" placeholder="Filter learned domains…" aria-label="Filter learned corrections">
+            <div id="reset-learned-wrap" class="reset-learned-wrap">
+              <button id="btn-reset-learned" type="button" class="btn btn-danger btn-small">Reset all learned</button>
+            </div>
+          </div>
+        </div>
+        <div id="learned-empty" class="empty-row" hidden>No learned corrections yet. Move a tab with Remember enabled or drag a tab between groups to teach TabTidy.</div>
+        <ul id="learned-list" class="grouped-list rule-list"></ul>
+      </section>
+    </div>
+
+    <!-- Tab 3: Categories -->
+    <div id="panel-categories" class="settings-panel" role="tabpanel" aria-labelledby="tab-categories" hidden>
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Categories</h2>
+            <p class="section-hint">Customize emojis and Chromium tab-group colours, rename custom categories inline, or add your own.</p>
+          </div>
+          <div class="filter-controls">
+            <input id="categories-search" type="search" class="input input-sm filter-search-input" placeholder="Search categories…" aria-label="Search categories">
+          </div>
+        </div>
+
+        <form id="add-category-form" class="inline-form add-category-form">
+          <input id="new-cat-name" type="text" class="input cat-name-input" placeholder="New category name (e.g. Design, Recipes)" aria-label="New category name" required>
+          <input id="new-cat-emoji" type="text" class="input emoji-input" placeholder="Emoji" maxlength="8" title="Optional emoji — auto-picked from category name if left blank" aria-label="Optional category emoji (auto-picked if blank)">
+          <div class="color-picker-wrap">
+            <span id="new-cat-color-chip" class="color-chip" data-color="blue" aria-hidden="true"></span>
+            <select id="new-cat-color" class="input color-select" aria-label="Category tab-group colour"></select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add category</button>
+        </form>
+
+        <div id="categories-list" class="categories-grid"></div>
+      </section>
+    </div>
+
+    <!-- Tab 4: Backup & Shortcuts -->
+    <div id="panel-backup" class="settings-panel" role="tabpanel" aria-labelledby="tab-backup" hidden>
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Backup &amp; transfer</h2>
+            <p class="section-hint">Export your categories, custom rules, learned corrections, settings, and stashed/pinned workspaces as local JSON, or merge a backup file without overwriting your current setup.</p>
+          </div>
+        </div>
+        <div class="grouped-list">
+          <div class="setting-row">
+            <div class="setting-copy">
+              <div class="setting-title">Export or merge settings backup</div>
+              <div class="setting-desc">Runs 100% offline. Preserves pinned workspaces and <em>Leave ungrouped</em> custom rules when exporting or merging.</div>
+            </div>
+            <div class="backup-actions">
+              <button id="btn-export-backup" type="button" class="btn btn-small">Export JSON</button>
+              <button id="btn-import-backup" type="button" class="btn btn-primary btn-small">Import JSON (Merge)</button>
+              <input id="import-backup-file" type="file" accept="application/json,.json" hidden>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2>Keyboard shortcuts</h2>
+            <p class="section-hint">Read-only reference. Rebind shortcuts in <code>chrome://extensions/shortcuts</code> or <code>edge://extensions/shortcuts</code>.</p>
+          </div>
+        </div>
+        <div id="shortcuts-list" class="grouped-list"></div>
+      </section>
+    </div>
   </div>
 
   <script src="classifier.js"></script>

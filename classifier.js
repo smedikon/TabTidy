@@ -39,6 +39,7 @@
     { id: 'food', name: 'Food & Recipes', emoji: '🍔', color: 'orange', builtin: true },
     { id: 'health', name: 'Health & Fitness', emoji: '🏥', color: 'green', builtin: true },
     { id: 'sports', name: 'Sports', emoji: '🏀', color: 'red', builtin: true },
+    { id: 'search', name: 'Search', emoji: '🔍', color: 'cyan', builtin: true },
     { id: 'other', name: 'Other', emoji: '🔖', color: 'grey', builtin: true }
   ];
 
@@ -92,7 +93,7 @@
       'loop.microsoft.com',
       'viva.microsoft.com',
       'sites.google.com',
-      'atlassian.net',
+      'atlassian.net/wiki',
       'confluence.atlassian.com',
       'guru.com',
       'tettra.com'
@@ -131,7 +132,10 @@
       'tumblr.com',
       'discord.com',
       'snapchat.com',
-      'quora.com'
+      'quora.com',
+      'whatsapp.com',
+      'web.whatsapp.com',
+      'telegram.org'
     ],
     video: [
       'youtube.com',
@@ -267,7 +271,9 @@
       'figma.com',
       'workday.com',
       'servicenow.com',
-      'salesforce.com'
+      'salesforce.com',
+      'atlassian.net',
+      'calendar.google.com'
     ],
     dev: [
       'github.com',
@@ -289,7 +295,15 @@
       'portal.azure.com',
       'dev.azure.com',
       'codepen.io',
-      'replit.com'
+      'replit.com',
+      'localhost',
+      '127.0.0.1',
+      'supabase.com',
+      'cloudflare.com',
+      'aws.amazon.com',
+      'cloud.google.com',
+      'cursor.com',
+      'v0.dev'
     ],
     ai: [
       'chatgpt.com',
@@ -307,7 +321,10 @@
       'replicate.com',
       'anthropic.com',
       'groq.com',
-      'notebooklm.google.com'
+      'notebooklm.google.com',
+      'x.ai',
+      'grok.com',
+      'deepseek.com'
     ],
     research: [
       'wikipedia.org',
@@ -401,8 +418,45 @@
       'bbc.com/sport',
       'formula1.com',
       'pgatour.com'
+    ],
+    search: [
+      'google.com',
+      'bing.com',
+      'duckduckgo.com',
+      'search.brave.com',
+      'kagi.com',
+      'search.yahoo.com',
+      'ecosia.org',
+      'startpage.com',
+      'yandex.com',
+      'baidu.com'
     ]
   };
+
+  // Multi-purpose domains whose tabs span unrelated topics and should not auto-learn silently.
+  const MULTI_PURPOSE_DOMAINS = new Set([
+    'google.com',
+    'bing.com',
+    'duckduckgo.com',
+    'search.brave.com',
+    'kagi.com',
+    'youtube.com',
+    'youtu.be',
+    'm.youtube.com',
+    'reddit.com',
+    'old.reddit.com',
+    'docs.google.com',
+    'drive.google.com',
+    'notion.so',
+    'github.com',
+    'x.com',
+    'twitter.com',
+    'medium.com',
+    'substack.com',
+    'wikipedia.org',
+    'en.wikipedia.org',
+    'amazon.com'
+  ]);
 
   // Keyword -> emoji dictionary for auto-picking emojis for custom categories & smart sub-groups.
   const KEYWORD_EMOJI_MAP = {
@@ -529,7 +583,8 @@
     research: '📚',
     science: '🔬',
     security: '🔒',
-    calendar: '📅'
+    calendar: '📅',
+    search: '🔍'
   };
 
   const SMART_SUBGROUP_THRESHOLD = 4;
@@ -670,6 +725,13 @@
     const proto = parsed.protocol.toLowerCase();
     if (proto !== 'http:' && proto !== 'https:') return '';
     return parsed.hostname.toLowerCase().replace(/^www\./, '');
+  }
+
+  function isMultiPurposeDomain(domain) {
+    if (!domain || typeof domain !== 'string') return false;
+    const clean = domain.trim().toLowerCase().replace(/^www\./, '');
+    if (!clean) return false;
+    return MULTI_PURPOSE_DOMAINS.has(clean);
   }
 
   function isMicrosoft365Host(domain) {
@@ -963,7 +1025,7 @@
     }
     for (const rule of byType.domain) {
       const pat = rule.pattern.trim().toLowerCase();
-      if (pat && (domain.includes(pat) || urlLower.includes(pat))) {
+      if (pat && domain && domain.includes(pat)) {
         return rule.categoryId;
       }
     }
@@ -988,8 +1050,14 @@
   for (const [categoryId, entries] of Object.entries(DOMAIN_TABLE)) {
     for (const entry of entries) {
       const pattern = entry.toLowerCase();
-      if (pattern.includes('/')) {
-        PATH_DOMAIN_RULES.push({ pattern, categoryId });
+      const slashIdx = pattern.indexOf('/');
+      if (slashIdx !== -1) {
+        PATH_DOMAIN_RULES.push({
+          pattern,
+          host: pattern.slice(0, slashIdx),
+          path: pattern.slice(slashIdx),
+          categoryId
+        });
       } else if (!HOST_CATEGORY_MAP.has(pattern)) {
         HOST_CATEGORY_MAP.set(pattern, categoryId);
       }
@@ -1004,20 +1072,6 @@
       return 'deals';
     }
 
-    let bestPathRule = null;
-    if (fullUrlNoProtoLower) {
-      for (const rule of PATH_DOMAIN_RULES) {
-        if (
-          fullUrlNoProtoLower === rule.pattern ||
-          fullUrlNoProtoLower.startsWith(`${rule.pattern}/`) ||
-          fullUrlNoProtoLower.startsWith(`${rule.pattern}?`)
-        ) {
-          bestPathRule = rule;
-          break;
-        }
-      }
-    }
-
     let bestHostCategory = null;
     let bestHostLen = -1;
     let cursor = domain;
@@ -1030,6 +1084,24 @@
       const dot = cursor.indexOf('.');
       if (dot === -1) break;
       cursor = cursor.slice(dot + 1);
+    }
+
+    let bestPathRule = null;
+    if (domain && fullUrlNoProtoLower) {
+      const urlPath = fullUrlNoProtoLower.slice(domain.length);
+      for (const rule of PATH_DOMAIN_RULES) {
+        const hostMatches = domain === rule.host || domain.endsWith(`.${rule.host}`);
+        if (!hostMatches) continue;
+        if (bestHostLen > rule.host.length) continue;
+        if (
+          urlPath === rule.path ||
+          urlPath.startsWith(`${rule.path}/`) ||
+          urlPath.startsWith(`${rule.path}?`)
+        ) {
+          bestPathRule = rule;
+          break;
+        }
+      }
     }
 
     if (bestPathRule && bestPathRule.pattern.length > bestHostLen) {
@@ -1460,13 +1532,14 @@
 
     const res = classifyTab({ url: normalizedUrl, title: String(title || '').trim() }, state, null);
     if (res.categoryId === '__ungrouped__') {
+      const isCustom = res.source === 'custom';
       return {
         skipped: true,
         categoryId: '__ungrouped__',
         groupTitle: 'Leave ungrouped',
         color: 'grey',
-        source: 'learned',
-        reason: 'Learned rule: Leave ungrouped'
+        source: isCustom ? 'custom' : 'learned',
+        reason: isCustom ? 'Custom rule: Leave ungrouped' : 'Learned rule: Leave ungrouped'
       };
     }
 
@@ -1488,10 +1561,12 @@
     VALID_GROUP_COLORS,
     BUILTIN_CATEGORIES,
     DOMAIN_TABLE,
+    MULTI_PURPOSE_DOMAINS,
     KEYWORD_EMOJI_MAP,
     SMART_SUBGROUP_THRESHOLD,
     isInternalUrl,
     extractDomain,
+    isMultiPurposeDomain,
     isMicrosoft365Host,
     isDeepClassifyEligibleUrl,
     autoPickEmoji,

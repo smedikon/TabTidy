@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TabTidy Visual Tutorial (Windows &amp; macOS) — Chrome &amp; Edge Tab Organizer</title>
+  <title>TabTidy v1.4.0 Visual Tutorial (Windows &amp; macOS) — Chrome &amp; Edge Tab Organizer</title>
+  <meta name="description" content="5-step visual guide to installing, using, and updating TabTidy v1.4.0 on Windows and macOS in Google Chrome and Microsoft Edge.">
+  <meta property="og:title" content="TabTidy v1.4.0 Visual Tutorial (Windows &amp; macOS)">
+  <meta property="og:description" content="Install TabTidy in Chrome or Edge, tidy tabs into 21 categories, use the searchable Move popover and Pinned workspaces, configure 4-tab Settings, and update with git pull.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smedikon.github.io/TabTidy/tutorial.html">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171A20'/%3E%3Crect x='12' y='15' width='40' height='9' rx='4' fill='%2368B5FA'/%3E%3Crect x='12' y='28' width='40' height='9' rx='4' fill='%23F2B233'/%3E%3Crect x='12' y='41' width='40' height='9' rx='4' fill='%2334D399'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +30,7 @@
           <span class="brand-text">
             <span class="brand-title-row">
               <span class="brand-name">TabTidy Tutorial</span>
-              <span class="pill">Win &amp; Mac, 5 Steps</span>
+              <span class="pill">v1.4.0 · Win &amp; Mac, 5 Steps</span>
             </span>
             <span class="brand-sub">Step-by-step setup, shortcuts, settings, and Git updates</span>
           </span>
@@ -33,7 +38,7 @@
       </div>
       <div class="header-actions">
         <input id="docs-filter" class="search-input" type="search" placeholder="Filter tutorial…" aria-label="Filter tutorial">
-        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
         <a href="index.html" class="btn btn-secondary">Overview</a>
         <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Switch color theme">Theme: Dark</button>
       </div>
@@ -100,7 +105,7 @@
         </summary>
         <ul class="nav-list">
           <li><a class="side-link" href="index.html#features">Features &amp; Shortcuts</a></li>
-          <li><a class="side-link" href="index.html#categories">20 Built-in Categories</a></li>
+          <li><a class="side-link" href="index.html#categories">21 Built-in Categories</a></li>
           <li><a class="side-link" href="index.html#examples">Example Use-Cases</a></li>
         </ul>
       </details>
@@ -128,7 +133,7 @@
           use Windows and macOS shortcuts, teach TabTidy by dragging, and update in seconds with <code>git pull</code>.
         </p>
         <div class="cta-row">
-          <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
           <a href="index.html" class="btn btn-secondary">Overview and Simulator</a>
         </div>
         <span class="pill">Windows 10/11 and macOS, Google Chrome and Microsoft Edge, 100% local</span>
@@ -148,14 +153,14 @@
           <div class="bay-cell">
             <h4>Windows 10 / 11</h4>
             <ol class="steps-list">
-              <li>Clone into <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.3.0.zip</code></a> there).</li>
+              <li>Clone into <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.0.zip</code></a> there).</li>
               <li>Confirm <code>manifest.json</code> sits directly inside that <code>TabTidy</code> folder.</li>
             </ol>
           </div>
           <div class="bay-cell">
             <h4>macOS</h4>
             <ol class="steps-list">
-              <li>Clone into <code>~/Documents/TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.3.0.zip</code></a> outside transient <code>Downloads</code> cleanup).</li>
+              <li>Clone into <code>~/Documents/TabTidy</code> (or extract <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.0.zip</code></a> outside transient <code>Downloads</code> cleanup).</li>
               <li>Confirm <code>manifest.json</code> sits directly inside that <code>TabTidy</code> folder.</li>
             </ol>
           </div>
@@ -171,43 +176,44 @@
 
       <section id="step-2" class="doc-section">
         <h2>Step 2 — Run Your First Tidy (Dark &amp; Light Modes)</h2>
-        <p class="lead">Click the <strong>TabTidy</strong> toolbar icon (or press <code>Ctrl+Shift+Y</code> on Windows / <code>Command+Shift+Y</code> on macOS) and click <strong>Tidy now</strong>.</p>
+        <p class="lead">Click the <strong>TabTidy</strong> toolbar icon (or press <code>Ctrl+Shift+Y</code> on Windows / <code>Command+Shift+Y</code> on macOS) and click <strong>Tidy now</strong> to sort tabs into <strong>21 built-in categories</strong> (including <code>🔍 Search</code>) across <strong>This window</strong> or sectioned <strong>All windows</strong>.</p>
 
         <div class="bay-2">
           <div class="bay-cell">
             <h4>Dark mode</h4>
-            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy Popup — Dark Mode">
-              <img class="shot-preview-popup" src="images/popup-dark.png" alt="TabTidy popup in dark mode matching OS appearance">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.0 Popup — Dark Mode">
+              <img class="shot-preview-popup" src="images/popup-dark.png" alt="TabTidy v1.4.0 popup in dark mode matching OS appearance with clickable duplicate pill, Search and Dev groups, Pinned workspaces, and Undo">
             </div>
             <p>Automatically follows Windows and macOS dark appearance.</p>
           </div>
           <div class="bay-cell">
             <h4>Light mode</h4>
-            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy Popup — Light Mode">
-              <img class="shot-preview-popup" src="images/popup-light.png" alt="TabTidy popup in light mode with Tidy now button, Park inactive and Close duplicates actions, and expanded colour-coded groups">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.0 Popup — Light Mode">
+              <img class="shot-preview-popup" src="images/popup-light.png" alt="TabTidy v1.4.0 popup in light mode with Tidy now, clickable duplicate pill, inline suggestion card, Search and Dev groups, Collapsed badges, Pinned workspaces, and Undo">
             </div>
-            <p>Primary Tidy now action, Park inactive, Close duplicates, and expandable groups.</p>
+            <p>Scope switch, duplicate pill, Search &amp; Dev groups, Pinned workspaces, and 5-step Undo.</p>
           </div>
         </div>
 
         <ul class="steps-list" style="margin-top:14px;">
-          <li><strong>Park inactive:</strong> Unloads background tabs from memory immediately to save RAM without closing them — protecting active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs.</li>
-          <li><strong>Close duplicates:</strong> Closes tabs with matching normalized URLs while keeping <strong>pinned, then active, then leftmost</strong>.</li>
-          <li><strong>Search, Stash &amp; Side Panel:</strong> Filter tabs or groups in real time (<code>Enter</code> jumps to the top match), click <strong>Stash</strong> to save &amp; close a group (one-shot <strong>Restore</strong> brings it back), or open the persistent <strong>Side Panel</strong>.</li>
+          <li><strong>Clarified Controls &amp; 380px Rows:</strong> Left <code>▸</code> toggles <strong>popup drawers</strong> while <strong>Unfold bar</strong> / <strong>Fold bar</strong> (and the <code>Collapsed</code> badge) fold the <strong>browser tab bar</strong>. Group hover offers <strong>Fold bar</strong>, <strong>Stash</strong>, and <strong><code>⋯</code></strong> (<em>Rename &amp; recolor</em>, <em>Park group</em>, <em>Ungroup</em>, <em>Close group</em>); full-width tab rows show active, audible, parked, and <code>Dup</code> badges with overlay <strong>Move ▾</strong> + <code>×</code>, plus a collapsible <strong>Pinned</strong> drawer and drag-to-<strong>Ungrouped</strong>.</li>
+          <li><strong>Duplicate Preview &amp; Park inactive:</strong> Click <strong>N duplicates</strong> in the header to preview <code>Keep</code> (<strong>pinned → active → leftmost</strong>) vs <code>Close</code> pairs before 1-click <strong>Close duplicates</strong>. <strong>Park inactive</strong> unloads idle tabs safely while protecting active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs.</li>
+          <li><strong>All Windows, Search, Live Focus &amp; Side Panel:</strong> Switch to <strong>All windows</strong> for <strong>This window</strong> plus collapsible <strong>Window 2</strong>, <strong>Window 3</strong>… sections with <code>↑</code>/<code>↓</code> + <code>Enter</code> search across windows. <strong>Collapse groups I'm not in</strong> reacts live on group-to-group tab switches (ignoring pinned/ungrouped tabs), and the persistent <strong>Side Panel</strong> keeps active menus open during background tab updates.</li>
+          <li><strong>Expandable Stashes, Pinned Workspaces, Safe Re-sort &amp; 5-Step Undo:</strong> Expand stashed groups to open or remove single tabs with relative timestamps (<code>2h ago</code>), or toggle <strong>Pin</strong> for a reusable <strong>Pinned workspace</strong> (safe against closing <code>chrome://</code> or last-tab windows). <strong>Re-sort</strong> preserves manual Chrome groups, and footer <strong>Undo (N)</strong> reverses up to <strong>5 actions</strong> across all windows — never overwritten by <strong>Auto-tidy</strong>.</li>
         </ul>
       </section>
 
       <section id="step-3" class="doc-section">
-        <h2>Step 3 — Keyboard Shortcuts &amp; Drag-to-Learn</h2>
-        <p class="lead">Trigger core actions directly from the keyboard on Windows or macOS, or expand any group row and drag a tab by its <strong>6-dot drag grip</strong> onto another group row to save a permanent local rule.</p>
+        <h2>Step 3 — Keyboard Shortcuts, Move Popover &amp; Smart Learning</h2>
+        <p class="lead">Trigger core actions from the keyboard, click <strong>Move ▾</strong> on any tab to open the searchable <strong>Move popover</strong> (open groups, unopened categories, or inline <strong>+ New group…</strong> with optional <em>Save as reusable category</em>), or drag a tab by its <strong>6-dot drag grip</strong> onto another group or <strong>Ungrouped</strong>.</p>
 
         <figure class="shot-frame is-zoomable" data-zoom-title="Keyboard Shortcuts &amp; Drag-to-Learn" style="margin:12px 0 0;">
           <img src="images/tutorial-shortcuts-and-drag.svg" alt="Windows and macOS keyboard shortcut comparison alongside drag-to-learn workflow moving a tab from Other to Email">
-          <figcaption class="fig-caption">Windows vs. macOS default shortcuts and 2-second drag-to-learn workflow (macOS Chrome may reserve ⌘+⇧+H; rebind at chrome://extensions/shortcuts).</figcaption>
+          <figcaption class="fig-caption">Windows vs. macOS default shortcuts and 2-second move/drag-to-learn workflow (macOS Chrome may reserve ⌘+⇧+H; rebind at chrome://extensions/shortcuts).</figcaption>
         </figure>
 
         <div class="callout">
-          Dragging a single tab out of all groups teaches TabTidy to <strong>Leave ungrouped</strong>, while clicking the bulk <strong>Ungroup</strong> button never creates learned rules.
+          <strong>Smart domain learning:</strong> <strong>Remember for &lt;domain&gt;</strong> defaults on for focused sites and <strong>off for multi-purpose domains</strong> (<code>google.com</code>, <code>youtube.com</code>, <code>reddit.com</code>, <code>docs.google.com</code>, <code>github.com</code>, <code>wikipedia.org</code>, <code>amazon.com</code>, etc.), and Chrome tab-strip drags skip multi-purpose domains automatically. Whenever a move teaches a rule, click <strong>Don't learn</strong> in the footer to remove it without reverting the move. Clicking bulk <strong>Ungroup</strong> never creates learned rules.
         </div>
       </section>
 
@@ -215,18 +221,19 @@
         <h2>Step 4 — Configure Settings, Rules &amp; Autopilot</h2>
         <p class="lead">Click the <strong>settings sliders icon</strong> in the top-right corner of the popup (or right-click the toolbar icon and pick <strong>Options</strong>) to open <strong>TabTidy Settings</strong>.</p>
 
-        <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy Settings — Full Page" style="margin:12px 0 0;">
-          <img class="shot-dark" src="images/options-dark.png" alt="TabTidy Settings page in dark mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
-          <img class="shot-light" src="images/options-light.png" alt="TabTidy Settings page in light mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
+        <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy v1.4.0 Settings — 4-Tab Layout" style="margin:12px 0 0;">
+          <img class="shot-dark" src="images/options-dark.png" alt="TabTidy v1.4.0 4-tab Settings page in dark mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
+          <img class="shot-light" src="images/options-light.png" alt="TabTidy v1.4.0 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
           <div class="shot-fade">
             <button type="button" class="btn btn-secondary btn-sm shot-expand-btn">Expand full Settings page</button>
           </div>
         </figure>
-        <p class="fig-caption">TabTidy Settings: toggle Preferences, manage Learned corrections and Custom rules, customize Categories, and review Keyboard shortcuts.</p>
+        <p class="fig-caption">TabTidy Settings (4-tab layout): General (+ collapsed Advanced), Rules &amp; Learned, Categories, and Backup &amp; Shortcuts.</p>
 
         <ul class="steps-list" style="margin-top:14px;">
-          <li><strong>Preferences &amp; Autopilot:</strong> Toggle <strong>Collapse inactive groups</strong>, optional <strong>Deep Classify</strong>, opt-in <strong>Auto-tidy new tabs</strong>, and <strong>Scheduled Auto-Park</strong>, and tune your <strong>Park threshold</strong>, <strong>Suggestion sensitivity</strong>, and <strong>Smart sub-group threshold</strong>.</li>
-          <li><strong>Rule Tester, Learned corrections &amp; Backup:</strong> Preview matches in the live <strong>Rule tester</strong>, manage learned/custom rules, and use <strong>Export JSON</strong> / <strong>Import JSON (Merge)</strong> under <strong>Backup &amp; transfer</strong>.</li>
+          <li><strong>General (with collapsed Advanced):</strong> Toggle <strong>Collapse inactive groups</strong>, opt-in <strong>Auto-tidy new tabs</strong>, <strong>Park threshold</strong>, and <strong>Scheduled Auto-Park</strong>, act on inline <strong>Suggested sites</strong> (dynamically reflecting your chosen threshold), and expand <strong>Advanced</strong> for optional <strong>Deep Classify (Microsoft 365)</strong>, <strong>Suggestion sensitivity</strong>, and <strong>Smart sub-group threshold</strong>.</li>
+          <li><strong>Rules &amp; Learned:</strong> Unified rule builder (<code>Domain</code> hostname-only, <code>URL path</code>, or <code>Title</code> → any category or <strong>Leave ungrouped</strong>), collapsible <strong>Test a URL</strong> bar, searchable custom rules, and inline-editable/promotable <strong>Learned corrections</strong> (with confirmation before <em>Reset all learned</em>).</li>
+          <li><strong>Categories &amp; Backup:</strong> Search all <strong>21 built-in</strong> plus custom categories, <strong>rename custom categories inline</strong> with rule-count delete confirmations, and use <strong>Export JSON</strong> / <strong>Import JSON (Merge)</strong> under <strong>Backup &amp; Shortcuts</strong>.</li>
         </ul>
       </section>
 
@@ -297,7 +304,7 @@
       <footer class="doc-footer">
         <span>TabTidy Visual Tutorial (Windows &amp; macOS)</span>
         <div class="doc-footer-links">
-          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
           <a href="index.html">Overview &amp; Simulator</a>
           <a href="https://github.com/smedikon/TabTidy/blob/main/docs/tutorial.md" target="_blank" rel="noreferrer">Markdown Tutorial</a>
           <a href="https://github.com/smedikon/TabTidy" target="_blank" rel="noreferrer">GitHub Repository</a>

@@ -73,12 +73,13 @@
       return builtins;
     }
 
+    const builtinIds = new Set(builtins.map((b) => b.id));
     const storedMap = new Map();
     const customList = [];
     for (const item of storedCategories) {
       if (!item || !item.id) continue;
       storedMap.set(item.id, item);
-      if (!item.builtin) {
+      if (!item.builtin && !builtinIds.has(item.id)) {
         customList.push({
           id: String(item.id),
           name: String(item.name || item.id),
@@ -147,6 +148,11 @@
     }
     if (!Array.isArray(raw.categories) || raw.categories.length === 0) {
       updates.categories = mergeCategories(null);
+    } else {
+      const storedIds = new Set(raw.categories.filter((c) => c && c.id).map((c) => c.id));
+      if (C.BUILTIN_CATEGORIES.some((b) => !storedIds.has(b.id))) {
+        updates.categories = mergeCategories(raw.categories);
+      }
     }
     if (!raw.learnedRules || typeof raw.learnedRules !== 'object') {
       updates.learnedRules = {};
@@ -183,7 +189,9 @@
         ownedGroups: (raw.tracking && raw.tracking.ownedGroups) || {},
         tabLastGroup: (raw.tracking && raw.tracking.tabLastGroup) || {}
       },
-      stashedGroups: Array.isArray(raw.stashedGroups) ? raw.stashedGroups : []
+      stashedGroups: Array.isArray(raw.stashedGroups)
+        ? raw.stashedGroups.filter(Boolean).map((g) => ({ ...g, pinned: Boolean(g.pinned) }))
+        : []
     };
   }
 
@@ -296,6 +304,96 @@
     const learnedRules = { ...state.learnedRules };
     delete learnedRules[cleanDomain];
     await storageSet({ learnedRules });
+  }
+
+  async function updateLearnedRule(domain, patch) {
+    const cleanDomain = (domain || '').trim().toLowerCase();
+    if (!cleanDomain || !patch || typeof patch !== 'object') return null;
+    const state = await loadState();
+    const existing = state.learnedRules[cleanDomain];
+    if (!existing) return null;
+
+    const nextCategoryId = typeof patch.categoryId === 'string' && patch.categoryId
+      ? patch.categoryId
+      : existing.categoryId;
+    const clearingCustom = typeof patch.categoryId === 'string' && patch.customGroupTitle === undefined;
+    const nextCustomTitle = clearingCustom
+      ? ''
+      : (typeof patch.customGroupTitle === 'string' ? patch.customGroupTitle : (existing.customGroupTitle || ''));
+    const nextCustomColor = clearingCustom
+      ? ''
+      : (patch.customGroupColor !== undefined
+          ? (C.VALID_GROUP_COLORS.includes(patch.customGroupColor) ? patch.customGroupColor : '')
+          : (existing.customGroupColor || ''));
+
+    const updated = {
+      ...existing,
+      domain: cleanDomain,
+      categoryId: nextCategoryId || 'other',
+      customGroupTitle: nextCustomTitle,
+      customGroupColor: nextCustomColor,
+      updatedAt: Date.now()
+    };
+    const learnedRules = { ...state.learnedRules, [cleanDomain]: updated };
+    await storageSet({ learnedRules });
+    return updated;
+  }
+
+  async function promoteLearnedRuleToCustom(domain) {
+    const cleanDomain = (domain || '').trim().toLowerCase();
+    if (!cleanDomain) return null;
+    const state = await loadState();
+    const learned = state.learnedRules[cleanDomain];
+    if (!learned) return null;
+
+    let targetCategoryId = learned.categoryId || 'other';
+    const rawCustomTitle = typeof learned.customGroupTitle === 'string' ? learned.customGroupTitle.trim() : '';
+    if (rawCustomTitle && (!learned.categoryId || learned.categoryId === 'other')) {
+      const resolvedId = C.resolveGroupTitleToCategory(rawCustomTitle, state.categories);
+      if (resolvedId) {
+        targetCategoryId = resolvedId;
+      } else {
+        const strippedName = C.stripEmojiPrefix(rawCustomTitle) || rawCustomTitle;
+        const existingCat = state.categories.find(
+          (c) => c && c.name && c.name.toLowerCase() === strippedName.toLowerCase()
+        );
+        if (existingCat) {
+          targetCategoryId = existingCat.id;
+        } else {
+          const leadingEmoji = strippedName !== rawCustomTitle
+            ? rawCustomTitle.slice(0, rawCustomTitle.length - strippedName.length).trim()
+            : '';
+          const color = C.VALID_GROUP_COLORS.includes(learned.customGroupColor) ? learned.customGroupColor : 'grey';
+          const createdCat = await addCategory(strippedName, leadingEmoji, color);
+          if (createdCat && createdCat.id) {
+            targetCategoryId = createdCat.id;
+          }
+        }
+      }
+    }
+
+    const customRules = [...state.customRules];
+    const existingIdx = customRules.findIndex(
+      (r) => r && r.type === 'domain' && String(r.pattern || '').trim().toLowerCase() === cleanDomain
+    );
+    let rule;
+    if (existingIdx !== -1) {
+      rule = { ...customRules[existingIdx], categoryId: targetCategoryId };
+      customRules[existingIdx] = rule;
+    } else {
+      rule = {
+        id: `rule-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        type: 'domain',
+        pattern: cleanDomain,
+        categoryId: targetCategoryId
+      };
+      customRules.push(rule);
+    }
+
+    const learnedRules = { ...state.learnedRules };
+    delete learnedRules[cleanDomain];
+    await storageSet({ customRules, learnedRules });
+    return rule;
   }
 
   async function resetLearned() {
@@ -416,6 +514,7 @@
       title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Saved group',
       color: C.VALID_GROUP_COLORS.includes(raw.color) ? raw.color : 'grey',
       createdAt: Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now(),
+      pinned: Boolean(raw.pinned),
       tabs
     };
   }
@@ -438,6 +537,42 @@
     const stashedGroups = existing.filter((g) => g.id !== stashId);
     await storageSet({ stashedGroups });
     return removed;
+  }
+
+  async function togglePinStashedGroup(stashId) {
+    if (!stashId) return null;
+    const state = await loadState();
+    let updated = null;
+    const stashedGroups = (state.stashedGroups || []).map((g) => {
+      if (g.id !== stashId) return g;
+      updated = { ...g, pinned: !g.pinned };
+      return updated;
+    });
+    if (!updated) return null;
+    await storageSet({ stashedGroups });
+    return updated;
+  }
+
+  async function removeTabFromStashedGroup(stashId, tabIndex) {
+    const idx = Number(tabIndex);
+    if (!stashId || !Number.isInteger(idx) || idx < 0) return null;
+    const state = await loadState();
+    const existing = state.stashedGroups || [];
+    const target = existing.find((g) => g.id === stashId);
+    if (!target || !Array.isArray(target.tabs) || idx >= target.tabs.length) return null;
+
+    const removedTab = target.tabs[idx];
+    const nextTabs = target.tabs.filter((_, i) => i !== idx);
+    let stashedGroups;
+    let updated = null;
+    if (nextTabs.length === 0) {
+      stashedGroups = existing.filter((g) => g.id !== stashId);
+    } else {
+      updated = { ...target, tabs: nextTabs };
+      stashedGroups = existing.map((g) => (g.id === stashId ? updated : g));
+    }
+    await storageSet({ stashedGroups });
+    return { removedTab, group: updated, deletedGroup: nextTabs.length === 0 };
   }
 
   function exportBackup(state) {
@@ -543,7 +678,7 @@
         if (!r || !['domain', 'path', 'title'].includes(r.type)) continue;
         const pattern = typeof r.pattern === 'string' ? r.pattern.trim() : '';
         const categoryId = typeof r.categoryId === 'string' ? r.categoryId : '';
-        if (!pattern || !validCategoryIds.has(categoryId)) continue;
+        if (!pattern || (categoryId !== '__ungrouped__' && !validCategoryIds.has(categoryId))) continue;
         const key = `${r.type}|${pattern.toLowerCase()}|${categoryId}`;
         if (ruleKeys.has(key)) continue;
         ruleKeys.add(key);
@@ -615,6 +750,8 @@
     DEFAULT_SETTINGS,
     SUGGESTION_THRESHOLD,
     initDefaults,
+    mergeCategories,
+    normalizeStashedGroup,
     loadState,
     saveState,
     recordStrangerSession,
@@ -622,6 +759,8 @@
     assignStranger,
     dismissStranger,
     setLearnedRule,
+    updateLearnedRule,
+    promoteLearnedRuleToCustom,
     deleteLearnedRule,
     resetLearned,
     addCustomRule,
@@ -632,6 +771,8 @@
     deleteCategory,
     addStashedGroup,
     removeStashedGroup,
+    togglePinStashedGroup,
+    removeTabFromStashedGroup,
     exportBackup,
     exportBackupFromStorage,
     importBackupMerge

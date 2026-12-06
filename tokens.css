@@ -27,6 +27,11 @@
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
 
+  --keep-fg: #156d3b;
+  --keep-soft: #e9f6ee;
+
+  --shadow-menu: 0 10px 28px rgba(15, 15, 15, 0.14), 0 1px 4px rgba(15, 15, 15, 0.06);
+
   /* 9 Chromium tab-group chip colours */
   --chip-grey: #5f6368;
   --chip-blue: #1a73e8;
@@ -88,6 +93,11 @@
 
     --danger: #f87171;
     --danger-soft: #2c191b;
+
+    --keep-fg: #4ade80;
+    --keep-soft: #142a1d;
+
+    --shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 }
 

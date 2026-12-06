@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "TabTidy",
-  "version": "1.3.0",
-  "description": "Tidy open tabs into named, coloured, emoji-prefixed groups, close duplicates, park inactive tabs, and learn from your choices — locally on your machine.",
+  "version": "1.4.0",
+  "description": "Tidy tabs into colour-coded emoji groups, close duplicates, park inactive tabs, stash workspaces, and learn rules — 100% locally.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -65,13 +65,13 @@
       "description": "Park inactive tabs"
     },
     "expand-all": {
-      "description": "Expand all tab groups in the current window"
+      "description": "Expand all tab groups in the tab bar"
     },
     "collapse-all": {
-      "description": "Collapse all tab groups in the current window"
+      "description": "Collapse all tab groups in the tab bar"
     },
     "ungroup-all": {
-      "description": "Ungroup all tabs in the current window"
+      "description": "Ungroup all tabs"
     }
   }
 }

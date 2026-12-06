@@ -1,6 +1,6 @@
 # Privacy Policy for TabTidy
 
-**Effective Date:** December 5, 2026
+**Effective Date:** December 6, 2026
 
 TabTidy is designed to organize your browser tabs completely locally on your device.
 
@@ -12,24 +12,25 @@ TabTidy is designed to organize your browser tabs completely locally on your dev
 
 ## 2. Data Stored Locally on Your Device
 
-TabTidy uses Chromium's local extension storage (`chrome.storage.local`) and the popup's local UI storage (`localStorage`) strictly on your computer to remember:
+TabTidy uses Chromium's local extension storage (`chrome.storage.local`) for persistent settings and session-only storage (`chrome.storage.session` for the 5-step Undo stack and popup/Side Panel `sessionStorage` for temporary status feedback — never `localStorage` or `chrome.storage.sync`) strictly on your computer to remember:
 
-- Category customizations (names, emojis, tab-group colours)
-- Your custom classification rules (`Domain contains`, `URL path contains`, `Title contains`)
-- Learned domain rules created when you manually drag a tab into or out of a TabTidy group
+- Category customizations (names, emojis, tab-group colours, and custom categories)
+- Your custom classification rules (`Domain` hostname-only, `URL path`, and `Title`, targeting any category or `Leave ungrouped`)
+- Learned domain rules created when you move or drag focused-domain tabs (multi-purpose domains are skipped by default, and rules can be undone via **Don't learn**, edited inline, promoted, or reset anytime)
 - Aggregated counts of unmatched domains seen across tidy sessions (for optional group suggestions)
-- Active tab/group ID mappings used only to distinguish manual drags from automated grouping
-- Stashed tab groups saved when you click **Stash** on a group
-- User preferences (such as `Collapse groups I'm not in`, `Park threshold`, `Suggestion sensitivity`, and `Deep Classify`) and the last status summary line
+- Active tab/group ID mappings used only to distinguish manual Chrome groups and drags from TabTidy-managed groups
+- Stashed tab groups and reusable **Pinned workspaces** saved when you click **Stash** (and optionally **Pin**) on a group
+- User preferences (such as `Collapse groups I'm not in`, `Auto-tidy new tabs`, `Park threshold`, `Scheduled Auto-Park`, `Suggestion sensitivity`, `Smart sub-group threshold`, and `Deep Classify`)
+- Up to 5 recent Undo snapshots in `chrome.storage.session` and the current session's popup status text in `sessionStorage` (both cleared automatically when your browser session ends)
 
-This data never uses `chrome.storage.sync` and never leaves your browser profile. You can clear learned rules anytime inside **TabTidy Settings** or remove all stored extension data by uninstalling TabTidy.
+This data never uses `chrome.storage.sync` and never leaves your browser profile. You can clear learned rules anytime inside **TabTidy Settings → Rules & Learned** or remove all stored extension data by uninstalling TabTidy.
 
 ## 3. Permissions Used
 
 ### Base Permissions (Granted on Install)
-- **`tabs`**: Reads open tab URLs and titles in your window to group tabs, detect duplicate URLs, and discard (`chrome.tabs.discard`) inactive tabs when you trigger **Park inactive**.
-- **`tabGroups`**: Creates, names, colours, expands, collapses, and ungroups browser tab groups, and listens for manual tab-group drags so TabTidy can learn your preferences.
-- **`storage`**: Persists your rules, categories, stashed groups, and preferences in `chrome.storage.local`.
+- **`tabs`**: Reads open tab URLs and titles across your browser window(s) to group tabs, detect duplicate URLs, switch focus across windows, and discard (`chrome.tabs.discard`) inactive tabs when you trigger **Park inactive** or **Park group**.
+- **`tabGroups`**: Creates, names, renames, recolours, reorders, expands, collapses, and ungroups browser tab groups, and listens for manual tab-group drags so TabTidy can learn your preferences.
+- **`storage`**: Persists your rules, categories, stashed groups, pinned workspaces, and preferences in `chrome.storage.local`, and stores the temporary 5-step Undo stack in `chrome.storage.session`.
 - **`sidePanel`**: Lets you optionally open TabTidy in Chrome or Edge's persistent Side Panel from the popup header.
 - **`alarms`**: Used strictly locally only if you enable optional **Scheduled Auto-Park** in **TabTidy Settings**.
 
@@ -37,8 +38,8 @@ TabTidy requests **zero host permissions** on install.
 
 ### Optional Permission (`Deep Classify — Microsoft 365`)
 - **`scripting`** + optional host access for `*://*.sharepoint.com/*`, `*://*.office.com/*`, and `*://*.microsoft.com/*`.
-- **Disabled by default.** The browser prompts for this permission only if you explicitly enable **Deep Classify** inside **TabTidy Settings**.
-- When enabled and you run **Tidy now**, `deep-classify.js` runs on demand on matching Microsoft 365 tabs to read only `window._spPageContextInfo` (`webTitle`, `siteTitle`, `listTitle`) and standard `<meta>` title/site tags (`og:title`, `og:site_name`, `og:type`, `application-name`).
+- **Disabled by default.** The browser prompts for this permission only if you explicitly enable **Deep Classify** inside **TabTidy Settings → General → Advanced**.
+- When enabled and you run **Tidy now** or **Re-sort**, `deep-classify.js` runs on demand on matching Microsoft 365 tabs to read only `window._spPageContextInfo` (`webTitle`, `siteTitle`, `listTitle`) and standard `<meta>` title/site tags (`og:title`, `og:site_name`, `og:type`, `application-name`).
 - It **never** reads page body text or document contents, **never** modifies pages, and **never** transmits data outside your browser.
 - You can revoke this toggle and its optional permission at any time from **TabTidy Settings**.
 

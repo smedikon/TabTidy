@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TabTidy Documentation — Chrome &amp; Edge Tab Organizer</title>
+  <title>TabTidy v1.4.0 Documentation — Chrome &amp; Edge Tab Organizer</title>
+  <meta name="description" content="TabTidy v1.4.0 is a 100% local Chrome &amp; Edge tab organizer with 21 built-in categories, a searchable Move popover, smart domain learning, All windows view, Pinned workspaces, 5-step Undo, and 4-tab Settings.">
+  <meta property="og:title" content="TabTidy v1.4.0 — Chrome &amp; Edge Tab Organizer">
+  <meta property="og:description" content="Organize tabs locally into 21 categories (including Search), preview duplicates, stash Pinned workspaces, and undo up to 5 steps — zero network requests.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smedikon.github.io/TabTidy/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171A20'/%3E%3Crect x='12' y='15' width='40' height='9' rx='4' fill='%2368B5FA'/%3E%3Crect x='12' y='28' width='40' height='9' rx='4' fill='%23F2B233'/%3E%3Crect x='12' y='41' width='40' height='9' rx='4' fill='%2334D399'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +30,7 @@
           <span class="brand-text">
             <span class="brand-title-row">
               <span class="brand-name">TabTidy Docs</span>
-              <span class="pill">v1.3.0, Chrome &amp; Edge</span>
+              <span class="pill">v1.4.0, Chrome &amp; Edge</span>
             </span>
             <span class="brand-sub">Local tab organizer, deduplicator, and smart grouper</span>
           </span>
@@ -33,7 +38,7 @@
       </div>
       <div class="header-actions">
         <input id="docs-filter" class="search-input" type="search" placeholder="Filter docs…" aria-label="Filter documentation">
-        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
         <a href="https://github.com/smedikon/TabTidy" class="btn btn-secondary" target="_blank" rel="noreferrer">GitHub</a>
         <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Switch color theme">Theme: Dark</button>
       </div>
@@ -100,7 +105,7 @@
         </summary>
         <ul class="nav-list">
           <li><a class="side-link" href="#features">Features &amp; Shortcuts</a></li>
-          <li><a class="side-link" href="#categories">20 Built-in Categories</a></li>
+          <li><a class="side-link" href="#categories">21 Built-in Categories</a></li>
           <li><a class="side-link" href="#examples">Example Use-Cases</a></li>
         </ul>
       </details>
@@ -130,31 +135,31 @@
               closes duplicate URLs safely, and parks inactive background tabs to free memory. Everything runs locally on your machine with zero accounts and zero network requests.
             </p>
             <div class="cta-row">
-              <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+              <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
               <a href="#simulator" class="btn btn-secondary">Try Live Simulator</a>
               <a href="tutorial.html" class="btn btn-secondary">Visual Tutorial</a>
             </div>
             <span class="pill">Zero accounts, zero cloud sync, 100% local in Chrome and Edge</span>
           </div>
 
-          <figure class="shot-frame is-zoomable" data-zoom-title="TabTidy Popup — Live counts, inline suggestions, and groups" style="margin:0;">
-            <img class="shot-preview-popup shot-dark" src="images/popup-dark.png" alt="TabTidy popup in dark mode showing Tidy now, Park inactive, Close duplicates, inline suggestion card, and grouped rows">
-            <img class="shot-preview-popup shot-light" src="images/popup-light.png" alt="TabTidy popup in light mode showing Tidy now, Park inactive, Close duplicates, and grouped rows">
+          <figure class="shot-frame is-zoomable" data-zoom-title="TabTidy v1.4.0 Popup — Scope switch, duplicate pill, Search group, and Pinned workspaces" style="margin:0;">
+            <img class="shot-preview-popup shot-dark" src="images/popup-dark.png" alt="TabTidy v1.4.0 popup in dark mode showing clickable duplicate pill, Tidy now, inline suggestion card, Search and Dev groups with Collapsed badges, Pinned workspaces, and Undo">
+            <img class="shot-preview-popup shot-light" src="images/popup-light.png" alt="TabTidy v1.4.0 popup in light mode showing clickable duplicate pill, Tidy now, inline suggestion card, Search and Dev groups with Collapsed badges, Pinned workspaces, and Undo">
           </figure>
         </div>
 
         <div class="bay-3">
           <div class="bay-cell">
-            <h4>One-click Tidy and Re-sort</h4>
-            <p>Sort ungrouped tabs into 20 built-in categories or smart repo and SharePoint sub-groups, with footer Undo if you change your mind.</p>
+            <h4>Tidy, Safe Re-sort &amp; 5-Step Undo</h4>
+            <p>Sort tabs into 21 built-in categories (including <code>🔍 Search</code>) or smart sub-groups. <strong>Re-sort</strong> preserves manual Chrome groups, and a 5-step Undo stack backs every major action without being overwritten by Auto-tidy.</p>
           </div>
           <div class="bay-cell">
-            <h4>Safe Dedupe and Park</h4>
-            <p>Strip tracking parameters to close duplicate URLs and unload idle background tabs while protecting pinned, audible, and unsaved tabs.</p>
+            <h4>Searchable Move Popover &amp; Smart Learning</h4>
+            <p>Move any tab into open groups, unopened categories, or inline <strong>+ New group…</strong> with smart <code>Remember for &lt;domain&gt;</code> protection for multi-purpose sites and one-click footer <strong>Don't learn</strong>.</p>
           </div>
           <div class="bay-cell">
-            <h4>Drag-to-Learn, 100% Local</h4>
-            <p>Drag any tab between groups to teach permanent domain rules stored locally in browser storage with zero external servers.</p>
+            <h4>All Windows, Workspaces &amp; 4-Tab Settings</h4>
+            <p>Sectioned <strong>All windows</strong> view, clickable <strong>N duplicates</strong> preview, expandable <strong>Pinned workspaces</strong>, live auto-collapse on tab switch, and streamlined 4-tab Settings — 100% local.</p>
           </div>
         </div>
 
@@ -229,12 +234,12 @@
 
           <div class="visual-block">
             <div class="visual-block-head">
-              <h4>TabTidy Settings — Preferences, Rules &amp; Categories</h4>
-              <span class="visual-block-meta">Customize colours, test rules live, and export JSON backups</span>
+              <h4>TabTidy Settings — 4-Tab Layout (General, Rules &amp; Learned, Categories, Backup &amp; Shortcuts)</h4>
+              <span class="visual-block-meta">Unified rule builder, inline custom category rename, and local JSON backups</span>
             </div>
-            <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy Settings — Full Page" style="margin:0;">
-              <img class="shot-dark" src="images/options-dark.png" alt="TabTidy Settings page in dark mode showing Preferences, Learned corrections, Custom rules, Categories, and Shortcuts">
-              <img class="shot-light" src="images/options-light.png" alt="TabTidy Settings page in light mode showing Preferences, Learned corrections, Custom rules, Categories, and Shortcuts">
+            <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy v1.4.0 Settings — 4-Tab Layout" style="margin:0;">
+              <img class="shot-dark" src="images/options-dark.png" alt="TabTidy v1.4.0 4-tab Settings page in dark mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
+              <img class="shot-light" src="images/options-light.png" alt="TabTidy v1.4.0 4-tab Settings page in light mode showing General, Rules &amp; Learned, Categories, and Backup &amp; Shortcuts tabs, Everyday preferences, Suggested sites, and collapsed Advanced disclosure">
               <div class="shot-fade">
                 <button type="button" class="btn btn-secondary btn-sm shot-expand-btn">Expand full Settings page</button>
               </div>
@@ -246,23 +251,26 @@
       <section id="simulator" class="doc-section">
         <h2>Interactive TabTidy Simulator</h2>
         <p class="lead">
-          Try clicking the controls in the simulated popup below, or move an <code>🔖 Other</code> tab into
-          <code>✉️ Email</code> to watch TabTidy learn for the next tidy run.
+          Try clicking <strong>Tidy now</strong> (watch Google Search route into <code>🔍 Search</code>), click <strong>Move</strong> on any tab to open the searchable <strong>Move popover</strong> (unopened categories, <strong>+ New group…</strong>, and smart multi-purpose domain learning), click the <strong>1 duplicate</strong> pill to preview <code>Keep</code> vs <code>Close</code>, or expand and pin a reusable <strong>Stashed workspace</strong>.
         </p>
 
         <div class="sim-grid">
           <div class="browser-mock">
             <div class="browser-chrome">
-              <div class="browser-caption">Simulated Current Window</div>
+              <div class="browser-chrome-left">
+                <div class="browser-caption">Simulated Current Window</div>
+                <div id="sim-summary" class="sim-summary"></div>
+              </div>
               <button id="sim-reset" class="btn btn-sm btn-secondary" type="button">Reset demo tabs</button>
             </div>
             <div id="sim-tab-strip" class="tab-strip"></div>
+            <div id="sim-stash-tray" class="sim-stash-tray" hidden></div>
           </div>
 
           <div class="popup-mock">
             <div class="popup-mock-head">
               <span>TabTidy</span>
-              <span style="font-size:12px;color:var(--color-muted);">Popup</span>
+              <span style="font-size:12px;color:var(--color-muted);">v1.4.0 Popup</span>
             </div>
             <div class="popup-btn-stack">
               <button id="sim-tidy" class="btn btn-primary" type="button">Tidy now</button>
@@ -272,14 +280,17 @@
               </div>
             </div>
             <div class="popup-btn-row">
-              <button id="sim-expand" class="btn btn-sm btn-secondary" type="button">Expand</button>
-              <button id="sim-collapse" class="btn btn-sm btn-secondary" type="button">Collapse</button>
-              <button id="sim-ungroup" class="btn btn-sm btn-secondary" type="button">Ungroup</button>
+              <button id="sim-expand" class="btn btn-sm btn-secondary" type="button" title="Expand all groups in browser tab bar">Unfold bar</button>
+              <button id="sim-collapse" class="btn btn-sm btn-secondary" type="button" title="Collapse all groups in browser tab bar">Fold bar</button>
+              <button id="sim-ungroup" class="btn btn-sm btn-secondary" type="button" title="Ungroup all tabs without creating learned rules">Ungroup</button>
             </div>
-            <label class="sim-check">
-              <input id="sim-collapse-inactive" type="checkbox">
-              <span>Collapse groups I'm not in</span>
-            </label>
+            <div class="popup-btn-row-2">
+              <button id="sim-undo" class="btn btn-sm btn-secondary" type="button" disabled>Undo</button>
+              <label class="sim-check" style="margin-top:0;justify-content:center;">
+                <input id="sim-collapse-inactive" type="checkbox">
+                <span>Focus active group</span>
+              </label>
+            </div>
             <div id="sim-status" class="sim-status">Ready — click "Tidy now" to group tabs.</div>
             <div id="sim-learned" class="sim-learned-note">Learned rules: none yet.</div>
           </div>
@@ -297,7 +308,7 @@
         </div>
 
         <div class="callout">
-          <strong>Option B — Download Release ZIP (No Git required):</strong> Download <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.3.0.zip</code></a> from GitHub Releases and extract it to a permanent folder on disk (such as <code>~/Documents/TabTidy</code> on macOS or <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> on Windows) where <code>manifest.json</code> sits directly inside. For screenshots, see the <a href="tutorial.html">Visual Tutorial</a>.
+          <strong>Option B — Download Release ZIP (No Git required):</strong> Download <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.4.0.zip</code></a> from GitHub Releases and extract it to a permanent folder on disk (such as <code>~/Documents/TabTidy</code> on macOS or <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> on Windows) where <code>manifest.json</code> sits directly inside. For screenshots, see the <a href="tutorial.html">Visual Tutorial</a>.
         </div>
 
         <div class="bay-2">
@@ -386,28 +397,28 @@ pause</pre>
         <h2>Features &amp; Keyboard Shortcuts</h2>
         <div class="bay-3">
           <div class="bay-cell">
-            <h4>Tidy now</h4>
-            <p>Groups every ungrouped, non-pinned, non-internal tab by strict signal priority. Reuses existing groups with matching titles and leaves already-grouped tabs alone.</p>
+            <h4>Searchable Move Popover &amp; Smart Learning</h4>
+            <p>Move any tab into <strong>Open groups</strong>, unopened <strong>Other categories</strong> (auto-creating the group), or inline <strong>+ New group…</strong> (ephemeral by default, or tick <em>Save as reusable category</em>). <strong>Remember for &lt;domain&gt;</strong> stays unchecked for multi-purpose hubs (<code>google.com</code>, <code>youtube.com</code>, <code>reddit.com</code>, etc.) with one-click footer <strong>Don't learn</strong>.</p>
           </div>
           <div class="bay-cell">
-            <h4>Close duplicates</h4>
-            <p>Normalizes URLs (lowercasing host, stripping trailing slashes, <code>#fragments</code>, <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) while preserving real query parameters. Keeps <strong>pinned, then active, then leftmost</strong>.</p>
+            <h4>All Windows &amp; Clarified Controls</h4>
+            <p><strong>All windows</strong> renders <strong>This window</strong> plus collapsible <strong>Window 2</strong>, <strong>Window 3</strong>… sections with cross-window search and scoped <strong>Unfold bar</strong> / <strong>Fold bar</strong> / <strong>Ungroup</strong>. Popup drawers (<code>▸</code>) stay separate from tab-bar folding (<code>Collapsed</code> badge), and group <code>⋯</code> menus offer <strong>Rename &amp; recolor</strong>, <strong>Park group</strong>, <strong>Ungroup</strong>, and <strong>Close group</strong>.</p>
           </div>
           <div class="bay-cell">
-            <h4>Park inactive</h4>
-            <p>Unloads inactive background tabs from memory (immediately or after your chosen <code>15m–4h</code> delay) without closing them. Never parks active, pinned, audible, or unsaved-form tabs.</p>
+            <h4>Duplicate Preview, Pinned Drawer &amp; Park</h4>
+            <p>Click <strong>N duplicates</strong> in the header to audit <code>Keep</code> (<strong>pinned → active → leftmost</strong>) vs <code>Close</code> pairs before 1-click <strong>Close duplicates</strong>. Full-width tab rows show active, audible, parked, and <code>Dup</code> badges with overlay <strong>Move</strong>/<code>×</code> controls, collapsible <strong>Pinned</strong> tabs, drag-to-<strong>Ungrouped</strong>, and <code>↑</code>/<code>↓</code> search navigation.</p>
           </div>
           <div class="bay-cell">
-            <h4>Search, Stash &amp; Side Panel</h4>
-            <p>Filter open tabs or groups (<code>Enter</code> switches right away), inspect loose tabs in <strong>Ungrouped</strong>, close single tabs, <strong>Stash</strong> whole groups for later, or pop out to the <strong>Side Panel</strong>.</p>
+            <h4>Expandable Stashes &amp; Pinned Workspaces</h4>
+            <p>Expand any stashed group to preview, open, or remove single tabs with relative timestamps (<code>2h ago</code>). Toggle <strong>Pin</strong> for a reusable <strong>Pinned workspace</strong> (<strong>Open</strong> keeps the template saved; unpinned stashes are one-shot <strong>Restore</strong>). Protects internal <code>chrome://</code> tabs and last-tab windows.</p>
           </div>
           <div class="bay-cell">
-            <h4>All Windows, Re-sort &amp; Autopilot</h4>
-            <p>Switch between <strong>This window</strong> and <strong>All windows</strong>, click <strong>Re-sort</strong> to order groups alphabetically, test URLs in <strong>Rule tester</strong>, or opt into <strong>Auto-tidy</strong> and <strong>Scheduled Auto-Park</strong>.</p>
+            <h4>Safe Re-sort, Live Focus &amp; 5-Step Undo</h4>
+            <p><strong>Re-sort</strong> preserves manual Chrome groups while re-sorting TabTidy groups and ungrouped tabs A–Z (with Deep Classify on grouped M365 tabs). <strong>Collapse groups I'm not in</strong> reacts live on group-to-group tab switches, and a <strong>5-step session Undo stack</strong> covers 9 actions across all windows — never overwritten by Auto-tidy.</p>
           </div>
           <div class="bay-cell">
-            <h4>SharePoint &amp; M365 aware</h4>
-            <p>Distinguishes documents (<code>.docx</code>, <code>/Shared Documents/</code>), meeting recordings (<code>stream.aspx</code>, <code>/Recordings/</code>, timestamps), and team sites (<code>/SitePages/</code>, <code>&lt;List&gt; - &lt;Site&gt;</code>).</p>
+            <h4>Simplified 4-Tab Settings</h4>
+            <p>Cleanly organized into <strong>General</strong> (with collapsed <strong>Advanced</strong>), <strong>Rules &amp; Learned</strong> (unified Domain/Path/Title builder, hostname-only domain rules, <code>Leave ungrouped</code> rules, collapsible <em>Test a URL</em>, and editable/promotable Learned rules), <strong>Categories</strong> (inline custom rename), and <strong>Backup &amp; Shortcuts</strong>.</p>
           </div>
         </div>
 
@@ -427,7 +438,7 @@ pause</pre>
                 <td><strong>Tidy now</strong></td>
                 <td><kbd>Ctrl+Shift+Y</kbd></td>
                 <td><kbd>Command+Shift+Y</kbd></td>
-                <td>Classify and group ungrouped tabs in current window</td>
+                <td>Classify and group ungrouped tabs (honors active scope)</td>
               </tr>
               <tr>
                 <td><strong>Close duplicates</strong></td>
@@ -445,19 +456,19 @@ pause</pre>
                 <td><strong>Expand all</strong></td>
                 <td><em>Unbound (customizable)</em></td>
                 <td><em>Unbound (customizable)</em></td>
-                <td>Expand all tab groups in current window</td>
+                <td>Expand all tab groups in the tab bar (honors active scope)</td>
               </tr>
               <tr>
                 <td><strong>Collapse all</strong></td>
                 <td><em>Unbound (customizable)</em></td>
                 <td><em>Unbound (customizable)</em></td>
-                <td>Collapse all tab groups in current window</td>
+                <td>Collapse all tab groups in the tab bar (honors active scope)</td>
               </tr>
               <tr>
                 <td><strong>Ungroup all</strong></td>
                 <td><em>Unbound (customizable)</em></td>
                 <td><em>Unbound (customizable)</em></td>
-                <td>Ungroup all tabs in current window</td>
+                <td>Ungroup all tabs (honors active scope)</td>
               </tr>
             </tbody>
           </table>
@@ -468,9 +479,9 @@ pause</pre>
       </section>
 
       <section id="categories" class="doc-section">
-        <h2>20 Built-in Categories</h2>
+        <h2>21 Built-in Categories</h2>
         <p class="lead">
-          Each category ships with at least 12 built-in domains and uses standard Chrome &amp; Edge tab-group colour names. All emojis and colours can be customized in TabTidy Settings.
+          Includes the dedicated <code>🔍 Search</code> category (routing general web searches separately while specialized subdomains like <code>mail.google.com</code>, <code>docs.google.com</code>, and <code>calendar.google.com</code> still match their dedicated categories via longest match), plus updated Work, Dev, AI, and Social domains. All emojis and colours can be customized in TabTidy Settings, and custom categories can be renamed inline.
         </p>
         <div id="categories-grid" class="cat-grid"></div>
       </section>
@@ -616,22 +627,22 @@ pause</pre>
         <div class="usecase-panel" data-panel="ex-5" role="tabpanel">
           <div class="usecase-head">
             <span class="step-badge">5</span>
-            <h3>Teaching TabTidy via drag-and-drop &amp; frequent domains</h3>
+            <h3>Teaching TabTidy via Move Popover, Drag-and-Drop &amp; Suggestions</h3>
           </div>
           <div class="bay-2">
             <div class="bay-cell">
-              <h4>Drag Learning</h4>
+              <h4>Smart Move Popover &amp; Drag Learning</h4>
               <ul>
-                <li>An unknown domain <code>myportal.example</code> lands in <code>🔖 Other</code>.</li>
-                <li>Drag it into <code>✉️ Email</code>; TabTidy records <code>myportal.example</code> to <code>Email</code> locally.</li>
-                <li>Future tabs from <code>myportal.example</code> tidy directly into <code>✉️ Email</code>.</li>
+                <li>Open <strong>Move</strong> on any tab to pick an open group, auto-create an unopened category, or create an inline <strong>+ New group…</strong> (ephemeral by default, or tick <em>Save as reusable category</em>).</li>
+                <li><strong>Remember for &lt;domain&gt;</strong> is checked automatically for focused sites (like <code>myportal.example</code>) and unchecked by default for multi-purpose domains (<code>google.com</code>, <code>youtube.com</code>, <code>reddit.com</code>).</li>
+                <li>Whenever a move saves a learned rule, the footer offers one-click <strong>Don't learn</strong> without reverting the move; Chrome tab-strip drags also skip multi-purpose domains automatically.</li>
               </ul>
             </div>
             <div class="bay-cell">
-              <h4>3-Session Suggestions</h4>
+              <h4>Frequent-Domain Suggestions &amp; Editable Rules</h4>
               <ul>
-                <li>If an unmatched domain appears in <code>🔖 Other</code> across <strong>3 tidy sessions</strong>, the popup shows an inline suggestion card.</li>
-                <li>Pick a category and click <strong>Accept</strong> (or <strong>Dismiss</strong>) to save a permanent rule and move open tabs right away.</li>
+                <li>If an unmatched domain appears in <code>🔖 Other</code> across your chosen session threshold (default <strong>3 tidy sessions</strong>), the popup shows an inline suggestion card with <strong>Accept</strong> / <strong>Dismiss</strong>.</li>
+                <li>In <strong>TabTidy Settings → Rules &amp; Learned</strong>, edit any learned rule's target category inline, promote it to a permanent Custom rule, or create a <strong>Leave ungrouped</strong> custom rule.</li>
               </ul>
             </div>
           </div>
@@ -668,17 +679,17 @@ pause</pre>
               <tr>
                 <td><strong>1</strong></td>
                 <td>User Custom Rules</td>
-                <td>TabTidy Settings rules checked in order: <code>Domain contains</code>, then <code>URL path contains</code>, then <code>Title contains</code>. Ships with 2 editable SharePoint examples.</td>
+                <td>Unified rule builder in <strong>Rules &amp; Learned</strong>: <code>Domain</code> (matches hostname only — never paths or query params), <code>URL path</code>, and <code>Title</code>, targeting any category or <strong>Leave ungrouped</strong>.</td>
               </tr>
               <tr>
                 <td><strong>2</strong></td>
                 <td>Learned Rules</td>
-                <td>Created automatically when you drag a tab out of a TabTidy group into another group (or ungrouped). Deletable individually or via <em>Reset all learned</em>.</td>
+                <td>Saved when moving/dragging focused domains (skipped by default for multi-purpose domains; reversible via footer <strong>Don't learn</strong>). Editable inline or promotable to Custom rules in Settings.</td>
               </tr>
               <tr>
                 <td><strong>3</strong></td>
                 <td>Domain Rules</td>
-                <td>Built-in domain list (300+ popular sites; longest host match wins, e.g. <code>music.youtube.com</code> beats <code>youtube.com</code>).</td>
+                <td>Built-in domain table across 21 categories (including <code>🔍 Search</code>, <code>atlassian.net</code> → Work, <code>atlassian.net/wiki</code> → SharePoint, <code>localhost</code> → Dev, <code>calendar.google.com</code> → Work); longest host/path match wins.</td>
               </tr>
               <tr>
                 <td><strong>4</strong></td>
@@ -698,7 +709,7 @@ pause</pre>
               <tr>
                 <td><strong>7</strong></td>
                 <td>Fallback (<code>🔖 Other</code>)</td>
-                <td>Unmatched tabs are grouped cleanly into <code>🔖 Other</code>; domains seen across <strong>3 tidy sessions</strong> trigger an inline suggestion card.</td>
+                <td>Unmatched tabs are grouped cleanly into <code>🔖 Other</code>; domains seen across your configured session threshold (default <strong>3</strong>) trigger an inline suggestion card.</td>
               </tr>
             </tbody>
           </table>
@@ -706,12 +717,12 @@ pause</pre>
 
         <div class="bay-2">
           <div class="bay-cell">
-            <h4>Drag-to-Learn &amp; Leave Ungrouped</h4>
-            <p>Dragging a tab between groups in the browser tab strip or popup saves a local rule. Dragging a single tab out of all groups teaches TabTidy to leave it ungrouped. Clicking bulk <strong>Ungroup</strong> never creates learned rules.</p>
+            <h4>Smart Learning &amp; Drag-to-Ungroup</h4>
+            <p>Dragging a focused-domain tab between groups (or moving with <strong>Remember for &lt;domain&gt;</strong>) saves a local rule; multi-purpose domains (<code>google.com</code>, <code>youtube.com</code>, <code>reddit.com</code>, etc.) are protected by default. Drag any grouped tab onto <strong>Ungrouped</strong> to ungroup it; bulk <strong>Ungroup</strong> never creates learned rules.</p>
           </div>
           <div class="bay-cell">
             <h4>Smart Sub-Grouping</h4>
-            <p>4+ tabs from the same SharePoint site create <code>🗂️ &lt;Site name&gt;</code>; 4+ tabs from one GitHub/GitLab/Bitbucket repo create <code>💻 &lt;repo&gt;</code>; 4+ tabs from one unmatched domain create a dedicated domain group.</p>
+            <p>Configurable threshold (default 4+ tabs) from the same SharePoint site creates <code>🗂️ &lt;Site name&gt;</code>; from one GitHub/GitLab/Bitbucket repo creates <code>💻 &lt;repo&gt;</code>; from one unmatched domain creates a dedicated domain group.</p>
           </div>
         </div>
       </section>
@@ -733,22 +744,32 @@ pause</pre>
               <tr>
                 <td><code>tabs</code></td>
                 <td>Install (Required)</td>
-                <td>Read open tab URLs/titles in your window, close duplicate tabs, and unload inactive tabs from memory.</td>
+                <td>Read open tab URLs/titles across your window(s), focus tabs across windows, close duplicate tabs, and unload inactive tabs from memory.</td>
               </tr>
               <tr>
                 <td><code>tabGroups</code></td>
                 <td>Install (Required)</td>
-                <td>Create, colour, title, expand, collapse, and ungroup Chrome/Edge tab groups.</td>
+                <td>Create, title, rename, recolour, reorder, expand, collapse, and ungroup Chrome/Edge tab groups.</td>
               </tr>
               <tr>
                 <td><code>storage</code></td>
                 <td>Install (Required)</td>
-                <td>Store your categories, custom rules, learned corrections, and preferences locally on your machine.</td>
+                <td>Persist categories, custom rules, learned corrections, stashed groups, pinned workspaces, and preferences in <code>chrome.storage.local</code>, and keep the 5-step Undo stack in session-only <code>chrome.storage.session</code>.</td>
+              </tr>
+              <tr>
+                <td><code>sidePanel</code></td>
+                <td>Install (Required)</td>
+                <td>Optionally open TabTidy in Chrome or Edge's persistent Side Panel from the popup header.</td>
+              </tr>
+              <tr>
+                <td><code>alarms</code></td>
+                <td>Install (Required)</td>
+                <td>Runs strictly locally only when you enable optional <strong>Scheduled Auto-Park</strong> in Settings.</td>
               </tr>
               <tr>
                 <td><code>scripting</code> + Microsoft 365 hosts</td>
                 <td>Optional (Off by default)</td>
-                <td>Only enabled if you turn on <strong>Deep Classify</strong> in Settings to inspect SharePoint/M365 page titles and metadata on demand during tidying.</td>
+                <td>Only enabled if you turn on <strong>Deep Classify</strong> under <strong>Settings → General → Advanced</strong> to inspect SharePoint/M365 page titles and metadata on demand during tidying or <strong>Re-sort</strong>.</td>
               </tr>
             </tbody>
           </table>
@@ -763,7 +784,7 @@ pause</pre>
       <footer class="doc-footer">
         <span>TabTidy — Local tab organizer for Google Chrome &amp; Microsoft Edge</span>
         <div class="doc-footer-links">
-          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.4.0 (.zip)</a>
           <a href="tutorial.html">Visual Tutorial</a>
           <a href="https://github.com/smedikon/TabTidy/blob/main/docs/README.md" target="_blank" rel="noreferrer">Markdown Guide</a>
           <a href="https://github.com/smedikon/TabTidy/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy Policy</a>

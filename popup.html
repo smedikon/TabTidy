@@ -14,7 +14,7 @@
         <img src="icons/icon16.png" alt="" class="brand-icon" width="16" height="16">
         <div class="brand-copy">
           <h1 class="brand-title">TabTidy</h1>
-          <p id="window-summary" class="window-summary num">Checking window…</p>
+          <div id="window-summary" class="window-summary num">Checking window…</div>
         </div>
       </div>
       <div class="header-actions">
@@ -24,7 +24,7 @@
             <line x1="10" y1="2.5" x2="10" y2="13.5"></line>
           </svg>
         </button>
-        <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; custom rules" aria-label="Open options">
+        <button id="open-options-btn" class="icon-btn" type="button" title="Settings &amp; custom rules" aria-label="Open settings">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="2.5" y1="4" x2="13.5" y2="4"></line>
             <circle cx="5.5" cy="4" r="1.5" fill="var(--bg)"></circle>
@@ -69,23 +69,32 @@
     <section id="groups-section" class="groups-section" aria-label="Tab groups">
       <div class="groups-toolbar">
         <span id="groups-heading" class="groups-heading num">Groups</span>
-        <div class="group-bulk-actions" role="group" aria-label="All groups controls">
-          <button id="btn-resort" class="btn-inline" type="button" title="Re-sort all groups and tabs alphabetically">Re-sort</button>
-          <button id="btn-expand-all" class="btn-inline" type="button" title="Expand all tab groups">Expand</button>
-          <button id="btn-collapse-all" class="btn-inline" type="button" title="Collapse all tab groups">Collapse</button>
-          <button id="btn-ungroup-all" class="btn-inline" type="button" title="Ungroup all tabs in this window">Ungroup</button>
+        <div class="group-bulk-actions" role="group" aria-label="Browser tab-bar group controls">
+          <button id="btn-resort" class="btn-inline" type="button" title="Re-sort TabTidy groups &amp; ungrouped tabs alphabetically (keeps manual groups intact)">Re-sort</button>
+          <button id="btn-expand-all" class="btn-inline" type="button" title="Unfold all groups in browser tab bar">Unfold bar</button>
+          <button id="btn-collapse-all" class="btn-inline" type="button" title="Fold all inactive groups in browser tab bar">Fold bar</button>
+          <button id="btn-ungroup-all" class="btn-inline" type="button" title="Ungroup all tabs in current scope">Ungroup</button>
         </div>
       </div>
 
       <div class="search-wrap">
-        <input id="tab-search" type="search" class="search-input" placeholder="Filter tabs or groups… (Enter to switch)" aria-label="Filter tabs or groups">
+        <input id="tab-search" type="text" class="search-input" placeholder="Filter tabs or groups… (↑/↓ + Enter)" aria-label="Filter tabs or groups" autocomplete="off" spellcheck="false">
+        <button id="search-clear" type="button" class="search-clear" title="Clear search" aria-label="Clear search" hidden>×</button>
       </div>
 
-      <div id="groups-list" class="groups-list" role="region" aria-label="Current window tab groups"></div>
+      <div id="dup-filter-bar" class="dup-filter-bar" hidden>
+        <span id="dup-filter-text">Showing duplicate sets (Keep vs Close)</span>
+        <button id="dup-filter-clear" type="button" class="dup-filter-clear">Show all</button>
+      </div>
+
+      <div id="groups-list" class="groups-list" role="region" aria-label="Tab groups list"></div>
       <div id="groups-edge-note" class="edge-note" hidden></div>
 
       <div class="collapse-pref-row">
-        <span class="collapse-pref-label">Collapse groups I'm not in</span>
+        <span class="collapse-pref-label">
+          <span>Collapse groups I'm not in</span>
+          <span id="live-collapse-pill" class="live-pill" hidden>Live</span>
+        </span>
         <button id="chk-collapse" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Collapse groups I'm not in">
           <span class="switch-track" aria-hidden="true">
             <span class="switch-thumb"></span>
@@ -104,9 +113,16 @@
 
     <footer class="popup-footer">
       <p id="status-line" class="status-line num" role="status" aria-live="polite">Ready to tidy this window</p>
-      <button id="btn-undo" class="btn-inline btn-undo" type="button" hidden>Undo</button>
+      <div class="footer-actions">
+        <button id="btn-dont-learn" class="btn-footer-link muted" type="button" hidden>Don't learn</button>
+        <button id="btn-undo" class="btn-footer-link btn-undo" type="button" hidden>Undo</button>
+      </div>
     </footer>
   </div>
+
+  <div id="popover-backdrop" class="popover-backdrop" hidden></div>
+  <div id="move-popover" class="move-popover" role="dialog" aria-modal="true" aria-label="Move tab" hidden></div>
+  <div id="group-menu" class="group-menu" role="menu" aria-label="Group actions" hidden></div>
 
   <script src="classifier.js"></script>
   <script src="storage.js"></script>
