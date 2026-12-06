@@ -19,7 +19,8 @@ TabTidy uses Chromium's local extension storage (`chrome.storage.local`) and the
 - Learned domain rules created when you manually drag a tab into or out of a TabTidy group
 - Aggregated counts of unmatched domains seen across tidy sessions (for optional group suggestions)
 - Active tab/group ID mappings used only to distinguish manual drags from automated grouping
-- User preferences (such as `Collapse groups I'm not in` and `Deep Classify`) and the last status summary line
+- Stashed tab groups saved when you click **Stash** on a group
+- User preferences (such as `Collapse groups I'm not in`, `Park threshold`, `Suggestion sensitivity`, and `Deep Classify`) and the last status summary line
 
 This data never uses `chrome.storage.sync` and never leaves your browser profile. You can clear learned rules anytime inside **TabTidy Settings** or remove all stored extension data by uninstalling TabTidy.
 
@@ -28,7 +29,8 @@ This data never uses `chrome.storage.sync` and never leaves your browser profile
 ### Base Permissions (Granted on Install)
 - **`tabs`**: Reads open tab URLs and titles in your window to group tabs, detect duplicate URLs, and discard (`chrome.tabs.discard`) inactive tabs when you trigger **Park inactive**.
 - **`tabGroups`**: Creates, names, colours, expands, collapses, and ungroups browser tab groups, and listens for manual tab-group drags so TabTidy can learn your preferences.
-- **`storage`**: Persists your rules, categories, and preferences in `chrome.storage.local`.
+- **`storage`**: Persists your rules, categories, stashed groups, and preferences in `chrome.storage.local`.
+- **`sidePanel`**: Lets you optionally open TabTidy in Chrome or Edge's persistent Side Panel from the popup header.
 
 TabTidy requests **zero host permissions** on install.
 

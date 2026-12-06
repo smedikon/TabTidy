@@ -17,18 +17,31 @@
   const btnExpandAll = document.getElementById('btn-expand-all');
   const btnCollapseAll = document.getElementById('btn-collapse-all');
   const btnUngroupAll = document.getElementById('btn-ungroup-all');
+  const openSidePanelBtn = document.getElementById('open-sidepanel-btn');
   const openOptionsBtn = document.getElementById('open-options-btn');
   const unsupportedBanner = document.getElementById('unsupported-banner');
   const suggestionsSection = document.getElementById('suggestions-section');
   const suggestionsList = document.getElementById('suggestions-list');
   const groupsHeadingEl = document.getElementById('groups-heading');
+  const tabSearchInput = document.getElementById('tab-search');
   const groupsListEl = document.getElementById('groups-list');
   const groupsEdgeNoteEl = document.getElementById('groups-edge-note');
+  const stashedSection = document.getElementById('stashed-section');
+  const stashedToggleBtn = document.getElementById('stashed-toggle');
+  const stashedHeadingEl = document.getElementById('stashed-heading');
+  const stashedChevronEl = document.getElementById('stashed-chevron');
+  const stashedListEl = document.getElementById('stashed-list');
   const statusLineEl = document.getElementById('status-line');
   const btnUndo = document.getElementById('btn-undo');
 
+  const isSidePanel = new URLSearchParams(window.location.search).get('mode') === 'sidepanel';
   let currentWindowId = null;
   const expandedGroupIds = new Set();
+  const UNGROUPED_KEY = '__ungrouped_drawer__';
+  let searchQuery = '';
+  let isStashedExpanded = false;
+  let lastRenderSnapshot = null;
+  let firstMatchedTab = null;
 
   function sendRuntimeMessage(payload) {
     return new Promise((resolve) => {
@@ -262,6 +275,28 @@
       l1.setAttribute('d', 'M6 6.5l4 3m0-3l-4 3');
       svg.appendChild(r1);
       svg.appendChild(l1);
+    } else if (type === 'stash') {
+      svg.setAttribute('width', '14');
+      svg.setAttribute('height', '14');
+      const r1 = document.createElementNS(ns, 'rect');
+      r1.setAttribute('x', '2');
+      r1.setAttribute('y', '3');
+      r1.setAttribute('width', '12');
+      r1.setAttribute('height', '3');
+      r1.setAttribute('rx', '1');
+      const r2 = document.createElementNS(ns, 'path');
+      r2.setAttribute('d', 'M3.5 6v6.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6');
+      const l1 = document.createElementNS(ns, 'path');
+      l1.setAttribute('d', 'M6.5 9.5h3');
+      svg.appendChild(r1);
+      svg.appendChild(r2);
+      svg.appendChild(l1);
+    } else if (type === 'close') {
+      svg.setAttribute('width', '12');
+      svg.setAttribute('height', '12');
+      const p1 = document.createElementNS(ns, 'path');
+      p1.setAttribute('d', 'M4 4l8 8m0-8l-8 8');
+      svg.appendChild(p1);
     } else if (type === 'grip') {
       svg.setAttribute('width', '12');
       svg.setAttribute('height', '12');
@@ -394,11 +429,195 @@
     await refreshState();
   }
 
+  function tabMatchesQuery(tab, query) {
+    if (!query) return true;
+    const title = (tab.title || '').toLowerCase();
+    const url = (tab.url || tab.pendingUrl || '').toLowerCase();
+    return title.includes(query) || url.includes(query);
+  }
+
+  function buildTabRow(tab, groups, allowUngroupOption) {
+    const tabRow = document.createElement('div');
+    tabRow.className = `tab-row${tab.discarded ? ' discarded' : ''}`;
+    tabRow.draggable = true;
+    tabRow.addEventListener('dragstart', (e) => {
+      tabRow.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', String(tab.id));
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    tabRow.addEventListener('dragend', () => {
+      tabRow.classList.remove('dragging');
+    });
+
+    tabRow.appendChild(createSvgIcon('grip'));
+
+    const focusBtn = document.createElement('button');
+    focusBtn.type = 'button';
+    focusBtn.className = 'tab-focus-btn';
+    focusBtn.title = tab.title || tab.url || 'Switch to tab';
+
+    const favUrl = tab.favIconUrl || '';
+    if (/^(?:https?:|data:)/i.test(favUrl)) {
+      const img = document.createElement('img');
+      img.className = 'tab-favicon';
+      img.width = 14;
+      img.height = 14;
+      img.alt = '';
+      img.src = favUrl;
+      img.addEventListener('error', () => {
+        img.replaceWith(createSvgIcon('doc'));
+      }, { once: true });
+      focusBtn.appendChild(img);
+    } else {
+      focusBtn.appendChild(createSvgIcon('doc'));
+    }
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'tab-title';
+    titleSpan.textContent = tab.title || tab.url || 'Untitled tab';
+    focusBtn.appendChild(titleSpan);
+
+    focusBtn.addEventListener('click', () => {
+      chrome.tabs.update(tab.id, { active: true });
+      if (!isSidePanel) {
+        window.close();
+      }
+    });
+
+    const moveSelect = document.createElement('select');
+    moveSelect.className = 'tab-move-select';
+    moveSelect.setAttribute('aria-label', `Move ${tab.title || 'tab'} to group`);
+
+    const placeholderOpt = document.createElement('option');
+    placeholderOpt.value = '';
+    placeholderOpt.textContent = 'Move…';
+    moveSelect.appendChild(placeholderOpt);
+
+    for (const targetG of groups) {
+      if (targetG.id === tab.groupId) continue;
+      const opt = document.createElement('option');
+      opt.value = `group:${targetG.id}`;
+      opt.textContent = targetG.title || 'Untitled group';
+      moveSelect.appendChild(opt);
+    }
+
+    if (allowUngroupOption) {
+      const ungroupOpt = document.createElement('option');
+      ungroupOpt.value = '__ungroup__';
+      ungroupOpt.textContent = 'Ungroup';
+      moveSelect.appendChild(ungroupOpt);
+    }
+
+    moveSelect.addEventListener('change', async () => {
+      const val = moveSelect.value;
+      moveSelect.value = '';
+      if (val) {
+        await moveTabToTarget(tab, val, groups);
+      }
+    });
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'tab-close-btn';
+    closeBtn.title = `Close ${tab.title || 'tab'}`;
+    closeBtn.setAttribute('aria-label', `Close ${tab.title || 'tab'}`);
+    closeBtn.appendChild(createSvgIcon('close'));
+    closeBtn.addEventListener('click', async () => {
+      await sendRuntimeMessage({ action: 'closeTab', tabId: tab.id });
+      await refreshState();
+    });
+
+    tabRow.appendChild(focusBtn);
+    tabRow.appendChild(moveSelect);
+    tabRow.appendChild(closeBtn);
+    return tabRow;
+  }
+
+  function renderStashedGroups(stashedGroups) {
+    stashedListEl.innerHTML = '';
+    const items = Array.isArray(stashedGroups) ? stashedGroups : [];
+    if (items.length === 0) {
+      stashedSection.hidden = true;
+      return;
+    }
+
+    stashedSection.hidden = false;
+    stashedHeadingEl.textContent = `Stashed (${items.length})`;
+    stashedToggleBtn.setAttribute('aria-expanded', String(isStashedExpanded));
+    stashedChevronEl.textContent = isStashedExpanded ? '▾' : '▸';
+    stashedListEl.hidden = !isStashedExpanded;
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'stashed-row';
+
+      const meta = document.createElement('div');
+      meta.className = 'stashed-meta';
+
+      const chip = document.createElement('span');
+      chip.className = 'color-chip';
+      chip.setAttribute('data-color', item.color || 'grey');
+
+      const title = document.createElement('span');
+      title.className = 'stashed-title';
+      title.textContent = item.title || 'Saved group';
+
+      const count = document.createElement('span');
+      count.className = 'stashed-count num';
+      count.textContent = `${item.tabs.length}`;
+
+      meta.appendChild(chip);
+      meta.appendChild(title);
+      meta.appendChild(count);
+
+      const actions = document.createElement('div');
+      actions.className = 'stashed-actions';
+
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'btn btn-restore';
+      restoreBtn.textContent = 'Restore';
+      restoreBtn.addEventListener('click', async () => {
+        const res = await sendRuntimeMessage({
+          action: 'restoreStashedGroup',
+          windowId: currentWindowId,
+          stashId: item.id
+        });
+        if (res && res.ok) {
+          setStatus(res.message || 'Restored group', false);
+        } else {
+          setStatus((res && res.error) || 'Could not restore group.', true);
+        }
+        await refreshState();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'row-icon-btn danger';
+      delBtn.title = `Remove stashed ${item.title || 'group'}`;
+      delBtn.setAttribute('aria-label', delBtn.title);
+      delBtn.appendChild(createSvgIcon('close'));
+      delBtn.addEventListener('click', async () => {
+        await sendRuntimeMessage({ action: 'deleteStashedGroup', stashId: item.id });
+        await refreshState();
+      });
+
+      actions.appendChild(restoreBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(meta);
+      row.appendChild(actions);
+      stashedListEl.appendChild(row);
+    }
+  }
+
   function renderGroups(groups, tabs, categories, metrics, tabGroupsOk) {
     groupsListEl.innerHTML = '';
     groupsEdgeNoteEl.hidden = true;
     groupsEdgeNoteEl.textContent = '';
+    firstMatchedTab = null;
 
+    const query = searchQuery.trim().toLowerCase();
     const hasGroups = groups.length > 0;
     btnExpandAll.disabled = !tabGroupsOk || !hasGroups;
     btnCollapseAll.disabled = !tabGroupsOk || !hasGroups;
@@ -416,10 +635,22 @@
       return;
     }
 
-    if (groups.length === 0) {
+    const ungroupedTabs = tabs.filter((t) => {
+      if (!t || t.pinned) return false;
+      if (typeof t.groupId === 'number' && t.groupId !== -1) return false;
+      const url = t.url || t.pendingUrl || '';
+      return !C.isInternalUrl(url);
+    });
+    const visibleUngrouped = query
+      ? ungroupedTabs.filter((t) => tabMatchesQuery(t, query))
+      : ungroupedTabs;
+
+    if (groups.length === 0 && visibleUngrouped.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state num';
-      if (metrics.tidyableCount > 0) {
+      if (query) {
+        empty.textContent = `No tabs or groups match "${searchQuery.trim()}".`;
+      } else if (metrics.tidyableCount > 0) {
         empty.textContent = `No groups yet — click Tidy now to sort ${metrics.tidyableCount} ${metrics.tidyableCount === 1 ? 'tab' : 'tabs'}.`;
       } else {
         empty.textContent = 'Nothing to tidy — only pinned or browser pages are open.';
@@ -438,10 +669,78 @@
       }
     }
 
+    if (visibleUngrouped.length > 0) {
+      if (!firstMatchedTab) firstMatchedTab = visibleUngrouped[0];
+      const ungroupedExpanded = query ? true : expandedGroupIds.has(UNGROUPED_KEY);
+
+      const uBlock = document.createElement('div');
+      uBlock.className = 'group-block';
+
+      const uRow = document.createElement('div');
+      uRow.className = 'group-row';
+
+      const uToggle = document.createElement('button');
+      uToggle.type = 'button';
+      uToggle.className = 'group-toggle';
+      uToggle.setAttribute('aria-expanded', String(ungroupedExpanded));
+      uToggle.appendChild(createSvgIcon('chevron'));
+
+      const uChip = document.createElement('span');
+      uChip.className = 'ungrouped-chip';
+      uToggle.appendChild(uChip);
+
+      const uName = document.createElement('span');
+      uName.className = 'group-name';
+      uName.textContent = 'Ungrouped';
+      uToggle.appendChild(uName);
+
+      const uCount = document.createElement('span');
+      uCount.className = 'group-count num';
+      uCount.textContent = String(visibleUngrouped.length);
+      uToggle.appendChild(uCount);
+
+      uToggle.addEventListener('click', () => {
+        if (expandedGroupIds.has(UNGROUPED_KEY)) {
+          expandedGroupIds.delete(UNGROUPED_KEY);
+        } else {
+          expandedGroupIds.add(UNGROUPED_KEY);
+        }
+        renderGroups(groups, tabs, categories, metrics, tabGroupsOk);
+      });
+
+      uRow.appendChild(uToggle);
+      uBlock.appendChild(uRow);
+
+      if (ungroupedExpanded) {
+        const uTabsWrap = document.createElement('div');
+        uTabsWrap.className = 'group-tabs';
+        for (const tab of visibleUngrouped) {
+          uTabsWrap.appendChild(buildTabRow(tab, groups, false));
+        }
+        uBlock.appendChild(uTabsWrap);
+      }
+      groupsListEl.appendChild(uBlock);
+    }
+
+    let renderedGroupsCount = 0;
     for (const group of groups) {
       const groupTabs = tabsByGroup.get(group.id) || [];
       const { emoji, name } = splitEmojiAndName(group.title);
-      const isExpanded = expandedGroupIds.has(group.id);
+      const groupMatchesQuery = query ? (group.title || '').toLowerCase().includes(query) : true;
+      const matchingTabs = query && !groupMatchesQuery
+        ? groupTabs.filter((t) => tabMatchesQuery(t, query))
+        : groupTabs;
+
+      if (query && !groupMatchesQuery && matchingTabs.length === 0) {
+        continue;
+      }
+
+      renderedGroupsCount += 1;
+      if (!firstMatchedTab && matchingTabs.length > 0) {
+        firstMatchedTab = matchingTabs[0];
+      }
+
+      const isExpanded = query ? true : expandedGroupIds.has(group.id);
 
       const block = document.createElement('div');
       block.className = 'group-block';
@@ -463,7 +762,7 @@
         const draggedTab = tabs.find((t) => t.id === draggedTabId);
         if (draggedTab && draggedTab.groupId !== group.id) {
           expandedGroupIds.add(group.id);
-          await moveTabToTarget(draggedTab, `group:${group.id}`, groups, categories);
+          await moveTabToTarget(draggedTab, `group:${group.id}`, groups);
         }
       });
 
@@ -494,7 +793,7 @@
 
       const countSpan = document.createElement('span');
       countSpan.className = 'group-count num';
-      countSpan.textContent = String(groupTabs.length);
+      countSpan.textContent = String(matchingTabs.length);
       toggleBtn.appendChild(countSpan);
 
       toggleBtn.addEventListener('click', () => {
@@ -522,6 +821,28 @@
         await refreshState();
       });
 
+      const stashBtn = document.createElement('button');
+      stashBtn.type = 'button';
+      stashBtn.className = 'row-icon-btn';
+      stashBtn.title = `Stash ${name} & close tabs`;
+      stashBtn.setAttribute('aria-label', stashBtn.title);
+      stashBtn.appendChild(createSvgIcon('stash'));
+      stashBtn.addEventListener('click', async () => {
+        if (groupTabs.length === 0) return;
+        const res = await sendRuntimeMessage({
+          action: 'stashGroup',
+          windowId: currentWindowId,
+          groupId: group.id
+        });
+        if (res && res.ok) {
+          setStatus(res.message || `Stashed ${name}`, false);
+          saveLastSessionStats({ summary: res.message || `Stashed ${name}` });
+        } else {
+          setStatus((res && res.error) || 'Could not stash group.', true);
+        }
+        await refreshState();
+      });
+
       const ungroupOneBtn = document.createElement('button');
       ungroupOneBtn.type = 'button';
       ungroupOneBtn.className = 'row-icon-btn danger';
@@ -544,94 +865,19 @@
       });
 
       rowActions.appendChild(collapseInBrowserBtn);
+      rowActions.appendChild(stashBtn);
       rowActions.appendChild(ungroupOneBtn);
 
       row.appendChild(toggleBtn);
       row.appendChild(rowActions);
       block.appendChild(row);
 
-      if (isExpanded && groupTabs.length > 0) {
+      if (isExpanded && matchingTabs.length > 0) {
         const tabsWrap = document.createElement('div');
         tabsWrap.className = 'group-tabs';
 
-        for (const tab of groupTabs) {
-          const tabRow = document.createElement('div');
-          tabRow.className = `tab-row${tab.discarded ? ' discarded' : ''}`;
-          tabRow.draggable = true;
-          tabRow.addEventListener('dragstart', (e) => {
-            tabRow.classList.add('dragging');
-            e.dataTransfer.setData('text/plain', String(tab.id));
-            e.dataTransfer.effectAllowed = 'move';
-          });
-          tabRow.addEventListener('dragend', () => {
-            tabRow.classList.remove('dragging');
-          });
-
-          tabRow.appendChild(createSvgIcon('grip'));
-
-          const focusBtn = document.createElement('button');
-          focusBtn.type = 'button';
-          focusBtn.className = 'tab-focus-btn';
-          focusBtn.title = tab.title || tab.url || 'Switch to tab';
-
-          const favUrl = tab.favIconUrl || '';
-          if (/^(?:https?:|data:)/i.test(favUrl)) {
-            const img = document.createElement('img');
-            img.className = 'tab-favicon';
-            img.width = 14;
-            img.height = 14;
-            img.alt = '';
-            img.src = favUrl;
-            img.addEventListener('error', () => {
-              img.replaceWith(createSvgIcon('doc'));
-            }, { once: true });
-            focusBtn.appendChild(img);
-          } else {
-            focusBtn.appendChild(createSvgIcon('doc'));
-          }
-
-          const titleSpan = document.createElement('span');
-          titleSpan.className = 'tab-title';
-          titleSpan.textContent = tab.title || tab.url || 'Untitled tab';
-          focusBtn.appendChild(titleSpan);
-
-          focusBtn.addEventListener('click', () => {
-            chrome.tabs.update(tab.id, { active: true });
-          });
-
-          const moveSelect = document.createElement('select');
-          moveSelect.className = 'tab-move-select';
-          moveSelect.setAttribute('aria-label', `Move ${tab.title || 'tab'} to group`);
-
-          const placeholderOpt = document.createElement('option');
-          placeholderOpt.value = '';
-          placeholderOpt.textContent = 'Move…';
-          moveSelect.appendChild(placeholderOpt);
-
-          for (const targetG of groups) {
-            if (targetG.id === group.id) continue;
-            const opt = document.createElement('option');
-            opt.value = `group:${targetG.id}`;
-            opt.textContent = targetG.title || 'Untitled group';
-            moveSelect.appendChild(opt);
-          }
-
-          const ungroupOpt = document.createElement('option');
-          ungroupOpt.value = '__ungroup__';
-          ungroupOpt.textContent = 'Ungroup';
-          moveSelect.appendChild(ungroupOpt);
-
-          moveSelect.addEventListener('change', async () => {
-            const val = moveSelect.value;
-            moveSelect.value = '';
-            if (val) {
-              await moveTabToTarget(tab, val, groups, categories);
-            }
-          });
-
-          tabRow.appendChild(focusBtn);
-          tabRow.appendChild(moveSelect);
-          tabsWrap.appendChild(tabRow);
+        for (const tab of matchingTabs) {
+          tabsWrap.appendChild(buildTabRow(tab, groups, true));
         }
 
         block.appendChild(tabsWrap);
@@ -640,7 +886,15 @@
       groupsListEl.appendChild(block);
     }
 
-    if (groups.length === 1) {
+    if (query && renderedGroupsCount === 0 && visibleUngrouped.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = `No tabs or groups match "${searchQuery.trim()}".`;
+      groupsListEl.appendChild(empty);
+      return;
+    }
+
+    if (!query && groups.length === 1) {
       groupsEdgeNoteEl.hidden = false;
       groupsEdgeNoteEl.textContent = metrics.tidyableCount > 0
         ? `Only 1 group in this window · ${metrics.tidyableCount} ungrouped`
@@ -676,8 +930,10 @@
 
     chkCollapse.setAttribute('aria-checked', String(Boolean(state.settings.collapseInactiveGroups)));
 
+    lastRenderSnapshot = { groups, tabs, categories: state.categories, metrics, tabGroupsOk };
     renderSuggestions(S.getSuggestions(state), state.categories);
     renderGroups(groups, tabs, state.categories, metrics, tabGroupsOk);
+    renderStashedGroups(state.stashedGroups);
   }
 
   async function runAction(actionName) {
@@ -728,7 +984,84 @@
     chrome.runtime.openOptionsPage();
   });
 
+  if (openSidePanelBtn) {
+    if (isSidePanel || !chrome.sidePanel || typeof chrome.sidePanel.open !== 'function') {
+      openSidePanelBtn.hidden = true;
+    } else {
+      openSidePanelBtn.addEventListener('click', () => {
+        const wid = currentWindowId;
+        if (typeof wid !== 'number') return;
+        chrome.sidePanel.open({ windowId: wid }).then(() => {
+          window.close();
+        }).catch(() => {
+          setStatus('Could not open Side Panel in this browser.', true);
+        });
+      });
+    }
+  }
+
+  tabSearchInput.addEventListener('input', () => {
+    searchQuery = tabSearchInput.value || '';
+    if (lastRenderSnapshot) {
+      const { groups, tabs, categories, metrics, tabGroupsOk } = lastRenderSnapshot;
+      renderGroups(groups, tabs, categories, metrics, tabGroupsOk);
+    }
+  });
+
+  tabSearchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && firstMatchedTab) {
+      e.preventDefault();
+      chrome.tabs.update(firstMatchedTab.id, { active: true });
+      if (!isSidePanel) {
+        window.close();
+      }
+    } else if (e.key === 'Escape' && searchQuery) {
+      e.preventDefault();
+      searchQuery = '';
+      tabSearchInput.value = '';
+      if (lastRenderSnapshot) {
+        const { groups, tabs, categories, metrics, tabGroupsOk } = lastRenderSnapshot;
+        renderGroups(groups, tabs, categories, metrics, tabGroupsOk);
+      }
+    }
+  });
+
+  stashedToggleBtn.addEventListener('click', () => {
+    isStashedExpanded = !isStashedExpanded;
+    stashedToggleBtn.setAttribute('aria-expanded', String(isStashedExpanded));
+    stashedChevronEl.textContent = isStashedExpanded ? '▾' : '▸';
+    stashedListEl.hidden = !isStashedExpanded;
+  });
+
+  let liveRefreshTimer = null;
+  function scheduleLiveRefresh() {
+    clearTimeout(liveRefreshTimer);
+    liveRefreshTimer = setTimeout(() => {
+      refreshState().catch(() => {});
+    }, 140);
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
+    if (isSidePanel) {
+      document.body.classList.add('sidepanel-mode');
+      if (chrome.tabs) {
+        ['onCreated', 'onRemoved', 'onUpdated', 'onMoved', 'onActivated'].forEach((ev) => {
+          if (chrome.tabs[ev] && typeof chrome.tabs[ev].addListener === 'function') {
+            chrome.tabs[ev].addListener(scheduleLiveRefresh);
+          }
+        });
+      }
+      if (chrome.tabGroups) {
+        ['onCreated', 'onRemoved', 'onUpdated'].forEach((ev) => {
+          if (chrome.tabGroups[ev] && typeof chrome.tabGroups[ev].addListener === 'function') {
+            chrome.tabGroups[ev].addListener(scheduleLiveRefresh);
+          }
+        });
+      }
+      if (chrome.storage && chrome.storage.onChanged) {
+        chrome.storage.onChanged.addListener(scheduleLiveRefresh);
+      }
+    }
     currentWindowId = await getCurrentWindowId();
     setStatus(loadLastStatusText(), false);
     await refreshState();

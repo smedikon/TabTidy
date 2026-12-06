@@ -979,7 +979,188 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
       };
     }
 
+    if (entry.type === 'stashGroup') {
+      const stillInStash = entry.stashId ? await S.removeStashedGroup(entry.stashId) : null;
+      const source = stillInStash || entry;
+      const recreated = await recreateTabsAsGroup(windowId, source.title, source.color, source.tabs || []);
+      const displayName = C.stripEmojiPrefix(source.title || '') || source.title || 'group';
+      const noun = recreated.restoredCount === 1 ? 'tab' : 'tabs';
+      return {
+        ok: true,
+        actionType: 'stashGroup',
+        restoredCount: recreated.restoredCount,
+        groupId: recreated.groupId,
+        message: `Restored ${displayName} (${recreated.restoredCount} ${noun})`
+      };
+    }
+
     return { ok: false, error: 'Nothing to undo.' };
+  }
+
+  async function recreateTabsAsGroup(windowId, title, color, tabItems) {
+    const items = Array.isArray(tabItems) ? tabItems.filter((t) => t && t.url && !C.isInternalUrl(t.url)) : [];
+    if (items.length === 0) return { restoredCount: 0, groupId: -1 };
+
+    const settled = await Promise.allSettled(
+      items.map((item) => tabsCreate({ windowId, url: item.url, active: false }))
+    );
+    const createdIds = [];
+    for (const outcome of settled) {
+      if (outcome.status === 'fulfilled' && outcome.value && typeof outcome.value.id === 'number') {
+        createdIds.push(outcome.value.id);
+      }
+    }
+
+    let groupId = -1;
+    if (createdIds.length > 0 && isTabGroupsAvailable()) {
+      const safeTitle = (title || 'Saved group').trim();
+      const safeColor = C.VALID_GROUP_COLORS.includes(color) ? color : 'grey';
+      isSelfActionActive += 1;
+      try {
+        markSelfMove(createdIds, null);
+        groupId = await tabsGroup({ createProperties: { windowId }, tabIds: createdIds });
+        markSelfMove(createdIds, groupId);
+        await tabGroupsUpdate(groupId, { title: safeTitle, color: safeColor });
+      } finally {
+        isSelfActionActive = Math.max(0, isSelfActionActive - 1);
+      }
+
+      await withTrackingLock(async () => {
+        const state = await S.loadState();
+        const categoryId = C.resolveGroupTitleToCategory(safeTitle, state.categories) || 'other';
+        const tracking = {
+          ownedGroups: {
+            ...state.tracking.ownedGroups,
+            [String(groupId)]: { title: safeTitle, categoryId }
+          },
+          tabLastGroup: { ...state.tracking.tabLastGroup }
+        };
+        for (const tid of createdIds) {
+          tracking.tabLastGroup[String(tid)] = {
+            groupId,
+            categoryId,
+            groupTitle: safeTitle,
+            managed: true
+          };
+        }
+        await S.saveState({ tracking });
+      });
+    }
+
+    return { restoredCount: createdIds.length, groupId };
+  }
+
+  async function stashGroup(rawWindowId, groupId) {
+    if (!isTabGroupsAvailable()) {
+      return { ok: false, error: 'Tab groups are not supported in this browser window.' };
+    }
+    const targetGroupId = Number(groupId);
+    if (!Number.isFinite(targetGroupId) || targetGroupId < 0) {
+      return { ok: false, error: 'Invalid tab group.' };
+    }
+
+    const windowId = await resolveWindowId(rawWindowId);
+    const [tabs, groupInfo] = await Promise.all([
+      tabsQuery({ windowId }),
+      tabGroupsGet(targetGroupId)
+    ]);
+    const groupTabs = tabs.filter((t) => t.groupId === targetGroupId);
+    if (groupTabs.length === 0) {
+      return { ok: false, error: 'No tabs in that group.' };
+    }
+
+    const stashableTabs = [];
+    for (const t of groupTabs) {
+      const url = t.url || t.pendingUrl || '';
+      if (!url || C.isInternalUrl(url)) continue;
+      stashableTabs.push({
+        url,
+        title: t.title || url,
+        favIconUrl: t.favIconUrl || ''
+      });
+    }
+    if (stashableTabs.length === 0) {
+      return { ok: false, error: 'No stashable web tabs in that group.' };
+    }
+
+    const title = (groupInfo && groupInfo.title ? groupInfo.title.trim() : '') || 'Saved group';
+    const color = groupInfo && C.VALID_GROUP_COLORS.includes(groupInfo.color) ? groupInfo.color : 'grey';
+    const record = await S.addStashedGroup({ title, color, tabs: stashableTabs });
+    if (!record) {
+      return { ok: false, error: 'Could not stash group.' };
+    }
+
+    const tabIds = groupTabs.map((t) => t.id);
+    await tabsRemove(tabIds);
+
+    await withTrackingLock(async () => {
+      const state = await S.loadState();
+      const tracking = {
+        ownedGroups: { ...state.tracking.ownedGroups },
+        tabLastGroup: { ...state.tracking.tabLastGroup }
+      };
+      delete tracking.ownedGroups[String(targetGroupId)];
+      for (const tid of tabIds) {
+        delete tracking.tabLastGroup[String(tid)];
+      }
+      await S.saveState({ tracking });
+    });
+
+    await setLastUndo({
+      type: 'stashGroup',
+      windowId,
+      stashId: record.id,
+      title: record.title,
+      color: record.color,
+      tabs: record.tabs
+    });
+
+    const displayName = C.stripEmojiPrefix(record.title) || record.title;
+    const noun = record.tabs.length === 1 ? 'tab' : 'tabs';
+    return {
+      ok: true,
+      stashId: record.id,
+      closedCount: tabIds.length,
+      message: `Stashed ${displayName} (${record.tabs.length} ${noun})`
+    };
+  }
+
+  async function restoreStashedGroup(rawWindowId, stashId) {
+    const state = await S.loadState();
+    const record = (state.stashedGroups || []).find((g) => g.id === stashId);
+    if (!record) {
+      return { ok: false, error: 'Stashed group not found.' };
+    }
+
+    const windowId = await resolveWindowId(rawWindowId);
+    const recreated = await recreateTabsAsGroup(windowId, record.title, record.color, record.tabs);
+    await S.removeStashedGroup(stashId);
+
+    const displayName = C.stripEmojiPrefix(record.title) || record.title;
+    const noun = recreated.restoredCount === 1 ? 'tab' : 'tabs';
+    return {
+      ok: true,
+      restoredCount: recreated.restoredCount,
+      groupId: recreated.groupId,
+      message: `Restored ${displayName} (${recreated.restoredCount} ${noun})`
+    };
+  }
+
+  async function deleteStashedGroup(stashId) {
+    const removed = await S.removeStashedGroup(stashId);
+    if (!removed) {
+      return { ok: false, error: 'Stashed group not found.' };
+    }
+    return { ok: true, message: 'Removed stashed group' };
+  }
+
+  async function closeTab(rawTabId) {
+    const tabId = Number(rawTabId);
+    if (!Number.isFinite(tabId) || tabId < 0) {
+      return { ok: false, error: 'Invalid tab.' };
+    }
+    await tabsRemove([tabId]);
+    return { ok: true };
   }
 
   async function pruneStaleTracking() {
@@ -1083,6 +1264,18 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
           }
           if (message.action === 'undoLast') {
             return await undoLastAction(message.windowId);
+          }
+          if (message.action === 'stashGroup') {
+            return await stashGroup(message.windowId, message.groupId);
+          }
+          if (message.action === 'restoreStashedGroup') {
+            return await restoreStashedGroup(message.windowId, message.stashId);
+          }
+          if (message.action === 'deleteStashedGroup') {
+            return await deleteStashedGroup(message.stashId);
+          }
+          if (message.action === 'closeTab') {
+            return await closeTab(message.tabId);
           }
           if (message.action === 'expandAll') {
             return await expandAll(message.windowId);
@@ -1230,6 +1423,10 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     ungroupAll,
     ungroupGroup,
     moveTab,
+    stashGroup,
+    restoreStashedGroup,
+    deleteStashedGroup,
+    closeTab,
     undoLastAction,
     getLastUndo,
     expandAll,

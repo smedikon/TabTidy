@@ -576,6 +576,7 @@
       if (res.addedCategories) parts.push(`+${res.addedCategories} categories`);
       if (res.addedRules) parts.push(`+${res.addedRules} rules`);
       if (res.addedLearned) parts.push(`+${res.addedLearned} learned`);
+      if (res.addedStashed) parts.push(`+${res.addedStashed} stashed`);
       showToast(parts.length > 0 ? `Merged backup (${parts.join(', ')})` : 'Backup merged (settings synced)');
     } catch (_err) {
       showToast('Invalid TabTidy backup JSON file');

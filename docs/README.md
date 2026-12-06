@@ -2,7 +2,7 @@
 
 > **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
 > **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
-> **Latest Download:** Grab `TabTidy-v1.1.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
+> **Latest Download:** Grab `TabTidy-v1.2.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -28,7 +28,7 @@ TabTidy works identically in both Google Chrome and Microsoft Edge from the same
 
 ### 1. Get the `TabTidy` Folder
 
-- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.1.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.2.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
@@ -61,7 +61,10 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 | **Close duplicates** | Closes tabs with equal normalized URLs, keeping **pinned → active → leftmost** (shows live count badge) | `Ctrl+Shift+U` / `Command+Shift+U` |
 | **Groups list** | Expandable group rows (colour chip, emoji, name, tabular count) revealing tab favicons, titles, drag grips, and per-group Collapse/Ungroup buttons | — |
 | **Expand / Collapse / Ungroup** | Bulk toolbar controls to expand all groups, collapse all groups, or ungroup all tabs in the current window without creating learned rules | *(Rebindable in shortcuts)* |
-| **Undo (footer)** | Reverses the most recent **Tidy now** (ungroups those tabs) or **Close duplicates** (reopens closed duplicate URLs) | — |
+| **Search & Ungrouped drawer** | Live-filter open tabs or groups (`Enter` jumps to the top match) and expand **Ungrouped** to inspect, close (`×`), or move loose tabs before tidying | — |
+| **Stash / Restore (one-shot)** | Per-group **Stash** saves the group and closes its tabs (with footer **Undo**); **Restore** in the **Stashed** tray reopens the exact coloured group and clears it from the tray | — |
+| **Side Panel pop-out** | Header icon opens TabTidy in Chrome or Edge's persistent Side Panel with automatic live tab sync | — |
+| **Undo (footer)** | Reverses the most recent **Tidy now** (ungroups those tabs), **Close duplicates** (reopens closed duplicate URLs), or **Stash** | — |
 | **Collapse groups I'm not in** | Remembered switch that automatically collapses every group except the active tab's group | — |
 
 Customize or assign any shortcut at `chrome://extensions/shortcuts` (Chrome) or `edge://extensions/shortcuts` (Edge).

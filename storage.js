@@ -122,7 +122,8 @@
       'learnedRules',
       'strangerCounts',
       'settings',
-      'tracking'
+      'tracking',
+      'stashedGroups'
     ]);
 
     const updates = {};
@@ -147,6 +148,9 @@
     if (!raw.tracking || typeof raw.tracking !== 'object') {
       updates.tracking = clone(DEFAULT_TRACKING);
     }
+    if (!Array.isArray(raw.stashedGroups)) {
+      updates.stashedGroups = [];
+    }
 
     if (Object.keys(updates).length > 0) {
       await storageSet(updates);
@@ -166,7 +170,8 @@
       tracking: {
         ownedGroups: (raw.tracking && raw.tracking.ownedGroups) || {},
         tabLastGroup: (raw.tracking && raw.tracking.tabLastGroup) || {}
-      }
+      },
+      stashedGroups: Array.isArray(raw.stashedGroups) ? raw.stashedGroups : []
     };
   }
 
@@ -376,6 +381,53 @@
     await storageSet({ categories, customRules, learnedRules });
   }
 
+  function normalizeStashedGroup(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const rawTabs = Array.isArray(raw.tabs) ? raw.tabs : [];
+    const tabs = [];
+    for (const t of rawTabs) {
+      if (!t || typeof t.url !== 'string') continue;
+      const url = t.url.trim();
+      if (!url || C.isInternalUrl(url)) continue;
+      tabs.push({
+        url,
+        title: typeof t.title === 'string' && t.title.trim() ? t.title.trim() : url,
+        favIconUrl: typeof t.favIconUrl === 'string' && /^(?:https?:|data:)/i.test(t.favIconUrl) ? t.favIconUrl : ''
+      });
+    }
+    if (tabs.length === 0) return null;
+    const id = typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim()
+      : `stash-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    return {
+      id,
+      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Saved group',
+      color: C.VALID_GROUP_COLORS.includes(raw.color) ? raw.color : 'grey',
+      createdAt: Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now(),
+      tabs
+    };
+  }
+
+  async function addStashedGroup(entry) {
+    const record = normalizeStashedGroup(entry);
+    if (!record) return null;
+    const state = await loadState();
+    const stashedGroups = [record, ...(state.stashedGroups || []).filter((g) => g.id !== record.id)];
+    await storageSet({ stashedGroups });
+    return record;
+  }
+
+  async function removeStashedGroup(stashId) {
+    if (!stashId) return null;
+    const state = await loadState();
+    const existing = state.stashedGroups || [];
+    const removed = existing.find((g) => g.id === stashId) || null;
+    if (!removed) return null;
+    const stashedGroups = existing.filter((g) => g.id !== stashId);
+    await storageSet({ stashedGroups });
+    return removed;
+  }
+
   function exportBackup(state) {
     const settings = normalizeSettings(state && state.settings);
     return {
@@ -389,7 +441,8 @@
       },
       categories: clone((state && state.categories) || []),
       customRules: clone((state && state.customRules) || []),
-      learnedRules: clone((state && state.learnedRules) || {})
+      learnedRules: clone((state && state.learnedRules) || {}),
+      stashedGroups: clone((state && state.stashedGroups) || [])
     };
   }
 
@@ -501,14 +554,28 @@
       }
     }
 
+    const mergedStashed = clone(state.stashedGroups || []);
+    const stashedIds = new Set(mergedStashed.map((g) => g.id));
+    let addedStashed = 0;
+    if (Array.isArray(payload.stashedGroups)) {
+      for (const item of payload.stashedGroups) {
+        const normalized = normalizeStashedGroup(item);
+        if (!normalized || stashedIds.has(normalized.id)) continue;
+        stashedIds.add(normalized.id);
+        mergedStashed.push(normalized);
+        addedStashed += 1;
+      }
+    }
+
     await storageSet({
       settings: nextSettings,
       categories: mergedCategories,
       customRules: mergedCustomRules,
-      learnedRules: mergedLearned
+      learnedRules: mergedLearned,
+      stashedGroups: mergedStashed
     });
 
-    return { ok: true, addedCategories, addedRules, addedLearned };
+    return { ok: true, addedCategories, addedRules, addedLearned, addedStashed };
   }
 
   root.TabTidyStorage = {
@@ -533,6 +600,8 @@
     updateCategory,
     addCategory,
     deleteCategory,
+    addStashedGroup,
+    removeStashedGroup,
     exportBackup,
     exportBackupFromStorage,
     importBackupMerge

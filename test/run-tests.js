@@ -237,6 +237,14 @@ function createChromeMock() {
             for (const fn of listeners.tabsOnRemoved) fn(removed.id);
           }
         }
+        // Mirror Chromium: a tab group with 0 remaining tabs is removed automatically.
+        for (let i = groups.length - 1; i >= 0; i--) {
+          const gid = groups[i].id;
+          if (!tabs.some((t) => t.groupId === gid)) {
+            const removedGroup = groups.splice(i, 1)[0];
+            for (const fn of listeners.tabGroupsOnRemoved) fn(clone(removedGroup));
+          }
+        }
         if (cb) cb();
       },
       discard: (tabId, cb) => {
@@ -827,6 +835,80 @@ res = await BG.undoLastAction(1);
 assert(res.ok && res.actionType === 'closeDuplicates', 'undoLastAction reverses closeDuplicates');
 assertEqual(res.restoredCount, 1, '1 closed duplicate recreated');
 assertEqual(mock.tabs.length, 3, 'Closed duplicate restored to window');
+
+// =========================================================================
+// Test 10: v1.2.0 Session Stashing, One-Shot Restore, Undo-Stash, Close Tab & Backup Merge
+// =========================================================================
+mock.resetAllStorage();
+mock.resetWindow([
+  { id: 911, url: 'https://mail.google.com/mail/u/0/#inbox', title: 'Gmail Inbox' },
+  { id: 912, url: 'https://mail.google.com/mail/u/0/#sent', title: 'Gmail Sent' },
+  { id: 913, url: 'https://docs.google.com/document/d/1', title: 'Project Doc' }
+]);
+await BG.tidyTabs(1);
+const emailGrp10 = mock.groups.find((g) => g.title === '✉️ Email');
+assert(emailGrp10, 'Email group created before stash test');
+
+// 10a. Stash Email group -> closes only its 2 tabs, stores 1 stash item, creates 0 learned rules
+res = await BG.stashGroup(1, emailGrp10.id);
+assert(res.ok, 'stashGroup succeeds');
+assertEqual(res.closedCount, 2, 'Closed 2 tabs in stashed Email group');
+assertEqual(mock.tabs.length, 1, 'Only Docs tab remains open');
+let stStash = await S.loadState();
+assertEqual(stStash.stashedGroups.length, 1, '1 group saved in stashedGroups');
+assertEqual(stStash.stashedGroups[0].tabs.length, 2, '2 tabs saved in stashed group');
+assertEqual(Object.keys(stStash.learnedRules).length, 0, 'Stashing creates 0 learned rules');
+
+// 10b. Undo stash -> recreates group & tabs and pops stash item
+res = await BG.undoLastAction(1);
+assert(res.ok && res.actionType === 'stashGroup', 'undoLastAction reverses stashGroup');
+assertEqual(res.restoredCount, 2, 'Undo restored both stashed tabs');
+assertEqual(mock.tabs.length, 3, 'All 3 tabs open again after undo');
+stStash = await S.loadState();
+assertEqual(stStash.stashedGroups.length, 0, 'Undo pops stashed group from tray');
+
+// 10c. Re-stash and test one-shot restoreStashedGroup
+const restoredEmailGrp = mock.groups.find((g) => g.title === '✉️ Email');
+res = await BG.stashGroup(1, restoredEmailGrp.id);
+const stashId = res.stashId;
+assertEqual(mock.tabs.length, 1, 'Tabs closed again on re-stash');
+res = await BG.restoreStashedGroup(1, stashId);
+assert(res.ok, 'restoreStashedGroup succeeds');
+assertEqual(res.restoredCount, 2, 'Restored 2 tabs');
+assertEqual(mock.tabs.length, 3, 'Tabs reopened in window');
+stStash = await S.loadState();
+assertEqual(stStash.stashedGroups.length, 0, 'One-shot restore removes item from stash tray');
+
+// 10d. deleteStashedGroup + closeTab + backup merge of stashedGroups
+const tempGrp = mock.groups.find((g) => g.title === '✉️ Email');
+const tempStash = await BG.stashGroup(1, tempGrp.id);
+const delRes = await BG.deleteStashedGroup(tempStash.stashId);
+assert(delRes.ok, 'deleteStashedGroup succeeds');
+assertEqual((await S.loadState()).stashedGroups.length, 0, 'Deleted stashed group removed');
+
+const closeRes = await BG.closeTab(913);
+assert(closeRes.ok, 'closeTab succeeds');
+assertEqual(mock.tabs.length, 0, 'closeTab closed targeted tab');
+
+const backupWithStash = S.exportBackup({
+  settings: { collapseInactiveGroups: false, parkThresholdMinutes: 0, suggestionThreshold: 3 },
+  categories: (await S.loadState()).categories,
+  customRules: [],
+  learnedRules: {},
+  stashedGroups: [
+    {
+      id: 'stash-import-1',
+      title: '🔬 Research',
+      color: 'cyan',
+      createdAt: Date.now(),
+      tabs: [{ url: 'https://arxiv.org/abs/1', title: 'Paper 1' }]
+    }
+  ]
+});
+const stashMergeRes = await S.importBackupMerge(backupWithStash);
+assertEqual(stashMergeRes.addedStashed, 1, 'Backup merge imports non-duplicate stashedGroups');
+const stashDupMerge = await S.importBackupMerge(backupWithStash);
+assertEqual(stashDupMerge.addedStashed, 0, 'Backup merge skips duplicate stashedGroup IDs');
 
 print('ALL TABTIDY AUTOMATED TESTS PASSED!');
 }

@@ -17,16 +17,24 @@
           <p id="window-summary" class="window-summary num">Checking window…</p>
         </div>
       </div>
-      <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; custom rules" aria-label="Open options">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="2.5" y1="4" x2="13.5" y2="4"></line>
-          <circle cx="5.5" cy="4" r="1.5" fill="var(--bg)"></circle>
-          <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
-          <circle cx="10.5" cy="8" r="1.5" fill="var(--bg)"></circle>
-          <line x1="2.5" y1="12" x2="13.5" y2="12"></line>
-          <circle cx="6.5" cy="12" r="1.5" fill="var(--bg)"></circle>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="open-sidepanel-btn" class="icon-btn" type="button" title="Open in Side Panel" aria-label="Open in Side Panel">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2"></rect>
+            <line x1="10" y1="2.5" x2="10" y2="13.5"></line>
+          </svg>
+        </button>
+        <button id="open-options-btn" class="icon-btn" type="button" title="Options &amp; custom rules" aria-label="Open options">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="2.5" y1="4" x2="13.5" y2="4"></line>
+            <circle cx="5.5" cy="4" r="1.5" fill="var(--bg)"></circle>
+            <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+            <circle cx="10.5" cy="8" r="1.5" fill="var(--bg)"></circle>
+            <line x1="2.5" y1="12" x2="13.5" y2="12"></line>
+            <circle cx="6.5" cy="12" r="1.5" fill="var(--bg)"></circle>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div id="unsupported-banner" class="banner banner-error" hidden>
@@ -64,6 +72,10 @@
         </div>
       </div>
 
+      <div class="search-wrap">
+        <input id="tab-search" type="search" class="search-input" placeholder="Filter tabs or groups… (Enter to switch)" aria-label="Filter tabs or groups">
+      </div>
+
       <div id="groups-list" class="groups-list" role="region" aria-label="Current window tab groups"></div>
       <div id="groups-edge-note" class="edge-note" hidden></div>
 
@@ -75,6 +87,14 @@
           </span>
         </button>
       </div>
+    </section>
+
+    <section id="stashed-section" class="stashed-section" aria-label="Stashed groups" hidden>
+      <button id="stashed-toggle" type="button" class="stashed-header" aria-expanded="false">
+        <span id="stashed-heading" class="groups-heading num">Stashed (0)</span>
+        <span id="stashed-chevron" class="stashed-chevron" aria-hidden="true">▸</span>
+      </button>
+      <div id="stashed-list" class="stashed-list" hidden></div>
     </section>
 
     <footer class="popup-footer">
