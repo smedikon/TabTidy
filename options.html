@@ -51,17 +51,28 @@
         <div class="setting-row">
           <div class="setting-copy">
             <div class="setting-title">Park threshold</div>
-            <div class="setting-desc">Discards inactive tabs immediately when triggered while protecting active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs.</div>
+            <div class="setting-desc">Wait until background tabs stay untouched for this long before <strong>Park inactive</strong> unloads them. Active, pinned, audible, and unsaved-form (<code>●</code>, <code>(unsaved)</code>) tabs are always protected.</div>
           </div>
-          <span class="value-badge num">Immediate (fixed)</span>
+          <select id="sel-park-threshold" class="input setting-select" aria-label="Park inactive tabs threshold">
+            <option value="0">Immediate</option>
+            <option value="15">After 15 min</option>
+            <option value="30">After 30 min</option>
+            <option value="60">After 1 hour</option>
+            <option value="240">After 4 hours</option>
+          </select>
         </div>
 
         <div class="setting-row">
           <div class="setting-copy">
             <div class="setting-title">Suggestion sensitivity</div>
-            <div class="setting-desc">Prompts you to assign an unmatched domain once it lands in Other across repeated tidy sessions.</div>
+            <div class="setting-desc">How many tidy sessions an unmatched domain must appear in Other before suggesting a group.</div>
           </div>
-          <span class="value-badge num">3 sessions (fixed)</span>
+          <select id="sel-suggestion-threshold" class="input setting-select" aria-label="Suggestion sensitivity">
+            <option value="0">Off</option>
+            <option value="2">After 2 sessions</option>
+            <option value="3">After 3 sessions</option>
+            <option value="5">After 5 sessions</option>
+          </select>
         </div>
       </div>
     </section>
@@ -143,6 +154,28 @@
         <button type="submit" class="btn btn-primary">Add category</button>
       </form>
       <div id="categories-list" class="categories-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Backup &amp; transfer</h2>
+          <p class="section-hint">Export your categories, custom rules, learned corrections, and settings as local JSON, or merge a backup file without overwriting your current setup.</p>
+        </div>
+      </div>
+      <div class="grouped-list">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">Export or merge settings backup</div>
+            <div class="setting-desc">Runs 100% offline. Importing merges missing categories, custom rules, and learned corrections into your existing setup.</div>
+          </div>
+          <div class="backup-actions">
+            <button id="btn-export-backup" type="button" class="btn btn-small">Export JSON</button>
+            <button id="btn-import-backup" type="button" class="btn btn-primary btn-small">Import JSON (Merge)</button>
+            <input id="import-backup-file" type="file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section">

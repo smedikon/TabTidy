@@ -151,11 +151,82 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     });
   }
 
+  const LAST_UNDO_KEY = 'tabtidy_last_undo_v1';
+  let memoryUndo = null;
+
+  function sessionGet(key) {
+    return new Promise((resolve) => {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.session &&
+          typeof chrome.storage.session.get === 'function') {
+        chrome.storage.session.get(key, (res) => {
+          if (chrome.runtime && chrome.runtime.lastError) {
+            resolve(memoryUndo);
+            return;
+          }
+          resolve((res && res[key]) || null);
+        });
+        return;
+      }
+      resolve(memoryUndo);
+    });
+  }
+
+  function sessionSet(key, val) {
+    memoryUndo = val;
+    return new Promise((resolve) => {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.session &&
+          typeof chrome.storage.session.set === 'function') {
+        chrome.storage.session.set({ [key]: val }, () => resolve());
+        return;
+      }
+      resolve();
+    });
+  }
+
+  function sessionRemove(key) {
+    memoryUndo = null;
+    return new Promise((resolve) => {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.session &&
+          typeof chrome.storage.session.remove === 'function') {
+        chrome.storage.session.remove(key, () => resolve());
+        return;
+      }
+      resolve();
+    });
+  }
+
+  async function getLastUndo(windowId) {
+    const entry = await sessionGet(LAST_UNDO_KEY);
+    if (!entry || typeof entry !== 'object') return null;
+    if (typeof windowId === 'number' && entry.windowId !== windowId) return null;
+    return entry;
+  }
+
+  async function setLastUndo(entry) {
+    await sessionSet(LAST_UNDO_KEY, { ...entry, createdAt: Date.now() });
+  }
+
+  async function clearLastUndo() {
+    await sessionRemove(LAST_UNDO_KEY);
+  }
+
   function tabsDiscard(tabId) {
     return new Promise((resolve) => {
       chrome.tabs.discard(tabId, (tab) => {
         if (chrome.runtime && chrome.runtime.lastError) {
           resolve(null);
+          return;
+        }
+        resolve(tab || null);
+      });
+    });
+  }
+
+  function tabsCreate(createProperties) {
+    return new Promise((resolve, reject) => {
+      chrome.tabs.create(createProperties, (tab) => {
+        if (chrome.runtime && chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
           return;
         }
         resolve(tab || null);
@@ -318,6 +389,7 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     let groupedTabs = 0;
     const touchedGroupIds = new Set();
     const trackingUpdates = [];
+    const newlyGroupedTabIds = [];
 
     isSelfActionActive += 1;
     try {
@@ -352,6 +424,7 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
 
         touchedGroupIds.add(groupId);
         groupedTabs += assignment.tabIds.length;
+        newlyGroupedTabIds.push(...assignment.tabIds);
         trackingUpdates.push({
           groupId,
           title: assignment.title,
@@ -390,6 +463,14 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
       await collapseInactiveInWindow(windowId);
     }
 
+    if (newlyGroupedTabIds.length > 0) {
+      await setLastUndo({
+        type: 'tidy',
+        windowId,
+        tabIds: newlyGroupedTabIds
+      });
+    }
+
     const groupCount = touchedGroupIds.size;
     const tabWord = groupedTabs === 1 ? 'tab' : 'tabs';
     const groupWord = groupCount === 1 ? 'group' : 'groups';
@@ -417,12 +498,21 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     }
 
     const toClose = [];
+    const closedTabs = [];
     for (const group of byNormalized.values()) {
       if (group.length < 2) continue;
       const keeper = C.pickDuplicateKeeper(group);
       for (const tab of group) {
         if (keeper && tab.id !== keeper.id) {
           toClose.push(tab.id);
+          const rawUrl = tab.url || tab.pendingUrl || '';
+          if (rawUrl && !C.isInternalUrl(rawUrl)) {
+            closedTabs.push({
+              url: rawUrl,
+              pinned: Boolean(tab.pinned),
+              groupId: typeof tab.groupId === 'number' ? tab.groupId : -1
+            });
+          }
         }
       }
     }
@@ -436,6 +526,13 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     }
 
     await tabsRemove(toClose);
+    if (closedTabs.length > 0) {
+      await setLastUndo({
+        type: 'closeDuplicates',
+        windowId,
+        closedTabs
+      });
+    }
     const noun = toClose.length === 1 ? 'duplicate' : 'duplicates';
     return {
       ok: true,
@@ -446,17 +543,18 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
 
   async function parkInactiveTabs(rawWindowId) {
     const windowId = await resolveWindowId(rawWindowId);
-    const tabs = await tabsQuery({ windowId });
+    const [tabs, state] = await Promise.all([
+      tabsQuery({ windowId }),
+      S.loadState()
+    ]);
+    const threshold = (state && state.settings && state.settings.parkThresholdMinutes) || 0;
+    const nowMs = Date.now();
+    const eligible = tabs.filter((tab) => C.isTabParkable(tab, threshold, nowMs));
 
+    const settled = await Promise.allSettled(eligible.map((tab) => tabsDiscard(tab.id)));
     let parkedCount = 0;
-    for (const tab of tabs) {
-      if (!tab || tab.active || tab.pinned || tab.audible || tab.discarded) continue;
-      const url = tab.url || tab.pendingUrl || '';
-      if (C.isInternalUrl(url)) continue;
-      if (C.hasUnsavedIndicator(tab.title)) continue;
-
-      const discarded = await tabsDiscard(tab.id);
-      if (discarded) {
+    for (const item of settled) {
+      if (item.status === 'fulfilled' && item.value) {
         parkedCount += 1;
       }
     }
@@ -601,9 +699,115 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     return setAllGroupsCollapsed(rawWindowId, true);
   }
 
+  async function recordGroupChangeLocked(tabId, newGroupId, preloadedTab) {
+    const state = await S.loadState();
+    const tracking = {
+      ownedGroups: { ...state.tracking.ownedGroups },
+      tabLastGroup: { ...state.tracking.tabLastGroup }
+    };
+
+    const tab = preloadedTab || await tabsGet(tabId);
+    const url = tab ? (tab.url || tab.pendingUrl || '') : '';
+    const domain = C.extractDomain(url);
+
+    if (newGroupId === -1) {
+      if (domain) {
+        await S.setLearnedRule(domain, { categoryId: '__ungrouped__' });
+      }
+      tracking.tabLastGroup[String(tabId)] = {
+        groupId: -1,
+        categoryId: '__ungrouped__',
+        groupTitle: '',
+        managed: true
+      };
+      await S.saveState({ tracking });
+      return { groupTitle: '', domain };
+    }
+
+    const targetGroup = await tabGroupsGet(newGroupId);
+    const targetTitle = targetGroup && targetGroup.title ? targetGroup.title.trim() : '';
+    const targetColor = targetGroup && targetGroup.color ? targetGroup.color : 'grey';
+
+    let targetCategoryId = null;
+    const ownedInfo = tracking.ownedGroups[String(newGroupId)];
+    if (ownedInfo && ownedInfo.categoryId) {
+      targetCategoryId = ownedInfo.categoryId;
+    } else if (targetTitle) {
+      targetCategoryId = C.resolveGroupTitleToCategory(targetTitle, state.categories);
+    }
+
+    if (domain) {
+      if (targetCategoryId) {
+        await S.setLearnedRule(domain, { categoryId: targetCategoryId });
+      } else if (targetTitle) {
+        await S.setLearnedRule(domain, {
+          categoryId: 'other',
+          customGroupTitle: targetTitle,
+          customGroupColor: targetColor
+        });
+      }
+    }
+
+    tracking.tabLastGroup[String(tabId)] = {
+      groupId: newGroupId,
+      categoryId: targetCategoryId || 'other',
+      groupTitle: targetTitle,
+      managed: true
+    };
+    await S.saveState({ tracking });
+    return { groupTitle: targetTitle, domain };
+  }
+
   async function handleUserGroupChange(tabId, newGroupId) {
     if (isSelfActionActive > 0 || consumeSelfMove(tabId, newGroupId)) {
       return;
+    }
+
+    await withTrackingLock(async () => {
+      const state = await S.loadState();
+      const prev = state.tracking.tabLastGroup[String(tabId)];
+      if (!prev || !prev.managed || prev.groupId === newGroupId) {
+        return;
+      }
+      await recordGroupChangeLocked(tabId, newGroupId, null);
+    });
+  }
+
+  async function ungroupGroup(rawWindowId, groupId) {
+    if (!isTabGroupsAvailable()) {
+      return {
+        ok: false,
+        error: 'Tab groups are not supported in this browser window.',
+        message: 'Tab groups are not available in this browser.'
+      };
+    }
+
+    const targetGroupId = Number(groupId);
+    if (!Number.isFinite(targetGroupId) || targetGroupId < 0) {
+      return { ok: false, error: 'Invalid tab group.' };
+    }
+
+    const windowId = await resolveWindowId(rawWindowId);
+    const [tabs, groupInfo] = await Promise.all([
+      tabsQuery({ windowId }),
+      tabGroupsGet(targetGroupId)
+    ]);
+    const tabIds = tabs.filter((t) => t.groupId === targetGroupId).map((t) => t.id);
+
+    if (tabIds.length === 0) {
+      return {
+        ok: true,
+        ungroupedCount: 0,
+        message: 'No tabs in that group.'
+      };
+    }
+
+    isSelfActionActive += 1;
+    try {
+      markSelfMove(tabIds, -1);
+      await tabsUngroup(tabIds);
+    } finally {
+      isSelfActionActive = Math.max(0, isSelfActionActive - 1);
     }
 
     await withTrackingLock(async () => {
@@ -612,67 +816,170 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
         ownedGroups: { ...state.tracking.ownedGroups },
         tabLastGroup: { ...state.tracking.tabLastGroup }
       };
-
-      const prev = tracking.tabLastGroup[String(tabId)];
-      if (!prev || !prev.managed) {
-        return;
+      delete tracking.ownedGroups[String(targetGroupId)];
+      for (const tid of tabIds) {
+        delete tracking.tabLastGroup[String(tid)];
       }
-      if (prev.groupId === newGroupId) {
-        return;
-      }
-
-      const tab = await tabsGet(tabId);
-      const url = tab ? (tab.url || tab.pendingUrl || '') : '';
-      const domain = C.extractDomain(url);
-
-      if (newGroupId === -1) {
-        if (domain) {
-          await S.setLearnedRule(domain, {
-            categoryId: '__ungrouped__'
-          });
-        }
-        tracking.tabLastGroup[String(tabId)] = {
-          groupId: -1,
-          categoryId: '__ungrouped__',
-          groupTitle: '',
-          managed: true
-        };
-        await S.saveState({ tracking });
-        return;
-      }
-
-      const targetGroup = await tabGroupsGet(newGroupId);
-      const targetTitle = targetGroup && targetGroup.title ? targetGroup.title.trim() : '';
-      const targetColor = targetGroup && targetGroup.color ? targetGroup.color : 'grey';
-
-      let targetCategoryId = null;
-      const ownedInfo = tracking.ownedGroups[String(newGroupId)];
-      if (ownedInfo && ownedInfo.categoryId) {
-        targetCategoryId = ownedInfo.categoryId;
-      } else if (targetTitle) {
-        targetCategoryId = C.resolveGroupTitleToCategory(targetTitle, state.categories);
-      }
-
-      if (domain) {
-        if (targetCategoryId) {
-          await S.setLearnedRule(domain, { categoryId: targetCategoryId });
-        } else if (targetTitle) {
-          await S.setLearnedRule(domain, {
-            categoryId: 'other',
-            customGroupTitle: targetTitle,
-            customGroupColor: targetColor
-          });
-        }
-      }
-
-      tracking.tabLastGroup[String(tabId)] = {
-        groupId: newGroupId,
-        categoryId: targetCategoryId || 'other',
-        groupTitle: targetTitle,
-        managed: true
-      };
       await S.saveState({ tracking });
     });
+
+    const rawName = groupInfo && groupInfo.title ? C.stripEmojiPrefix(groupInfo.title.trim()) : '';
+    const noun = tabIds.length === 1 ? 'tab' : 'tabs';
+    return {
+      ok: true,
+      ungroupedCount: tabIds.length,
+      message: rawName ? `Ungrouped ${tabIds.length} ${noun} from ${rawName}` : `Ungrouped ${tabIds.length} ${noun}`
+    };
+  }
+
+  async function moveTab(_rawWindowId, rawTabId, rawTargetGroupId) {
+    const tabId = Number(rawTabId);
+    const targetGroupId = Number(rawTargetGroupId);
+    if (!Number.isFinite(tabId) || !Number.isFinite(targetGroupId)) {
+      return { ok: false, error: 'Invalid move target.' };
+    }
+
+    const tab = await tabsGet(tabId);
+    if (!tab) {
+      return { ok: false, error: 'Tab not found.' };
+    }
+
+    if (targetGroupId !== -1 && !isTabGroupsAvailable()) {
+      return { ok: false, error: 'Tab groups are not supported in this browser window.' };
+    }
+
+    isSelfActionActive += 1;
+    try {
+      markSelfMove([tabId], targetGroupId);
+      if (targetGroupId === -1) {
+        await tabsUngroup([tabId]);
+      } else {
+        await tabsGroup({ groupId: targetGroupId, tabIds: [tabId] });
+      }
+    } finally {
+      isSelfActionActive = Math.max(0, isSelfActionActive - 1);
+    }
+
+    const info = await withTrackingLock(() => recordGroupChangeLocked(tabId, targetGroupId, tab));
+    if (targetGroupId === -1) {
+      return {
+        ok: true,
+        groupTitle: '',
+        message: `Ungrouped "${(tab.title || 'tab').slice(0, 32)}"`
+      };
+    }
+    return {
+      ok: true,
+      groupTitle: info.groupTitle,
+      message: info.groupTitle ? `Moved tab → ${info.groupTitle}` : 'Moved tab'
+    };
+  }
+
+  async function undoLastAction(rawWindowId) {
+    const windowId = await resolveWindowId(rawWindowId);
+    const entry = await getLastUndo(windowId);
+    if (!entry) {
+      return { ok: false, error: 'Nothing to undo.' };
+    }
+
+    await clearLastUndo();
+
+    if (entry.type === 'tidy') {
+      if (!isTabGroupsAvailable()) {
+        return { ok: false, error: 'Tab groups are not supported in this browser window.' };
+      }
+      const tabs = await tabsQuery({ windowId });
+      const idSet = new Set(Array.isArray(entry.tabIds) ? entry.tabIds : []);
+      const stillGrouped = tabs
+        .filter((t) => idSet.has(t.id) && typeof t.groupId === 'number' && t.groupId !== -1)
+        .map((t) => t.id);
+
+      if (stillGrouped.length === 0) {
+        return { ok: true, actionType: 'tidy', undoneCount: 0, message: 'Nothing left to undo.' };
+      }
+
+      isSelfActionActive += 1;
+      try {
+        markSelfMove(stillGrouped, -1);
+        await tabsUngroup(stillGrouped);
+      } finally {
+        isSelfActionActive = Math.max(0, isSelfActionActive - 1);
+      }
+
+      await withTrackingLock(async () => {
+        const state = await S.loadState();
+        const tracking = {
+          ownedGroups: { ...state.tracking.ownedGroups },
+          tabLastGroup: { ...state.tracking.tabLastGroup }
+        };
+        for (const tid of stillGrouped) {
+          delete tracking.tabLastGroup[String(tid)];
+        }
+        await S.saveState({ tracking });
+      });
+
+      const noun = stillGrouped.length === 1 ? 'tab' : 'tabs';
+      return {
+        ok: true,
+        actionType: 'tidy',
+        undoneCount: stillGrouped.length,
+        message: `Undid tidy — ungrouped ${stillGrouped.length} ${noun}`
+      };
+    }
+
+    if (entry.type === 'closeDuplicates') {
+      const items = Array.isArray(entry.closedTabs) ? entry.closedTabs : [];
+      if (items.length === 0) {
+        return { ok: true, actionType: 'closeDuplicates', restoredCount: 0, message: 'Nothing left to restore.' };
+      }
+
+      const settled = await Promise.allSettled(
+        items.map((item) => tabsCreate({
+          windowId,
+          url: item.url,
+          active: false,
+          pinned: Boolean(item.pinned)
+        }))
+      );
+
+      let restoredCount = 0;
+      const regroupByGid = new Map();
+      settled.forEach((outcome, idx) => {
+        if (outcome.status === 'fulfilled' && outcome.value && typeof outcome.value.id === 'number') {
+          restoredCount += 1;
+          const origGid = items[idx] ? items[idx].groupId : -1;
+          if (typeof origGid === 'number' && origGid !== -1 && !items[idx].pinned) {
+            if (!regroupByGid.has(origGid)) regroupByGid.set(origGid, []);
+            regroupByGid.get(origGid).push(outcome.value.id);
+          }
+        }
+      });
+
+      if (regroupByGid.size > 0 && isTabGroupsAvailable()) {
+        const liveGroups = await tabGroupsQuery({ windowId });
+        const liveGroupIds = new Set(liveGroups.map((g) => g.id));
+        isSelfActionActive += 1;
+        try {
+          for (const [origGid, newTabIds] of regroupByGid.entries()) {
+            if (!liveGroupIds.has(origGid) || newTabIds.length === 0) continue;
+            markSelfMove(newTabIds, origGid);
+            await tabsGroup({ groupId: origGid, tabIds: newTabIds }).catch(() => {});
+          }
+        } finally {
+          isSelfActionActive = Math.max(0, isSelfActionActive - 1);
+        }
+      }
+
+      const noun = restoredCount === 1 ? 'tab' : 'tabs';
+      return {
+        ok: true,
+        actionType: 'closeDuplicates',
+        restoredCount,
+        message: `Reopened ${restoredCount} duplicate ${noun}`
+      };
+    }
+
+    return { ok: false, error: 'Nothing to undo.' };
   }
 
   async function pruneStaleTracking() {
@@ -768,6 +1075,15 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
           if (message.action === 'ungroupAll') {
             return await ungroupAll(message.windowId);
           }
+          if (message.action === 'ungroupGroup') {
+            return await ungroupGroup(message.windowId, message.groupId);
+          }
+          if (message.action === 'moveTab') {
+            return await moveTab(message.windowId, message.tabId, message.targetGroupId);
+          }
+          if (message.action === 'undoLast') {
+            return await undoLastAction(message.windowId);
+          }
           if (message.action === 'expandAll') {
             return await expandAll(message.windowId);
           }
@@ -788,10 +1104,15 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
             return { ok: true, settings: nextSettings };
           }
           if (message.action === 'getPopupState') {
-            const state = await S.loadState();
+            const wid = await resolveWindowId(message.windowId).catch(() => null);
+            const [state, undoEntry] = await Promise.all([
+              S.loadState(),
+              getLastUndo(wid)
+            ]);
             return {
               ok: true,
               tabGroupsAvailable: isTabGroupsAvailable(),
+              undoAvailable: Boolean(undoEntry),
               settings: state.settings,
               categories: state.categories,
               suggestions: S.getSuggestions(state)
@@ -907,6 +1228,10 @@ if (typeof importScripts === 'function' && (!globalThis.TabTidyClassifier || !gl
     closeDuplicates,
     parkInactiveTabs,
     ungroupAll,
+    ungroupGroup,
+    moveTab,
+    undoLastAction,
+    getLastUndo,
     expandAll,
     collapseAll,
     handleUserGroupChange,

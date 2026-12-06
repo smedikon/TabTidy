@@ -252,6 +252,19 @@ h3 {
   min-width: 108px;
 }
 
+.setting-select {
+  min-width: 164px;
+  flex: 0 0 auto;
+}
+
+.backup-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
 .btn {
   min-height: 36px;
   padding: 0 var(--space-3);

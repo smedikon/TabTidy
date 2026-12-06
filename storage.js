@@ -22,10 +22,27 @@
     }
   ];
 
+  const VALID_PARK_THRESHOLDS = [0, 15, 30, 60, 240];
+  const VALID_SUGGESTION_THRESHOLDS = [0, 2, 3, 5];
+
   const DEFAULT_SETTINGS = {
     collapseInactiveGroups: false,
-    deepClassifyEnabled: false
+    deepClassifyEnabled: false,
+    parkThresholdMinutes: 0,
+    suggestionThreshold: 3
   };
+
+  function normalizeSettings(rawSettings) {
+    const src = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
+    const park = Number(src.parkThresholdMinutes);
+    const sug = src.suggestionThreshold === 0 ? 0 : Number(src.suggestionThreshold);
+    return {
+      collapseInactiveGroups: Boolean(src.collapseInactiveGroups),
+      deepClassifyEnabled: Boolean(src.deepClassifyEnabled),
+      parkThresholdMinutes: VALID_PARK_THRESHOLDS.includes(park) ? park : 0,
+      suggestionThreshold: VALID_SUGGESTION_THRESHOLDS.includes(sug) ? sug : 3
+    };
+  }
 
   const DEFAULT_TRACKING = {
     ownedGroups: {},
@@ -145,10 +162,7 @@
       customRules: Array.isArray(raw.customRules) ? raw.customRules : [],
       learnedRules: raw.learnedRules && typeof raw.learnedRules === 'object' ? raw.learnedRules : {},
       strangerCounts: raw.strangerCounts && typeof raw.strangerCounts === 'object' ? raw.strangerCounts : {},
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {})
-      },
+      settings: normalizeSettings(raw.settings),
       tracking: {
         ownedGroups: (raw.tracking && raw.tracking.ownedGroups) || {},
         tabLastGroup: (raw.tracking && raw.tracking.tabLastGroup) || {}
@@ -181,13 +195,17 @@
 
   function getSuggestions(state) {
     if (!state || !state.strangerCounts) return [];
+    const rawThreshold = state.settings && typeof state.settings.suggestionThreshold === 'number'
+      ? state.settings.suggestionThreshold
+      : SUGGESTION_THRESHOLD;
+    if (rawThreshold <= 0) return [];
     const learned = state.learnedRules || {};
     const customRules = state.customRules || [];
 
     const suggestions = [];
     for (const [domain, entry] of Object.entries(state.strangerCounts)) {
       if (!entry || entry.dismissed) continue;
-      if ((entry.count || 0) < SUGGESTION_THRESHOLD) continue;
+      if ((entry.count || 0) < rawThreshold) continue;
       if (learned[domain]) continue;
       const alreadyHasCustomRule = customRules.some(
         (r) => r.type === 'domain' && r.pattern && r.pattern.toLowerCase() === domain.toLowerCase()
@@ -358,7 +376,144 @@
     await storageSet({ categories, customRules, learnedRules });
   }
 
+  function exportBackup(state) {
+    const settings = normalizeSettings(state && state.settings);
+    return {
+      app: 'TabTidy',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        collapseInactiveGroups: settings.collapseInactiveGroups,
+        parkThresholdMinutes: settings.parkThresholdMinutes,
+        suggestionThreshold: settings.suggestionThreshold
+      },
+      categories: clone((state && state.categories) || []),
+      customRules: clone((state && state.customRules) || []),
+      learnedRules: clone((state && state.learnedRules) || {})
+    };
+  }
+
+  async function exportBackupFromStorage() {
+    const state = await loadState();
+    return exportBackup(state);
+  }
+
+  async function importBackupMerge(payload) {
+    if (!payload || typeof payload !== 'object' || payload.app !== 'TabTidy') {
+      throw new Error('Invalid TabTidy backup file.');
+    }
+
+    const state = await loadState();
+    const inSettings = payload.settings && typeof payload.settings === 'object' ? payload.settings : {};
+    const nextSettings = normalizeSettings({
+      ...state.settings,
+      ...(typeof inSettings.collapseInactiveGroups === 'boolean'
+        ? { collapseInactiveGroups: inSettings.collapseInactiveGroups }
+        : {}),
+      ...(inSettings.parkThresholdMinutes !== undefined
+        ? { parkThresholdMinutes: inSettings.parkThresholdMinutes }
+        : {}),
+      ...(inSettings.suggestionThreshold !== undefined
+        ? { suggestionThreshold: inSettings.suggestionThreshold }
+        : {}),
+      deepClassifyEnabled: state.settings.deepClassifyEnabled
+    });
+
+    const mergedCategories = clone(state.categories);
+    const catById = new Map(mergedCategories.map((c) => [c.id, c]));
+    const customNamesLower = new Set(mergedCategories.filter((c) => !c.builtin).map((c) => c.name.toLowerCase()));
+    let addedCategories = 0;
+
+    if (Array.isArray(payload.categories)) {
+      for (const item of payload.categories) {
+        if (!item || !item.id) continue;
+        const id = String(item.id);
+        const existing = catById.get(id);
+        if (existing) {
+          if (typeof item.emoji === 'string' && item.emoji.trim()) existing.emoji = item.emoji.trim();
+          if (C.VALID_GROUP_COLORS.includes(item.color)) existing.color = item.color;
+          continue;
+        }
+        const name = typeof item.name === 'string' ? item.name.trim() : '';
+        if (item.builtin || !name || customNamesLower.has(name.toLowerCase())) continue;
+        const newCat = {
+          id,
+          name,
+          emoji: typeof item.emoji === 'string' && item.emoji.trim() ? item.emoji.trim() : C.autoPickEmoji(name, ''),
+          color: C.VALID_GROUP_COLORS.includes(item.color) ? item.color : 'grey',
+          builtin: false
+        };
+        mergedCategories.push(newCat);
+        catById.set(id, newCat);
+        customNamesLower.add(name.toLowerCase());
+        addedCategories += 1;
+      }
+    }
+
+    const validCategoryIds = new Set(mergedCategories.map((c) => c.id));
+    const mergedCustomRules = clone(state.customRules);
+    const ruleKeys = new Set(
+      mergedCustomRules.map((r) => `${r.type}|${String(r.pattern || '').toLowerCase()}|${r.categoryId}`)
+    );
+    let addedRules = 0;
+
+    if (Array.isArray(payload.customRules)) {
+      for (const r of payload.customRules) {
+        if (!r || !['domain', 'path', 'title'].includes(r.type)) continue;
+        const pattern = typeof r.pattern === 'string' ? r.pattern.trim() : '';
+        const categoryId = typeof r.categoryId === 'string' ? r.categoryId : '';
+        if (!pattern || !validCategoryIds.has(categoryId)) continue;
+        const key = `${r.type}|${pattern.toLowerCase()}|${categoryId}`;
+        if (ruleKeys.has(key)) continue;
+        ruleKeys.add(key);
+        mergedCustomRules.push({
+          id: `rule-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: r.type,
+          pattern,
+          categoryId
+        });
+        addedRules += 1;
+      }
+    }
+
+    const mergedLearned = clone(state.learnedRules);
+    let addedLearned = 0;
+    if (payload.learnedRules && typeof payload.learnedRules === 'object' && !Array.isArray(payload.learnedRules)) {
+      for (const [rawDomain, entry] of Object.entries(payload.learnedRules)) {
+        const domain = (rawDomain || '').trim().toLowerCase();
+        if (!domain || !entry || typeof entry !== 'object') continue;
+        const categoryId = String(entry.categoryId || '');
+        if (categoryId !== '__ungrouped__' && !validCategoryIds.has(categoryId)) continue;
+        const prev = mergedLearned[domain];
+        const nextUpdatedAt = Number(entry.updatedAt) || Date.now();
+        if (!prev) {
+          addedLearned += 1;
+        } else if ((prev.updatedAt || 0) >= nextUpdatedAt) {
+          continue;
+        }
+        mergedLearned[domain] = {
+          domain,
+          categoryId,
+          customGroupTitle: typeof entry.customGroupTitle === 'string' ? entry.customGroupTitle : '',
+          customGroupColor: C.VALID_GROUP_COLORS.includes(entry.customGroupColor) ? entry.customGroupColor : '',
+          updatedAt: nextUpdatedAt
+        };
+      }
+    }
+
+    await storageSet({
+      settings: nextSettings,
+      categories: mergedCategories,
+      customRules: mergedCustomRules,
+      learnedRules: mergedLearned
+    });
+
+    return { ok: true, addedCategories, addedRules, addedLearned };
+  }
+
   root.TabTidyStorage = {
+    VALID_PARK_THRESHOLDS,
+    VALID_SUGGESTION_THRESHOLDS,
     DEFAULT_CUSTOM_RULES,
     DEFAULT_SETTINGS,
     SUGGESTION_THRESHOLD,
@@ -377,6 +532,9 @@
     deleteCustomRule,
     updateCategory,
     addCategory,
-    deleteCategory
+    deleteCategory,
+    exportBackup,
+    exportBackupFromStorage,
+    importBackupMerge
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

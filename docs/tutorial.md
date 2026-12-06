@@ -1,4 +1,4 @@
-[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.0.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.1.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
 
 # TabTidy Step-by-Step Tutorial (Windows & macOS)
 
@@ -22,8 +22,8 @@ Keep the `TabTidy` folder in a permanent location on your computer — Chrome an
 
 | Platform | How to Prepare the Folder | Recommended Folder Path |
 |---|---|---|
-| **Windows 10 / 11** | Download [`TabTidy-v1.0.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest), right-click it in File Explorer → **Extract All…**, and keep it in a permanent folder outside `Downloads` (`manifest.json` sits directly inside the release ZIP — no `TabTidy-main` wrapper unless you used **Code → Download ZIP**). | `C:\Users\<YourName>\Documents\TabTidy` |
-| **macOS** | Download [`TabTidy-v1.0.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and double-click in Finder (or run `git clone https://github.com/smedikon/TabTidy.git`), then keep/move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
+| **Windows 10 / 11** | Download [`TabTidy-v1.1.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest), right-click it in File Explorer → **Extract All…**, and keep it in a permanent folder outside `Downloads` (`manifest.json` sits directly inside the release ZIP — no `TabTidy-main` wrapper unless you used **Code → Download ZIP**). | `C:\Users\<YourName>\Documents\TabTidy` |
+| **macOS** | Download [`TabTidy-v1.1.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and double-click in Finder (or run `git clone https://github.com/smedikon/TabTidy.git`), then keep/move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
 
 ### Load into Google Chrome or Microsoft Edge
 
@@ -62,7 +62,7 @@ Click the **TabTidy** icon in your browser toolbar (or press **`Ctrl+Shift+Y`** 
   - **Park inactive:** Unloads background tabs from memory immediately to free RAM without closing them — automatically protecting active, pinned, audible, and unsaved-form (`●`, `(unsaved)`) tabs.
   - **Close duplicates:** Closes tabs with matching normalized URLs while keeping **pinned → active → leftmost**.
 - **Group list & bulk controls:** Click any group row to expand favicons and tab titles (click a tab to switch directly to it), use **Expand**, **Collapse**, **Ungroup**, or toggle **Collapse groups I'm not in**.
-- **Inline suggestions & settings:** When an unmatched domain lands in `🔖 Other` across 3+ tidy sessions, a suggestion card with **Accept** and **Dismiss** appears above the group list. Click the top-right **settings sliders icon** (`Options & custom rules`) to open **TabTidy Settings**.
+- **Inline suggestions, Undo & settings:** When an unmatched domain lands in `🔖 Other` across enough tidy sessions, a suggestion card with **Accept** and **Dismiss** appears above the group list. Made a mistake? Click **Undo** in the footer after **Tidy now** or **Close duplicates**, or click the top-right **settings sliders icon** (`Options & custom rules`) to open **TabTidy Settings**.
 
 ---
 
@@ -94,9 +94,9 @@ Click the **settings sliders icon** in the top-right corner of the popup (or rig
   <img src="images/options-light.png" alt="TabTidy Settings page showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts" width="720" />
 </p>
 
-- **Preferences:** Toggle **Collapse inactive groups** and optional **Deep Classify (Microsoft 365)** (requests optional host access only for `*.sharepoint.com`, `*.office.com`, and `*.microsoft.com` to read page titles, `<meta>` tags, and `_spPageContextInfo` site/list names — 100% locally), and view the fixed **Park threshold** (`Immediate`) and **Suggestion sensitivity** (`3 sessions`) indicators.
+- **Preferences:** Toggle **Collapse inactive groups** and optional **Deep Classify (Microsoft 365)** (requests optional host access only for `*.sharepoint.com`, `*.office.com`, and `*.microsoft.com` to read page titles, `<meta>` tags, and `_spPageContextInfo` site/list names — 100% locally), and choose your **Park threshold** (`Immediate` default, or `15m / 30m / 1h / 4h`) and **Suggestion sensitivity** (`Off / 2 / 3 / 5 sessions`).
 - **Learned corrections:** Review every saved `domain → group` rule, delete an individual rule, or click **Reset all learned**.
-- **Custom rules & Categories:** Add `Domain contains`, `URL path contains`, or `Title contains` rules, customize category emojis and Chromium tab-group colours (or create your own categories), and check the read-only **Keyboard shortcuts** reference.
+- **Custom rules, Categories & Backup:** Add `Domain contains`, `URL path contains`, or `Title contains` rules, customize category emojis/colours, or use **Export JSON** / **Import JSON (Merge)** under **Backup & transfer** to move your setup safely between browsers.
 
 ---
 
@@ -110,4 +110,4 @@ Click the **settings sliders icon** in the top-right corner of the popup (or rig
 
 ---
 
-[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.0.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)
+[← Documentation Home & Reference](./README.md) · [Live HTML Tutorial](https://smedikon.github.io/TabTidy/tutorial.html) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Download v1.1.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest)

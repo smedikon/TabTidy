@@ -25,6 +25,7 @@
   const groupsListEl = document.getElementById('groups-list');
   const groupsEdgeNoteEl = document.getElementById('groups-edge-note');
   const statusLineEl = document.getElementById('status-line');
+  const btnUndo = document.getElementById('btn-undo');
 
   let currentWindowId = null;
   const expandedGroupIds = new Set();
@@ -159,11 +160,13 @@
     return res.message || 'Done';
   }
 
-  function computeWindowMetrics(tabs) {
+  function computeWindowMetrics(tabs, state) {
     let dupCount = 0;
     let parkCount = 0;
     let tidyableCount = 0;
     const seenUrls = new Set();
+    const parkThreshold = (state && state.settings && state.settings.parkThresholdMinutes) || 0;
+    const nowMs = Date.now();
 
     for (const tab of tabs) {
       if (!tab) continue;
@@ -177,12 +180,11 @@
         }
       }
 
-      const internal = C.isInternalUrl(url);
-      if (!tab.active && !tab.pinned && !tab.audible && !tab.discarded && !internal && !C.hasUnsavedIndicator(tab.title)) {
+      if (C.isTabParkable(tab, parkThreshold, nowMs)) {
         parkCount += 1;
       }
 
-      if (!tab.pinned && !internal && (typeof tab.groupId !== 'number' || tab.groupId === -1)) {
+      if (C.isTabTidyable(tab, state)) {
         tidyableCount += 1;
       }
     }
@@ -366,40 +368,30 @@
     }
   }
 
-  async function moveTabToTarget(tab, targetValue, groups, categories) {
+  async function moveTabToTarget(tab, targetValue, groups) {
     if (!tab) return;
+    let targetGroupId = null;
     if (targetValue === '__ungroup__') {
-      await new Promise((resolve) => chrome.tabs.ungroup([tab.id], resolve));
-      const domain = C.extractDomain(tab.url || tab.pendingUrl || '');
-      if (domain) {
-        await S.setLearnedRule(domain, { categoryId: '__ungrouped__' });
-      }
-      setStatus(`Ungrouped "${(tab.title || 'tab').slice(0, 32)}"`, false);
-      await refreshState();
-      return;
+      targetGroupId = -1;
+    } else if (targetValue.startsWith('group:')) {
+      const parsedId = Number(targetValue.slice(6));
+      if (!Number.isFinite(parsedId) || parsedId === tab.groupId) return;
+      targetGroupId = parsedId;
     }
+    if (targetGroupId === null) return;
 
-    if (targetValue.startsWith('group:')) {
-      const targetGroupId = Number(targetValue.slice(6));
-      if (!Number.isFinite(targetGroupId) || targetGroupId === tab.groupId) return;
-      await new Promise((resolve) => chrome.tabs.group({ groupId: targetGroupId, tabIds: [tab.id] }, resolve));
-      const targetGroup = groups.find((g) => g.id === targetGroupId);
-      const domain = C.extractDomain(tab.url || tab.pendingUrl || '');
-      if (domain && targetGroup) {
-        const catId = C.resolveGroupTitleToCategory(targetGroup.title, categories);
-        if (catId) {
-          await S.setLearnedRule(domain, { categoryId: catId });
-        } else {
-          await S.setLearnedRule(domain, {
-            categoryId: 'other',
-            customGroupTitle: targetGroup.title,
-            customGroupColor: targetGroup.color
-          });
-        }
-      }
-      setStatus(`Moved tab → ${targetGroup ? targetGroup.title : 'group'}`, false);
-      await refreshState();
+    const res = await sendRuntimeMessage({
+      action: 'moveTab',
+      windowId: currentWindowId,
+      tabId: tab.id,
+      targetGroupId
+    });
+    if (res && res.ok) {
+      setStatus(res.message || 'Moved tab', false);
+    } else {
+      setStatus((res && res.error) || 'Could not move tab.', true);
     }
+    await refreshState();
   }
 
   function renderGroups(groups, tabs, categories, metrics, tabGroupsOk) {
@@ -538,10 +530,16 @@
       ungroupOneBtn.appendChild(createSvgIcon('ungroup'));
       ungroupOneBtn.addEventListener('click', async () => {
         if (groupTabs.length === 0) return;
-        await new Promise((resolve) => {
-          chrome.tabs.ungroup(groupTabs.map((t) => t.id), resolve);
+        const res = await sendRuntimeMessage({
+          action: 'ungroupGroup',
+          windowId: currentWindowId,
+          groupId: group.id
         });
-        setStatus(`Ungrouped ${groupTabs.length} ${groupTabs.length === 1 ? 'tab' : 'tabs'} from ${name}`, false);
+        if (res && res.ok) {
+          setStatus(res.message || `Ungrouped tabs from ${name}`, false);
+        } else {
+          setStatus((res && (res.message || res.error)) || 'Could not ungroup tabs.', true);
+        }
         await refreshState();
       });
 
@@ -651,14 +649,15 @@
   }
 
   async function refreshState() {
-    const [state, tabs, groups] = await Promise.all([
+    const [state, tabs, groups, popupMeta] = await Promise.all([
       S.loadState(),
       queryWindowTabs(currentWindowId),
-      queryWindowGroups(currentWindowId)
+      queryWindowGroups(currentWindowId),
+      sendRuntimeMessage({ action: 'getPopupState', windowId: currentWindowId })
     ]);
 
     const tabGroupsOk = Boolean(chrome.tabGroups && typeof chrome.tabs.group === 'function');
-    const metrics = computeWindowMetrics(tabs);
+    const metrics = computeWindowMetrics(tabs, state);
 
     const dupLabel = metrics.dupCount === 0
       ? '0 duplicates'
@@ -669,6 +668,7 @@
     btnTidy.disabled = !tabGroupsOk;
     btnPark.classList.toggle('is-zero', metrics.parkCount === 0);
     btnDuplicates.classList.toggle('is-zero', metrics.dupCount === 0);
+    btnUndo.hidden = !(popupMeta && popupMeta.undoAvailable);
 
     setCountBadge(tidyCountEl, metrics.tidyableCount);
     setCountBadge(parkCountEl, metrics.parkCount);
@@ -696,6 +696,17 @@
   btnExpandAll.addEventListener('click', () => runAction('expandAll'));
   btnCollapseAll.addEventListener('click', () => runAction('collapseAll'));
   btnUngroupAll.addEventListener('click', () => runAction('ungroupAll'));
+  btnUndo.addEventListener('click', async () => {
+    const res = await sendRuntimeMessage({ action: 'undoLast', windowId: currentWindowId });
+    if (res && res.ok) {
+      const msg = res.message || 'Undone';
+      saveLastSessionStats({ summary: msg });
+      setStatus(msg, false);
+    } else {
+      setStatus((res && res.error) || 'Nothing to undo.', true);
+    }
+    await refreshState();
+  });
 
   chkCollapse.addEventListener('click', async () => {
     const nextVal = chkCollapse.getAttribute('aria-checked') !== 'true';

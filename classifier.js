@@ -751,6 +751,28 @@
     return false;
   }
 
+  function isTabParkable(tab, parkThresholdMinutes, nowMs) {
+    if (!tab || tab.active || tab.pinned || tab.audible || tab.discarded) return false;
+    const url = tab.url || tab.pendingUrl || '';
+    if (isInternalUrl(url)) return false;
+    if (hasUnsavedIndicator(tab.title)) return false;
+    const threshold = Number(parkThresholdMinutes) || 0;
+    if (threshold > 0) {
+      if (typeof tab.lastAccessed !== 'number' || tab.lastAccessed <= 0) return false;
+      const now = typeof nowMs === 'number' ? nowMs : Date.now();
+      if (now - tab.lastAccessed < threshold * 60 * 1000) return false;
+    }
+    return true;
+  }
+
+  function isTabTidyable(tab, state) {
+    if (!tab || tab.pinned) return false;
+    if (typeof tab.groupId === 'number' && tab.groupId !== -1) return false;
+    const rawUrl = tab.url || tab.pendingUrl || '';
+    if (isInternalUrl(rawUrl)) return false;
+    return classifyTab(tab, state, null).categoryId !== '__ungrouped__';
+  }
+
   function normalizeUrlForDuplicate(rawUrl) {
     if (!rawUrl || typeof rawUrl !== 'string') return null;
     const parsed = parseUrlSafe(rawUrl.trim());
@@ -1416,6 +1438,8 @@
     isDeepClassifyEligibleUrl,
     autoPickEmoji,
     hasUnsavedIndicator,
+    isTabParkable,
+    isTabTidyable,
     normalizeUrlForDuplicate,
     pickDuplicateKeeper,
     extractSharePointSiteName,

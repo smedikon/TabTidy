@@ -100,6 +100,7 @@ function createChromeMock() {
   let nextTabId = 100;
   let nextGroupId = 500;
   const storageData = {};
+  const sessionData = {};
   const tabs = [];
   const groups = [];
   const listeners = {
@@ -157,6 +158,25 @@ function createChromeMock() {
           for (const [k, v] of Object.entries(obj)) {
             storageData[k] = clone(v);
           }
+          if (cb) cb();
+        }
+      },
+      session: {
+        get: (key, cb) => {
+          const out = {};
+          if (typeof key === 'string' && Object.prototype.hasOwnProperty.call(sessionData, key)) {
+            out[key] = clone(sessionData[key]);
+          }
+          cb(out);
+        },
+        set: (obj, cb) => {
+          for (const [k, v] of Object.entries(obj)) {
+            sessionData[k] = clone(v);
+          }
+          if (cb) cb();
+        },
+        remove: (key, cb) => {
+          delete sessionData[key];
           if (cb) cb();
         }
       }
@@ -227,6 +247,23 @@ function createChromeMock() {
         }
         tab.discarded = true;
         cb(clone(tab));
+      },
+      create: (props, cb) => {
+        const tab = {
+          id: nextTabId++,
+          windowId: props.windowId || 1,
+          index: tabs.length,
+          url: props.url || 'about:blank',
+          title: props.title || '',
+          pinned: Boolean(props.pinned),
+          active: Boolean(props.active),
+          audible: false,
+          discarded: false,
+          lastAccessed: Date.now(),
+          groupId: -1
+        };
+        tabs.push(tab);
+        cb(clone(tab));
       }
     },
     tabGroups: {
@@ -286,6 +323,7 @@ function createChromeMock() {
         active: Boolean(def.active),
         audible: Boolean(def.audible),
         discarded: Boolean(def.discarded),
+        lastAccessed: typeof def.lastAccessed === 'number' ? def.lastAccessed : Date.now(),
         groupId: def.groupId != null ? def.groupId : -1
       });
     });
@@ -301,6 +339,7 @@ function createChromeMock() {
 
   function resetAllStorage() {
     for (const k of Object.keys(storageData)) delete storageData[k];
+    for (const k of Object.keys(sessionData)) delete sessionData[k];
     storageGetCalls = 0;
   }
 
@@ -663,6 +702,131 @@ assert(afterPrune.tracking.ownedGroups[String(openGrpId)], 'Live group preserved
 assert(afterPrune.tracking.tabLastGroup['701'], 'Live tab preserved during prune');
 assert(!afterPrune.tracking.ownedGroups['99991'], 'Stale group deleted from tracking');
 assert(!afterPrune.tracking.tabLastGroup['99992'], 'Stale tab deleted from tracking');
+
+// =========================================================================
+// Test 9: v1.1.0 Hardening, Thresholds, JSON Merge Backup & 1-Click Undo
+// =========================================================================
+// 9a. Per-group ungroup routed via background must NOT create learned rules
+mock.resetAllStorage();
+mock.resetWindow([
+  { id: 801, url: 'https://mail.google.com/', title: 'Gmail' },
+  { id: 802, url: 'https://docs.google.com/', title: 'Docs' },
+  { id: 803, url: 'https://unknown-site.example/', title: 'Unknown' }
+]);
+await BG.tidyTabs(1);
+await flushAsync();
+const emailGrp8 = mock.groups.find((g) => g.title === '✉️ Email');
+const docsGrp8 = mock.groups.find((g) => g.title === '📄 Documents & Office');
+assert(emailGrp8 && docsGrp8, 'Groups created before ungroupGroup test');
+res = await BG.ungroupGroup(1, emailGrp8.id);
+assertEqual(res.ungroupedCount, 1, 'ungroupGroup ungrouped only the 1 Email tab');
+assertEqual(mock.tabs[0].groupId, -1, 'Email tab ungrouped');
+assertEqual(mock.tabs[1].groupId, docsGrp8.id, 'Docs tab stayed grouped');
+assertEqual(Object.keys((await S.loadState()).learnedRules).length, 0, 'Per-group ungroup must NOT create learned rules');
+
+// 9b. BG.moveTab routes popup drag/move cleanly and marks __ungrouped__ invisible to tidyable badge
+res = await BG.moveTab(1, 803, emailGrp8.id);
+assert(res.ok, 'moveTab into Email succeeds');
+let stMove = await S.loadState();
+assertEqual(stMove.learnedRules['unknown-site.example'].categoryId, 'email', 'moveTab teaches learned domain -> email');
+res = await BG.moveTab(1, 803, -1);
+assert(res.ok, 'moveTab ungroup succeeds');
+stMove = await S.loadState();
+assertEqual(stMove.learnedRules['unknown-site.example'].categoryId, '__ungrouped__', 'moveTab -1 teaches Leave ungrouped');
+assertEqual(C.isTabTidyable(mock.tabs[2], stMove), false, 'Tidyable metric excludes __ungrouped__ learned domains');
+
+// 9c. Configurable Park threshold (default Immediate 0 vs 30 min)
+mock.resetAllStorage();
+const now = Date.now();
+await S.saveState({
+  settings: { collapseInactiveGroups: false, deepClassifyEnabled: false, parkThresholdMinutes: 30, suggestionThreshold: 3 }
+});
+mock.resetWindow([
+  { id: 811, url: 'https://example.com/recent', title: 'Recent Tab', lastAccessed: now - 5 * 60 * 1000 },
+  { id: 812, url: 'https://example.com/stale', title: 'Stale Tab', lastAccessed: now - 45 * 60 * 1000 }
+]);
+let stPark = await S.loadState();
+assertEqual(C.isTabParkable(mock.tabs[0], 30, now), false, '5m old tab not parkable with 30m threshold');
+assertEqual(C.isTabParkable(mock.tabs[1], 30, now), true, '45m old tab parkable with 30m threshold');
+res = await BG.parkInactiveTabs(1);
+assertEqual(res.parkedCount, 1, 'Only tab older than 30m threshold parked');
+assertEqual(mock.tabs[0].discarded, false, 'Recent inactive tab stayed loaded');
+assertEqual(mock.tabs[1].discarded, true, 'Stale inactive tab discarded in parallel');
+
+// 9d. Configurable Suggestion sensitivity (Off, 2, 3, 5)
+mock.resetAllStorage();
+for (let s = 1; s <= 2; s++) {
+  mock.resetWindow([{ url: `https://two-session.example/${s}`, title: 'Site' }]);
+  await BG.tidyTabs(1);
+}
+let stSug = await S.loadState();
+assertEqual(S.getSuggestions(stSug).length, 0, 'Threshold 3 does not show 2-session domain yet');
+await S.saveState({ settings: { ...stSug.settings, suggestionThreshold: 2 } });
+stSug = await S.loadState();
+assertEqual(S.getSuggestions(stSug).length, 1, 'Threshold 2 surfaces 2-session domain');
+await S.saveState({ settings: { ...stSug.settings, suggestionThreshold: 0 } });
+stSug = await S.loadState();
+assertEqual(S.getSuggestions(stSug).length, 0, 'Threshold 0 (Off) disables suggestions');
+
+// 9e. Non-destructive JSON Export & Merge Import
+mock.resetAllStorage();
+await S.addCustomRule({ type: 'domain', pattern: 'local.example', categoryId: 'work' });
+const localBeforeImport = await S.loadState();
+const sampleBackup = S.exportBackup({
+  settings: { collapseInactiveGroups: true, parkThresholdMinutes: 60, suggestionThreshold: 5 },
+  categories: [
+    ...localBeforeImport.categories,
+    { id: 'custom-gaming-1', name: 'Gaming', emoji: '🎮', color: 'purple', builtin: false }
+  ],
+  customRules: [
+    ...localBeforeImport.customRules,
+    { id: 'imp-1', type: 'domain', pattern: 'store.steampowered.com', categoryId: 'custom-gaming-1' }
+  ],
+  learnedRules: {
+    'imported.example': { domain: 'imported.example', categoryId: 'news', updatedAt: Date.now() }
+  }
+});
+const mergeRes = await S.importBackupMerge(sampleBackup);
+assert(mergeRes.ok, 'Merge import succeeds');
+assertEqual(mergeRes.addedCategories, 1, 'Merge adds missing custom category');
+assertEqual(mergeRes.addedRules, 1, 'Merge adds non-duplicate custom rule');
+assertEqual(mergeRes.addedLearned, 1, 'Merge adds imported learned rule');
+const afterMerge = await S.loadState();
+assert(afterMerge.customRules.some((r) => r.pattern === 'local.example'), 'Existing local rule preserved on merge');
+assert(afterMerge.customRules.some((r) => r.pattern === 'store.steampowered.com'), 'Imported rule added');
+assertEqual(afterMerge.settings.parkThresholdMinutes, 60, 'Imported parkThresholdMinutes merged');
+assertEqual(afterMerge.settings.suggestionThreshold, 5, 'Imported suggestionThreshold merged');
+let invalidRejected = false;
+try {
+  await S.importBackupMerge({ app: 'OtherApp' });
+} catch (_) {
+  invalidRejected = true;
+}
+assert(invalidRejected, 'Malformed backup payload must be rejected');
+
+// 9f. 1-Click Undo for Tidy and Close Duplicates
+mock.resetAllStorage();
+mock.resetWindow([
+  { id: 831, url: 'https://mail.google.com/', title: 'Gmail' },
+  { id: 832, url: 'https://youtube.com/watch?v=1', title: 'Video 1' },
+  { id: 833, url: 'https://youtube.com/watch?v=1&utm_source=x', title: 'Video Dup' }
+]);
+res = await BG.tidyTabs(1);
+assertEqual(res.groupedTabs, 3, '3 tabs grouped before undo');
+assert(await BG.getLastUndo(1) !== null, 'Undo entry stored after tidyTabs');
+res = await BG.undoLastAction(1);
+assert(res.ok && res.actionType === 'tidy', 'undoLastAction reverses tidy');
+assertEqual(res.undoneCount, 3, 'All 3 tidied tabs ungrouped by Undo');
+assertEqual(mock.tabs.filter((t) => t.groupId === -1).length, 3, 'Tabs are actually ungrouped');
+assertEqual(Object.keys((await S.loadState()).learnedRules).length, 0, 'Undo tidy must not create learned rules');
+
+res = await BG.closeDuplicates(1);
+assertEqual(res.closedCount, 1, '1 duplicate closed before undo');
+assertEqual(mock.tabs.length, 2, '2 tabs open after closing duplicate');
+res = await BG.undoLastAction(1);
+assert(res.ok && res.actionType === 'closeDuplicates', 'undoLastAction reverses closeDuplicates');
+assertEqual(res.restoredCount, 1, '1 closed duplicate recreated');
+assertEqual(mock.tabs.length, 3, 'Closed duplicate restored to window');
 
 print('ALL TABTIDY AUTOMATED TESTS PASSED!');
 }

@@ -650,11 +650,17 @@ body {
 
 /* Footer Status Line */
 .popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
 
 .status-line {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   min-height: 18px;
   font-size: var(--text-sm);
@@ -663,6 +669,16 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.btn-undo {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-undo:hover:not(:disabled) {
+  color: var(--accent-hover);
 }
 
 .status-line.error {

@@ -21,6 +21,11 @@
   const toastEl = document.getElementById('toast');
   const chkCollapseOptions = document.getElementById('chk-collapse-options');
   const chkDeepClassify = document.getElementById('chk-deep-classify');
+  const selParkThreshold = document.getElementById('sel-park-threshold');
+  const selSuggestionThreshold = document.getElementById('sel-suggestion-threshold');
+  const btnExportBackup = document.getElementById('btn-export-backup');
+  const btnImportBackup = document.getElementById('btn-import-backup');
+  const importBackupFile = document.getElementById('import-backup-file');
   const suggestionsSection = document.getElementById('suggestions-section');
   const suggestionsList = document.getElementById('suggestions-list');
   const categoriesList = document.getElementById('categories-list');
@@ -387,6 +392,8 @@
 
   function syncPreferencesSwitches(settings) {
     chkCollapseOptions.setAttribute('aria-checked', String(Boolean(settings.collapseInactiveGroups)));
+    selParkThreshold.value = String(typeof settings.parkThresholdMinutes === 'number' ? settings.parkThresholdMinutes : 0);
+    selSuggestionThreshold.value = String(typeof settings.suggestionThreshold === 'number' ? settings.suggestionThreshold : 3);
     if (!chrome.permissions || typeof chrome.permissions.contains !== 'function') {
       chkDeepClassify.setAttribute('aria-checked', String(Boolean(settings.deepClassifyEnabled)));
       return;
@@ -519,5 +526,59 @@
   document.addEventListener('DOMContentLoaded', async () => {
     buildColorOptions(newCatColor, 'blue');
     await renderAll();
+  });
+
+  selParkThreshold.addEventListener('change', async () => {
+    const val = Number(selParkThreshold.value);
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, parkThresholdMinutes: val } });
+    showToast(val === 0 ? 'Park threshold set to Immediate' : `Park threshold set to ${selParkThreshold.options[selParkThreshold.selectedIndex].text}`);
+  });
+
+  selSuggestionThreshold.addEventListener('change', async () => {
+    const val = Number(selSuggestionThreshold.value);
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, suggestionThreshold: val } });
+    showToast(val === 0 ? 'Suggestions turned off' : `Suggestion sensitivity: ${selSuggestionThreshold.options[selSuggestionThreshold.selectedIndex].text}`);
+    await renderAll();
+  });
+
+  btnExportBackup.addEventListener('click', async () => {
+    const data = await S.exportBackupFromStorage();
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tabtidy-backup-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Backup JSON exported');
+  });
+
+  btnImportBackup.addEventListener('click', () => {
+    importBackupFile.click();
+  });
+
+  importBackupFile.addEventListener('change', async () => {
+    const file = importBackupFile.files && importBackupFile.files[0];
+    importBackupFile.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+      const res = await S.importBackupMerge(payload);
+      await renderAll();
+      const parts = [];
+      if (res.addedCategories) parts.push(`+${res.addedCategories} categories`);
+      if (res.addedRules) parts.push(`+${res.addedRules} rules`);
+      if (res.addedLearned) parts.push(`+${res.addedLearned} learned`);
+      showToast(parts.length > 0 ? `Merged backup (${parts.join(', ')})` : 'Backup merged (settings synced)');
+    } catch (_err) {
+      showToast('Invalid TabTidy backup JSON file');
+    }
   });
 })();
