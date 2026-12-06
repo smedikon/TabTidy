@@ -30,11 +30,11 @@ The same download works identically in both **Google Chrome** and **Microsoft Ed
 
 ### 1. Get the Extension Folder
 
-- **Option A — Download Release ZIP (No Git required):** Download **`TabTidy-v1.3.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
-- **Option B — Clone with Git:**
+- **Option A — Clone with Git (Recommended for 1-command updates):**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
   ```
+- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.3.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
 
 Keep that folder in place — Chrome and Edge read unpacked extensions directly from disk.
 
@@ -47,7 +47,7 @@ Keep that folder in place — Chrome and Edge read unpacked extensions directly 
 
 ### 3. Updating TabTidy
 
-- **Installed via Git:** Run `git pull` inside your `TabTidy` folder, then click **Reload (`↻`)** on the **TabTidy** card at `chrome://extensions` or `edge://extensions`.
+- **Installed via Git (Recommended):** Run `git pull` inside your `TabTidy` folder, then click **Reload (`↻`)** on the **TabTidy** card at `chrome://extensions` or `edge://extensions`.
 - **Installed via Release ZIP:** Extract the new `TabTidy-v*.zip` over your **existing** `TabTidy` folder (without removing the extension), then click **Reload (`↻`)**. All preferences, rules, learned corrections, and stashed groups stay intact locally.
 
 > Prefer a visual walkthrough with light/dark mode screenshots and Windows vs. macOS folder tips? Follow the **[Visual Step-by-Step Tutorial (Windows & macOS)](./docs/tutorial.md)**.

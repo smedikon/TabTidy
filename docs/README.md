@@ -23,17 +23,17 @@
 
 ## Installation (Google Chrome & Microsoft Edge)
 
-> Looking for screenshots and folder paths for Windows 10/11 and Finder on macOS? See [Step 1 of the Visual Tutorial](./tutorial.md#step-1--download-extract--load-unpacked-windows--macos).
+> Looking for screenshots and folder paths for Windows 10/11 and Finder on macOS? See [Step 1 of the Visual Tutorial](./tutorial.md#step-1--download-clone--load-unpacked-windows--macos).
 
-TabTidy works identically in both Google Chrome and Microsoft Edge from the same download.
+TabTidy works identically in both Google Chrome and Microsoft Edge from the same folder.
 
 ### 1. Get the `TabTidy` Folder
 
-- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.3.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
-- **Option B — Clone with Git:**
+- **Option A — Clone with Git (Recommended for 1-command updates):**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
   ```
+- **Option B — Download Release ZIP (No Git required):** Download **`TabTidy-v1.3.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 
 Keep the folder in a permanent location on your disk (make sure `manifest.json` sits directly inside `TabTidy/`).
 
@@ -53,7 +53,7 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 
 ### Updating TabTidy
 Keep your settings, custom rules, learned corrections, and stashed groups intact when updating:
-- **Installed via Git:** Run `git pull` inside your `TabTidy` folder, then open `chrome://extensions` or `edge://extensions` and click the **Reload (`↻`)** icon on the **TabTidy** card.
+- **Installed via Git (Recommended):** Run `git pull` inside your `TabTidy` folder (`cd ~/Documents/TabTidy && git pull` on macOS/Linux, or `cd "$HOME\Documents\TabTidy"; git pull` in Windows PowerShell), then open `chrome://extensions` or `edge://extensions` and click the **Reload (`↻`)** icon on the **TabTidy** card.
 - **Installed via Release ZIP:** Download the newest `TabTidy-v*.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**, extract it over your **existing** `TabTidy` folder (do not remove the extension first), and click **Reload (`↻`)** on `chrome://extensions` or `edge://extensions`.
 
 ---

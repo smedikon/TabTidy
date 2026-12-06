@@ -4,28 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TabTidy Documentation — Chrome &amp; Edge Tab Organizer</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Crect x='12' y='15' width='40' height='9' rx='4' fill='%2360a5fa'/%3E%3Crect x='12' y='28' width='40' height='9' rx='4' fill='%23facc15'/%3E%3Crect x='12' y='41' width='40' height='9' rx='4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171A20'/%3E%3Crect x='12' y='15' width='40' height='9' rx='4' fill='%2368B5FA'/%3E%3Crect x='12' y='28' width='40' height='9' rx='4' fill='%23F2B233'/%3E%3Crect x='12' y='41' width='40' height='9' rx='4' fill='%2334D399'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#overview" class="brand">
-        <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="#4f46e5"/>
-          <rect x="12" y="15" width="40" height="9" rx="4" fill="#60a5fa"/>
-          <rect x="12" y="28" width="40" height="9" rx="4" fill="#facc15"/>
-          <rect x="12" y="41" width="40" height="9" rx="4" fill="#34d399"/>
-        </svg>
-        <span>TabTidy Docs</span>
-        <span class="brand-badge">Chrome &amp; Edge</span>
-      </a>
-      <div class="topbar-actions">
-        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-sm btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
-        <a href="index.html" class="btn btn-sm btn-nav-active" aria-current="page">Overview</a>
-        <a href="tutorial.html" class="btn btn-sm">Tutorial (Win &amp; Mac)</a>
-        <a href="https://github.com/smedikon/TabTidy" class="btn btn-sm" target="_blank" rel="noreferrer">GitHub Repo</a>
-        <button id="theme-toggle" class="btn btn-sm" type="button">Theme: Auto</button>
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div class="brand-wrap">
+        <a href="#overview" class="brand-link">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 64 64">
+              <rect x="8" y="12" width="48" height="10" rx="4" fill="#68B5FA"/>
+              <rect x="8" y="27" width="48" height="10" rx="4" fill="#F2B233"/>
+              <rect x="8" y="42" width="48" height="10" rx="4" fill="#34D399"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title-row">
+              <span class="brand-name">TabTidy Docs</span>
+              <span class="pill">v1.3.0, Chrome &amp; Edge</span>
+            </span>
+            <span class="brand-sub">Local tab organizer, deduplicator, and smart grouper</span>
+          </span>
+        </a>
+      </div>
+      <div class="header-actions">
+        <input id="docs-filter" class="search-input" type="search" placeholder="Filter docs…" aria-label="Filter documentation">
+        <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-secondary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+        <a href="https://github.com/smedikon/TabTidy" class="btn btn-secondary" target="_blank" rel="noreferrer">GitHub</a>
+        <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Switch color theme">Theme: Dark</button>
       </div>
     </div>
   </header>
@@ -33,81 +43,210 @@
   <div class="layout">
     <aside class="sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
-        <p class="nav-title">Documentation</p>
-        <button id="nav-toggle-all" class="nav-toggle-all" type="button" aria-expanded="false">Expand all</button>
+        <p class="sidebar-head-title">Contents</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="nav-toggle-all" class="sidebar-toggle-all" type="button" aria-expanded="false">Expand all</button>
+          <button id="sidebar-mobile-toggle" class="sidebar-mobile-trigger" type="button" aria-expanded="false">Menu</button>
+        </div>
       </div>
 
       <details class="nav-group" open>
-        <summary class="nav-group-summary"><span>Getting Started</span></summary>
+        <summary class="nav-group-summary">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="6"/>
+            <path d="M8 5v3l2 1.5"/>
+          </svg>
+          <span class="nav-group-label">Getting started</span>
+          <span class="nav-group-count">4</span>
+        </summary>
         <ul class="nav-list">
-          <li><a class="nav-link active" href="#overview">Overview &amp; Simulator</a></li>
-          <li><a class="nav-link" href="#install">Chrome &amp; Edge Install</a></li>
-          <li><a class="nav-link" href="#updating">Updating TabTidy</a></li>
+          <li><a class="side-link is-active" href="#overview">Overview and UI</a></li>
+          <li><a class="side-link" href="#simulator">Live Simulator</a></li>
+          <li><a class="side-link" href="#install">Install (Chrome &amp; Edge)</a></li>
+          <li><a class="side-link" href="#updating">Updating TabTidy (Git)</a></li>
         </ul>
       </details>
 
       <details class="nav-group">
-        <summary class="nav-group-summary"><span>Visual Tutorial</span><span class="nav-badge">Win &amp; Mac</span></summary>
+        <summary class="nav-group-summary">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M6 7l4 2-4 2V7z"/>
+          </svg>
+          <span class="nav-group-label">Visual tutorial</span>
+          <span class="nav-group-count">7</span>
+        </summary>
         <ul class="nav-list">
-          <li><a class="nav-link" href="tutorial.html#overview">Quick Start</a></li>
-          <li><a class="nav-link" href="tutorial.html#step-1">1. Install &amp; Pin</a></li>
-          <li><a class="nav-link" href="tutorial.html#step-2">2. First Tidy &amp; Actions</a></li>
-          <li><a class="nav-link" href="tutorial.html#step-3">3. Shortcuts &amp; Drag Learning</a></li>
-          <li><a class="nav-link" href="tutorial.html#step-4">4. Settings &amp; Rules</a></li>
-          <li><a class="nav-link" href="tutorial.html#troubleshooting">Troubleshooting</a></li>
+          <li><a class="side-link" href="tutorial.html#overview">Quick Start (Win &amp; Mac)</a></li>
+          <li><a class="side-link" href="tutorial.html#step-1">1. Install &amp; Pin</a></li>
+          <li><a class="side-link" href="tutorial.html#step-2">2. First Tidy &amp; Actions</a></li>
+          <li><a class="side-link" href="tutorial.html#step-3">3. Shortcuts &amp; Drag Learning</a></li>
+          <li><a class="side-link" href="tutorial.html#step-4">4. Settings, Rules &amp; Autopilot</a></li>
+          <li><a class="side-link" href="tutorial.html#step-5">5. Updating with Git Pull</a></li>
+          <li><a class="side-link" href="tutorial.html#troubleshooting">Troubleshooting</a></li>
         </ul>
       </details>
 
-      <details class="nav-group" open>
-        <summary class="nav-group-summary"><span>Using TabTidy</span></summary>
+      <details class="nav-group">
+        <summary class="nav-group-summary">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/>
+            <rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/>
+            <rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/>
+            <rect x="9" y="9" width="4.5" height="4.5" rx="1"/>
+          </svg>
+          <span class="nav-group-label">Features &amp; categories</span>
+          <span class="nav-group-count">3</span>
+        </summary>
         <ul class="nav-list">
-          <li><a class="nav-link" href="#features">Features &amp; Shortcuts</a></li>
-          <li><a class="nav-link" href="#categories">20 Built-in Categories</a></li>
-          <li><a class="nav-link" href="#examples">Usage Examples</a></li>
+          <li><a class="side-link" href="#features">Features &amp; Shortcuts</a></li>
+          <li><a class="side-link" href="#categories">20 Built-in Categories</a></li>
+          <li><a class="side-link" href="#examples">Example Use-Cases</a></li>
         </ul>
       </details>
 
-      <details class="nav-group" open>
-        <summary class="nav-group-summary"><span>Rules &amp; Privacy</span></summary>
+      <details class="nav-group">
+        <summary class="nav-group-summary">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2l5 2v4c0 3.2-2.1 5.3-5 6-2.9-.7-5-2.8-5-6V4l5-2z"/>
+          </svg>
+          <span class="nav-group-label">Rules &amp; privacy</span>
+          <span class="nav-group-count">2</span>
+        </summary>
         <ul class="nav-list">
-          <li><a class="nav-link" href="#learning">Learning &amp; Custom Rules</a></li>
-          <li><a class="nav-link" href="#privacy">Permissions &amp; Privacy</a></li>
+          <li><a class="side-link" href="#learning">Classification &amp; Learning</a></li>
+          <li><a class="side-link" href="#privacy">Permissions &amp; Privacy</a></li>
         </ul>
       </details>
     </aside>
 
     <main class="content">
-      <section id="overview" class="section hero">
-        <div class="pill-row">
-          <span class="pill">Google Chrome &amp; Microsoft Edge</span>
-          <span class="pill">100% Local &amp; Private</span>
-          <span class="pill">No Account Required</span>
-          <span class="pill">Free &amp; Open Source</span>
+      <section id="overview" class="doc-section">
+        <div class="hero-grid">
+          <div>
+            <h1>TabTidy User Guide</h1>
+            <p class="lead">
+              TabTidy organizes open tabs in Google Chrome and Microsoft Edge into named, colour-coded groups,
+              closes duplicate URLs safely, and parks inactive background tabs to free memory. Everything runs locally on your machine with zero accounts and zero network requests.
+            </p>
+            <div class="cta-row">
+              <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+              <a href="#simulator" class="btn btn-secondary">Try Live Simulator</a>
+              <a href="tutorial.html" class="btn btn-secondary">Visual Tutorial</a>
+            </div>
+            <span class="pill">Zero accounts, zero cloud sync, 100% local in Chrome and Edge</span>
+          </div>
+
+          <figure class="shot-frame" style="margin:0;">
+            <svg viewBox="0 0 760 284" role="img" aria-label="Eight loose tabs including two duplicates sort into six colour-coded groups after clicking Tidy now" xmlns="http://www.w3.org/2000/svg">
+              <text x="4" y="14" font-size="10.5" font-weight="700" letter-spacing="0.8" class="svg-m">BEFORE: 8 LOOSE TABS</text>
+              <text x="420" y="14" font-size="10.5" font-weight="700" letter-spacing="0.8" class="svg-m">AFTER: ONE CLICK</text>
+              <rect x="0" y="22" width="344" height="254" rx="8" class="svg-panel svg-frame"/>
+              <rect x="416" y="22" width="344" height="254" rx="8" class="svg-panel svg-frame"/>
+              <rect x="10" y="34" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="45.5" r="4.5" fill="#1A73E8"/>
+              <text x="34" y="49.5" font-size="11" class="svg-t">Inbox (3) — mail.google.com</text>
+              <rect x="10" y="62" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="73.5" r="4.5" fill="#1A73E8"/>
+              <text x="34" y="77.5" font-size="11" class="svg-t">Inbox (3) — mail.google.com</text>
+              <rect x="268" y="66.5" width="58" height="14" rx="4" class="svg-badge"/>
+              <text x="297" y="76.5" font-size="8.5" font-weight="700" text-anchor="middle" class="svg-badge-t">DUPLICATE</text>
+              <rect x="10" y="90" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="101.5" r="4.5" fill="#007B83"/>
+              <text x="34" y="105.5" font-size="11" class="svg-t">Q4 Plan — docs.google.com</text>
+              <rect x="10" y="118" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="129.5" r="4.5" fill="#007B83"/>
+              <text x="34" y="133.5" font-size="11" class="svg-t">Q4 Plan — docs.google.com</text>
+              <rect x="268" y="122.5" width="58" height="14" rx="4" class="svg-badge"/>
+              <text x="297" y="132.5" font-size="8.5" font-weight="700" text-anchor="middle" class="svg-badge-t">DUPLICATE</text>
+              <rect x="10" y="146" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="157.5" r="4.5" fill="#D93025"/>
+              <text x="34" y="161.5" font-size="11" class="svg-t">Lo-fi beats — youtube.com</text>
+              <rect x="10" y="174" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="185.5" r="4.5" fill="#5F6368"/>
+              <text x="34" y="189.5" font-size="11" class="svg-t">TabTidy — github.com</text>
+              <rect x="10" y="202" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="213.5" r="4.5" fill="#E8710A"/>
+              <text x="34" y="217.5" font-size="11" class="svg-t">USB-C hub — amazon.com</text>
+              <rect x="10" y="230" width="324" height="23" rx="5" class="svg-tabrow"/>
+              <circle cx="23" cy="241.5" r="4.5" fill="#D01884"/>
+              <text x="34" y="245.5" font-size="11" class="svg-t">Home — x.com</text>
+
+              <rect x="426" y="34" width="324" height="28" rx="6" fill="#1A73E8"/>
+              <text x="438" y="52" font-size="11.5" font-weight="700" class="svg-grp-ink">✉️ Email</text>
+              <text x="738" y="52" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <rect x="426" y="68" width="324" height="28" rx="6" fill="#007B83"/>
+              <text x="438" y="86" font-size="11.5" font-weight="700" class="svg-grp-ink">📄 Documents &amp; Office</text>
+              <text x="738" y="86" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <rect x="426" y="102" width="324" height="28" rx="6" fill="#D93025"/>
+              <text x="438" y="120" font-size="11.5" font-weight="700" class="svg-grp-ink">🎬 Video &amp; Streaming</text>
+              <text x="738" y="120" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <rect x="426" y="136" width="324" height="28" rx="6" fill="#5F6368"/>
+              <text x="438" y="154" font-size="11.5" font-weight="700" class="svg-grp-ink">💻 Dev &amp; Code</text>
+              <text x="738" y="154" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <rect x="426" y="170" width="324" height="28" rx="6" fill="#E8710A"/>
+              <text x="438" y="188" font-size="11.5" font-weight="700" class="svg-grp-ink">🛒 Shopping</text>
+              <text x="738" y="188" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <rect x="426" y="204" width="324" height="28" rx="6" fill="#D01884"/>
+              <text x="438" y="222" font-size="11.5" font-weight="700" class="svg-grp-ink">💬 Social</text>
+              <text x="738" y="222" font-size="10" text-anchor="end" class="svg-grp-ink" opacity="0.88">1 tab</text>
+              <text x="426" y="256" font-size="10.5" font-weight="600" class="svg-ok">Grouped 6 tabs · Closed 2 duplicates</text>
+
+              <text x="380" y="126" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">Tidy now</text>
+              <line x1="354" y1="142" x2="399" y2="142" stroke-width="2.5" class="svg-line-a"/>
+              <polygon points="399,136 410,142 399,148" class="svg-a"/>
+              <text x="380" y="162" font-size="9.5" text-anchor="middle" class="svg-m">Ctrl+Shift+Y</text>
+            </svg>
+          </figure>
         </div>
-        <h1>Organize, deduplicate, and park browser tabs — and teach it as you go.</h1>
+
+        <div class="bay-3">
+          <div class="bay-cell">
+            <h4>One-click Tidy and Re-sort</h4>
+            <p>Sort ungrouped tabs into 20 built-in categories or smart repo and SharePoint sub-groups, with footer Undo if you change your mind.</p>
+          </div>
+          <div class="bay-cell">
+            <h4>Safe Dedupe and Park</h4>
+            <p>Strip tracking parameters to close duplicate URLs and unload idle background tabs while protecting pinned, audible, and unsaved tabs.</p>
+          </div>
+          <div class="bay-cell">
+            <h4>Drag-to-Learn, 100% Local</h4>
+            <p>Drag any tab between groups to teach permanent domain rules stored locally in browser storage with zero external servers.</p>
+          </div>
+        </div>
+
+        <div class="bay-2">
+          <div class="bay-cell">
+            <h4>Popup and inline suggestions</h4>
+            <div class="shot-frame">
+              <img class="shot-preview-popup shot-dark" src="images/popup-dark.png" alt="TabTidy popup in dark mode showing Tidy now, Park inactive, Close duplicates, inline suggestion card, and grouped rows">
+              <img class="shot-preview-popup shot-light" src="images/popup-light.png" alt="TabTidy popup in light mode showing Tidy now, Park inactive, Close duplicates, and grouped rows">
+            </div>
+            <p>Live tab counts, inline suggestions for frequent domains, and collapsible colour-coded groups.</p>
+          </div>
+          <div class="bay-cell">
+            <h4>Settings, custom rules, and categories</h4>
+            <div class="shot-frame">
+              <img class="shot-preview-options shot-dark" src="images/options-dark.png" alt="TabTidy Settings page in dark mode showing Preferences, Learned corrections, Custom rules, Categories, and Shortcuts">
+              <img class="shot-preview-options shot-light" src="images/options-light.png" alt="TabTidy Settings page in light mode showing Preferences, Learned corrections, Custom rules, Categories, and Shortcuts">
+            </div>
+            <p>Customize category colours and emojis, test rules live, configure Autopilot, and export JSON backups.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="simulator" class="doc-section">
+        <h2>Interactive TabTidy Simulator</h2>
         <p class="lead">
-          TabTidy sorts open tabs in your current window into named, coloured, emoji-prefixed tab groups,
-          closes duplicate URLs, parks inactive background tabs to free memory, lets you expand, collapse,
-          or ungroup everything at once, and learns from your manual corrections locally.
-        </p>
-
-        <figure class="figure">
-        <svg viewBox="0 0 760 300" role="img" aria-label="A browser window with eight loose tabs, two of them duplicates, becomes six tidy colour-coded groups after one click of Tidy now" xmlns="http://www.w3.org/2000/svg"><text x="2" y="14" font-size="10.5" font-weight="700" letter-spacing="1.2" class="svg-m">BEFORE · 8 LOOSE TABS</text><text x="418" y="14" font-size="10.5" font-weight="700" letter-spacing="1.2" class="svg-m">AFTER · ONE CLICK</text><clipPath id="clipL"><rect x="0" y="22" width="344" height="270" rx="10"/></clipPath><g clip-path="url(#clipL)"><rect x="0" y="22" width="344" height="270" class="svg-panel"/><rect x="0" y="22" width="344" height="30" class="svg-strip"/></g><rect x="0" y="22" width="344" height="270" rx="10" class="svg-frame"/><circle cx="15" cy="37" r="4.5" fill="#ff5f57"/><circle cx="31" cy="37" r="4.5" fill="#febc2e"/><circle cx="47" cy="37" r="4.5" fill="#28c840"/><rect x="62" y="29" width="170" height="16" rx="8" class="svg-pillbox"/><text x="72" y="40.5" font-size="9.5" class="svg-m">Current window — 8 tabs</text><clipPath id="clipR"><rect x="416" y="22" width="344" height="270" rx="10"/></clipPath><g clip-path="url(#clipR)"><rect x="416" y="22" width="344" height="270" class="svg-panel"/><rect x="416" y="22" width="344" height="30" class="svg-strip"/></g><rect x="416" y="22" width="344" height="270" rx="10" class="svg-frame"/><circle cx="431" cy="37" r="4.5" fill="#ff5f57"/><circle cx="447" cy="37" r="4.5" fill="#febc2e"/><circle cx="463" cy="37" r="4.5" fill="#28c840"/><rect x="478" y="29" width="216" height="16" rx="8" class="svg-pillbox"/><text x="488" y="40.5" font-size="9.5" class="svg-m">Current window — 6 tabs · 6 groups</text><rect x="10" y="60" width="324" height="21" rx="5" class="svg-tabrow"/><circle cx="23" cy="70.5" r="4.5" fill="#1a73e8"/><text x="34" y="74.5" font-size="11" class="svg-t">Inbox (3) — mail.google.com</text><rect x="15" y="85" width="319" height="21" rx="5" class="svg-tabrow"/><circle cx="28" cy="95.5" r="4.5" fill="#1a73e8"/><text x="39" y="99.5" font-size="11" class="svg-t">Inbox (3) — mail.google.com</text><rect x="268" y="89" width="58" height="13" rx="6.5" class="svg-badge"/><text x="297" y="98.5" font-size="8.5" font-weight="700" text-anchor="middle" class="svg-badge-t">DUPLICATE</text><rect x="10" y="110" width="324" height="21" rx="5" class="svg-tabrow"/><circle cx="23" cy="120.5" r="4.5" fill="#007b83"/><text x="34" y="124.5" font-size="11" class="svg-t">Q4 Plan — docs.google.com</text><rect x="10" y="135" width="324" height="21" rx="5" class="svg-tabrow"/><circle cx="23" cy="145.5" r="4.5" fill="#007b83"/><text x="34" y="149.5" font-size="11" class="svg-t">Q4 Plan — docs.google.com</text><rect x="268" y="139" width="58" height="13" rx="6.5" class="svg-badge"/><text x="297" y="148.5" font-size="8.5" font-weight="700" text-anchor="middle" class="svg-badge-t">DUPLICATE</text><rect x="15" y="160" width="319" height="21" rx="5" class="svg-tabrow"/><circle cx="28" cy="170.5" r="4.5" fill="#d93025"/><text x="39" y="174.5" font-size="11" class="svg-t">Lo-fi beats — youtube.com</text><rect x="10" y="185" width="324" height="21" rx="5" class="svg-tabrow"/><circle cx="23" cy="195.5" r="4.5" fill="#5f6368"/><text x="34" y="199.5" font-size="11" class="svg-t">TabTidy — github.com</text><rect x="10" y="210" width="324" height="21" rx="5" class="svg-tabrow"/><circle cx="23" cy="220.5" r="4.5" fill="#e8710a"/><text x="34" y="224.5" font-size="11" class="svg-t">USB-C hub — amazon.com</text><rect x="15" y="235" width="319" height="21" rx="5" class="svg-tabrow"/><circle cx="28" cy="245.5" r="4.5" fill="#d01884"/><text x="39" y="249.5" font-size="11" class="svg-t">Home — x.com</text><text x="10" y="280" font-size="10.5" class="svg-badge-t">✕ 2 duplicates open · 0 groups</text><rect x="426" y="60" width="324" height="27" rx="7" fill="#1a73e8"/><text x="438" y="77.5" font-size="11.5" font-weight="700" fill="#ffffff">✉️ Email</text><text x="738" y="77" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><rect x="426" y="93" width="324" height="27" rx="7" fill="#007b83"/><text x="438" y="110.5" font-size="11.5" font-weight="700" fill="#ffffff">📄 Documents &amp; Office</text><text x="738" y="110" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><rect x="426" y="126" width="324" height="27" rx="7" fill="#d93025"/><text x="438" y="143.5" font-size="11.5" font-weight="700" fill="#ffffff">🎬 Video &amp; Streaming</text><text x="738" y="143" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><rect x="426" y="159" width="324" height="27" rx="7" fill="#5f6368"/><text x="438" y="176.5" font-size="11.5" font-weight="700" fill="#ffffff">💻 Dev &amp; Code</text><text x="738" y="176" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><rect x="426" y="192" width="324" height="27" rx="7" fill="#e8710a"/><text x="438" y="209.5" font-size="11.5" font-weight="700" fill="#ffffff">🛒 Shopping</text><text x="738" y="209" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><rect x="426" y="225" width="324" height="27" rx="7" fill="#d01884"/><text x="438" y="242.5" font-size="11.5" font-weight="700" fill="#ffffff">💬 Social</text><text x="738" y="242" font-size="10" text-anchor="end" fill="#ffffff" opacity="0.85">1 tab</text><text x="426" y="280" font-size="10.5" font-weight="600" class="svg-a">✓ Grouped 6 tabs into 6 groups · Closed 2 duplicates</text><text x="380" y="132" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">Tidy now</text><line x1="356" y1="150" x2="400" y2="150" stroke-width="2.5" class="svg-line-a" style="stroke:var(--accent)"/><polygon points="400,143.5 411,150 400,156.5" class="svg-a"/><text x="380" y="170" font-size="9.5" text-anchor="middle" class="svg-m">Ctrl+Shift+Y</text></svg>
-        <figcaption class="fig-caption">One window, before and after a single click of <strong>Tidy now</strong>. The duplicate Gmail and Docs tabs close; every other tab lands in a named, coloured group. Pinned and internal tabs are never touched.</figcaption>
-        </figure>
-
-        <h3>Interactive TabTidy Simulator</h3>
-        <p style="margin:0 0 8px;color:var(--muted);font-size:13.5px;">
-          Try clicking the buttons in the simulated popup below, or move an <code>🔖 Other</code> tab into
+          Try clicking the controls in the simulated popup below, or move an <code>🔖 Other</code> tab into
           <code>✉️ Email</code> to watch TabTidy learn for the next tidy run.
         </p>
 
         <div class="sim-grid">
           <div class="browser-mock">
             <div class="browser-chrome">
-              <div class="window-dots"><span></span><span></span><span></span></div>
               <div class="browser-caption">Simulated Current Window</div>
-              <button id="sim-reset" class="btn btn-sm" type="button">Reset demo tabs</button>
+              <button id="sim-reset" class="btn btn-sm btn-secondary" type="button">Reset demo tabs</button>
             </div>
             <div id="sim-tab-strip" class="tab-strip"></div>
           </div>
@@ -115,19 +254,19 @@
           <div class="popup-mock">
             <div class="popup-mock-head">
               <span>TabTidy</span>
-              <span style="font-size:12px;color:var(--muted);">Popup</span>
+              <span style="font-size:12px;color:var(--color-muted);">Popup</span>
             </div>
             <div class="popup-btn-stack">
               <button id="sim-tidy" class="btn btn-primary" type="button">Tidy now</button>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                <button id="sim-park" class="btn" type="button">Park inactive</button>
-                <button id="sim-dups" class="btn" type="button">Close duplicates</button>
+              <div class="popup-btn-split">
+                <button id="sim-park" class="btn btn-secondary" type="button">Park inactive</button>
+                <button id="sim-dups" class="btn btn-secondary" type="button">Close duplicates</button>
               </div>
             </div>
             <div class="popup-btn-row">
-              <button id="sim-expand" class="btn" type="button">Expand</button>
-              <button id="sim-collapse" class="btn" type="button">Collapse</button>
-              <button id="sim-ungroup" class="btn" type="button">Ungroup</button>
+              <button id="sim-expand" class="btn btn-sm btn-secondary" type="button">Expand</button>
+              <button id="sim-collapse" class="btn btn-sm btn-secondary" type="button">Collapse</button>
+              <button id="sim-ungroup" class="btn btn-sm btn-secondary" type="button">Ungroup</button>
             </div>
             <label class="sim-check">
               <input id="sim-collapse-inactive" type="checkbox">
@@ -139,93 +278,127 @@
         </div>
       </section>
 
-      <section id="install" class="section">
+      <section id="install" class="doc-section">
         <h2>Installation (Google Chrome &amp; Microsoft Edge)</h2>
-        <p class="lead">Works identically in both Google Chrome and Microsoft Edge from the same download.</p>
+        <p class="lead">Clone once with Git (recommended for fast one-command updates) or download the Release ZIP. Both Chrome and Edge load from the exact same folder.</p>
 
-        <div class="callout" style="margin-bottom:16px;">
-          <strong>Preparing the folder:</strong> Download the latest <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">GitHub Releases (<code>TabTidy-v1.3.0.zip</code>)</a> or clone the repository (<code>git clone https://github.com/smedikon/TabTidy.git</code>) to a permanent folder on disk where <code>manifest.json</code> sits directly inside <code>TabTidy/</code>. For annotated Windows &amp; macOS folder steps and screenshots, follow the <a href="tutorial.html">Step-by-Step Visual Tutorial (Windows &amp; macOS)</a>.
+        <h3>Option A — Clone with Git (Recommended for easy updates)</h3>
+        <div class="copy-wrap">
+          <pre id="cmd-git-clone">git clone https://github.com/smedikon/TabTidy.git</pre>
+          <button class="copy-btn" type="button" data-copy-target="cmd-git-clone">Copy</button>
         </div>
 
-        <div class="card-grid-2">
-          <div class="card">
-            <h3>Google Chrome</h3>
+        <div class="callout">
+          <strong>Option B — Download Release ZIP (No Git required):</strong> Download <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer"><code>TabTidy-v1.3.0.zip</code></a> from GitHub Releases and extract it to a permanent folder on disk (such as <code>~/Documents/TabTidy</code> on macOS or <code>C:\Users\&lt;YourName&gt;\Documents\TabTidy</code> on Windows) where <code>manifest.json</code> sits directly inside. For screenshots, see the <a href="tutorial.html">Visual Tutorial</a>.
+        </div>
+
+        <div class="bay-2">
+          <div class="bay-cell">
+            <h4>Google Chrome</h4>
             <ol class="steps-list">
               <li>Open <code>chrome://extensions</code> in your Chrome address bar.</li>
-              <li>Turn on <strong>Developer mode</strong> (toggle in the top-right corner).</li>
+              <li>Turn on <strong>Developer mode</strong> (top-right toggle).</li>
               <li>Click <strong>Load unpacked</strong> (top-left).</li>
-              <li>Select the <code>TabTidy</code> folder containing <code>manifest.json</code>.</li>
+              <li>Select your permanent <code>TabTidy</code> folder containing <code>manifest.json</code>.</li>
               <li>Click the <strong>Extensions</strong> puzzle icon in the toolbar and click <strong>Pin</strong> next to <strong>TabTidy</strong>.</li>
             </ol>
           </div>
 
-          <div class="card">
-            <h3>Microsoft Edge</h3>
+          <div class="bay-cell">
+            <h4>Microsoft Edge</h4>
             <ol class="steps-list">
               <li>Open <code>edge://extensions</code> in your Edge address bar.</li>
-              <li>Turn on <strong>Developer mode</strong> (toggle in the left sidebar or top-right).</li>
+              <li>Turn on <strong>Developer mode</strong> (left sidebar or top-right).</li>
               <li>Click <strong>Load unpacked</strong>.</li>
               <li>Select the exact same <code>TabTidy</code> folder.</li>
-              <li>Click the <strong>Extensions</strong> icon in the toolbar and click the eye (<strong>Show in toolbar</strong>) icon next to <strong>TabTidy</strong>.</li>
+              <li>Click the <strong>Extensions</strong> icon in the toolbar and click <strong>Show in toolbar</strong> (eye icon) next to <strong>TabTidy</strong>.</li>
             </ol>
           </div>
         </div>
       </section>
 
-      <section id="updating" class="section">
-        <h2>Updating TabTidy</h2>
-        <p class="lead">Keep your installation up to date without losing your settings, custom rules, learned corrections, or stashed groups.</p>
+      <section id="updating" class="doc-section">
+        <h2>Updating TabTidy (Git Pull + Reload)</h2>
+        <p class="lead">When you install via <code>git clone</code>, updating takes one command and one click in your browser extensions page — no manual ZIP downloads or re-extracting required.</p>
 
-        <div class="card-grid-2">
-          <div class="card">
-            <h3>Installed via Git (Fastest)</h3>
-            <ol class="steps-list">
-              <li>Run <code>git pull</code> inside your <code>TabTidy</code> folder.</li>
-              <li>Open <code>chrome://extensions</code> (Chrome) or <code>edge://extensions</code> (Edge).</li>
-              <li>Click the <strong>Reload (&#8635;)</strong> icon on the <strong>TabTidy</strong> card.</li>
-            </ol>
+        <div class="bay-2">
+          <div class="bay-cell">
+            <h4>macOS / Linux (Terminal)</h4>
+            <div class="copy-wrap">
+              <pre id="cmd-update-mac">cd ~/Documents/TabTidy &amp;&amp; git pull</pre>
+              <button class="copy-btn" type="button" data-copy-target="cmd-update-mac">Copy</button>
+            </div>
           </div>
 
-          <div class="card">
-            <h3>Installed via Release ZIP</h3>
-            <ol class="steps-list">
-              <li>Download the newest <code>TabTidy-v*.zip</code> from <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>.</li>
-              <li>Extract and replace the files inside your <strong>existing</strong> <code>TabTidy</code> folder (do not remove the extension first).</li>
-              <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and click the <strong>Reload (&#8635;)</strong> icon on the <strong>TabTidy</strong> card.</li>
-            </ol>
+          <div class="bay-cell">
+            <h4>Windows (PowerShell)</h4>
+            <div class="copy-wrap">
+              <pre id="cmd-update-win">cd "$HOME\Documents\TabTidy"; git pull</pre>
+              <button class="copy-btn" type="button" data-copy-target="cmd-update-win">Copy</button>
+            </div>
           </div>
         </div>
 
-        <div class="callout" style="margin-top:16px;">
-          <strong>Your data stays safe:</strong> Preferences, categories, custom rules, learned corrections, and stashed groups are stored locally in the browser and survive reloads. You can also export a JSON backup anytime under <strong>TabTidy Settings → Backup &amp; transfer</strong>. Automatic background updates become available once TabTidy is published on the Chrome Web Store or Microsoft Edge Add-ons.
+        <ol class="steps-list" style="margin-top:16px;">
+          <li>Run the <code>git pull</code> command above inside your <code>TabTidy</code> folder to pull the latest version.</li>
+          <li>Open <code>chrome://extensions</code> (Chrome) or <code>edge://extensions</code> (Edge) and click the <strong>Reload (&#8635;)</strong> icon on the <strong>TabTidy</strong> card.</li>
+        </ol>
+
+        <div class="callout">
+          <h4>Optional: One-click desktop update shortcut</h4>
+          <p>Save a tiny script on your Desktop so updating is a double-click before clicking <strong>Reload (&#8635;)</strong> in Chrome or Edge:</p>
+          <div class="bay-2" style="margin-top:10px;">
+            <div class="bay-cell">
+              <h4>macOS (<code>update-tabtidy.command</code>)</h4>
+              <div class="copy-wrap">
+                <pre id="cmd-shortcut-mac">#!/bin/zsh
+cd ~/Documents/TabTidy &amp;&amp; git pull</pre>
+                <button class="copy-btn" type="button" data-copy-target="cmd-shortcut-mac">Copy</button>
+              </div>
+            </div>
+            <div class="bay-cell">
+              <h4>Windows (<code>update-tabtidy.bat</code>)</h4>
+              <div class="copy-wrap">
+                <pre id="cmd-shortcut-win">@echo off
+git -C "%USERPROFILE%\Documents\TabTidy" pull
+pause</pre>
+                <button class="copy-btn" type="button" data-copy-target="cmd-shortcut-win">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <h4>Updating a Release ZIP install (without Git)</h4>
+          <p>Download the latest <code>TabTidy-v*.zip</code> from <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>, extract and overwrite the files inside your <strong>existing</strong> <code>TabTidy</code> folder (do not remove the extension first), then click <strong>Reload (&#8635;)</strong> on <code>chrome://extensions</code> or <code>edge://extensions</code>. All preferences, categories, custom rules, learned corrections, and stashed groups stay preserved in local browser storage across every reload.</p>
         </div>
       </section>
 
-      <section id="features" class="section">
+      <section id="features" class="doc-section">
         <h2>Features &amp; Keyboard Shortcuts</h2>
-        <div class="card-grid-3" style="margin-bottom:20px;">
-          <div class="card">
-            <h3>Tidy now</h3>
-            <p>Groups every ungrouped, non-pinned, non-internal tab in the current window by strict signal priority. Reuses existing groups with matching titles and leaves already-grouped tabs alone.</p>
+        <div class="bay-3">
+          <div class="bay-cell">
+            <h4>Tidy now</h4>
+            <p>Groups every ungrouped, non-pinned, non-internal tab by strict signal priority. Reuses existing groups with matching titles and leaves already-grouped tabs alone.</p>
           </div>
-          <div class="card">
-            <h3>Close duplicates</h3>
-            <p>Normalizes URLs (lowercasing host, stripping trailing slashes, <code>#fragments</code>, <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) while preserving real query parameters. Keeps <strong>pinned → active → leftmost</strong>.</p>
+          <div class="bay-cell">
+            <h4>Close duplicates</h4>
+            <p>Normalizes URLs (lowercasing host, stripping trailing slashes, <code>#fragments</code>, <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) while preserving real query parameters. Keeps <strong>pinned, then active, then leftmost</strong>.</p>
           </div>
-          <div class="card">
-            <h3>Park inactive</h3>
-            <p>Unloads inactive background tabs from memory (immediately or after your chosen <code>15m–4h</code> delay) to free RAM without closing them. Never parks active, pinned, audible, or unsaved-form tabs (e.g. leading <code>●</code> or <code>(unsaved)</code>).</p>
+          <div class="bay-cell">
+            <h4>Park inactive</h4>
+            <p>Unloads inactive background tabs from memory (immediately or after your chosen <code>15m–4h</code> delay) without closing them. Never parks active, pinned, audible, or unsaved-form tabs.</p>
           </div>
-          <div class="card">
-            <h3>Search, Stash &amp; Side Panel</h3>
-            <p>Filter open tabs or groups (<code>Enter</code> switches right away), inspect loose tabs in <strong>Ungrouped</strong>, close single tabs (<code>×</code>), <strong>Stash</strong> whole groups for later (one-shot <strong>Restore</strong>), or pop out to the persistent <strong>Side Panel</strong>.</p>
+          <div class="bay-cell">
+            <h4>Search, Stash &amp; Side Panel</h4>
+            <p>Filter open tabs or groups (<code>Enter</code> switches right away), inspect loose tabs in <strong>Ungrouped</strong>, close single tabs, <strong>Stash</strong> whole groups for later, or pop out to the <strong>Side Panel</strong>.</p>
           </div>
-          <div class="card">
-            <h3>All Windows, Re-sort &amp; Autopilot</h3>
-            <p>Switch between <strong>This window</strong> and <strong>All windows</strong>, click <strong>Re-sort</strong> to order groups &amp; tabs alphabetically, test URLs in <strong>Rule tester</strong>, or opt into <strong>Auto-tidy</strong> and <strong>Scheduled Auto-Park</strong>.</p>
+          <div class="bay-cell">
+            <h4>All Windows, Re-sort &amp; Autopilot</h4>
+            <p>Switch between <strong>This window</strong> and <strong>All windows</strong>, click <strong>Re-sort</strong> to order groups alphabetically, test URLs in <strong>Rule tester</strong>, or opt into <strong>Auto-tidy</strong> and <strong>Scheduled Auto-Park</strong>.</p>
           </div>
-          <div class="card">
-            <h3>SharePoint &amp; M365 aware</h3>
+          <div class="bay-cell">
+            <h4>SharePoint &amp; M365 aware</h4>
             <p>Distinguishes documents (<code>.docx</code>, <code>/Shared Documents/</code>), meeting recordings (<code>stream.aspx</code>, <code>/Recordings/</code>, timestamps), and team sites (<code>/SitePages/</code>, <code>&lt;List&gt; - &lt;Site&gt;</code>).</p>
           </div>
         </div>
@@ -244,20 +417,20 @@
             <tbody>
               <tr>
                 <td><strong>Tidy now</strong></td>
-                <td><code>Ctrl+Shift+Y</code></td>
-                <td><code>Command+Shift+Y</code></td>
+                <td><kbd>Ctrl+Shift+Y</kbd></td>
+                <td><kbd>Command+Shift+Y</kbd></td>
                 <td>Classify and group ungrouped tabs in current window</td>
               </tr>
               <tr>
                 <td><strong>Close duplicates</strong></td>
-                <td><code>Ctrl+Shift+U</code></td>
-                <td><code>Command+Shift+U</code></td>
+                <td><kbd>Ctrl+Shift+U</kbd></td>
+                <td><kbd>Command+Shift+U</kbd></td>
                 <td>Close normalized duplicate tabs</td>
               </tr>
               <tr>
                 <td><strong>Park inactive</strong></td>
-                <td><code>Ctrl+Shift+H</code></td>
-                <td><code>Command+Shift+H</code>*</td>
+                <td><kbd>Ctrl+Shift+H</kbd></td>
+                <td><kbd>Command+Shift+H</kbd>*</td>
                 <td>Unload eligible inactive background tabs</td>
               </tr>
               <tr>
@@ -281,12 +454,12 @@
             </tbody>
           </table>
         </div>
-        <p style="margin:10px 0 0;color:var(--muted);font-size:13px;">
+        <p style="margin-top:10px;color:var(--color-muted);font-size:13px;">
           *On macOS Chrome, <code>⌘+⇧+H</code> may be reserved for <em>Hide Window</em>. Rebind or assign any shortcut at <code>chrome://extensions/shortcuts</code> (Chrome) or <code>edge://extensions/shortcuts</code> (Edge).
         </p>
       </section>
 
-      <section id="categories" class="section">
+      <section id="categories" class="doc-section">
         <h2>20 Built-in Categories</h2>
         <p class="lead">
           Each category ships with at least 12 built-in domains and uses standard Chrome &amp; Edge tab-group colour names. All emojis and colours can be customized in TabTidy Settings.
@@ -294,137 +467,186 @@
         <div id="categories-grid" class="cat-grid"></div>
       </section>
 
-      <section id="examples" class="section">
-        <h2>Step-by-Step Usage Examples</h2>
+      <section id="examples" class="doc-section">
+        <h2>Example Use-Cases</h2>
+        <p class="lead">Select a workflow below to inspect how TabTidy handles everyday tabs, SharePoint tenants, tracking parameters, unsaved forms, and drag learning.</p>
 
-        <div style="display:flex;flex-direction:column;gap:16px;">
-          <div class="example-card">
-            <h3>Example 1: Tidying everyday tabs alongside pinned &amp; internal pages</h3>
-            <div class="example-cols">
-              <div class="example-box">
-                <strong>Before (Open Tabs)</strong>
-                <ul>
-                  <li>Pinned: Google Calendar</li>
-                  <li><code>chrome://extensions</code> (internal page)</li>
-                  <li><code>mail.google.com</code> — Inbox</li>
-                  <li><code>docs.google.com</code> — Q4 Plan</li>
-                  <li><code>youtube.com/watch?v=...</code></li>
-                  <li><code>x.com/home</code>, <code>amazon.com/dp/...</code>, <code>slickdeals.net/f/...</code></li>
-                </ul>
-              </div>
-              <div class="example-box">
-                <strong>After clicking "Tidy now"</strong>
-                <ul>
-                  <li>Status: <code>Grouped 6 tabs into 6 groups</code></li>
-                  <li>Pinned tab &amp; <code>chrome://extensions</code> stay untouched and ungrouped</li>
-                  <li>Created groups: <code>✉️ Email</code> (blue), <code>📄 Documents &amp; Office</code> (cyan), <code>🎬 Video &amp; Streaming</code> (red), <code>💬 Social</code> (pink), <code>🛒 Shopping</code> (orange), <code>🏷️ Deals</code> (green)</li>
-                </ul>
-              </div>
+        <div class="tab-row" role="tablist" aria-label="TabTidy usage examples">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="ex-1">1. Everyday Tabs</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ex-2">2. SharePoint &amp; M365</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ex-3">3. Tracking Duplicates</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ex-4">4. Park &amp; Unsaved Forms</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ex-5">5. Drag-to-Learn</button>
+        </div>
+
+        <div class="usecase-panel is-active" data-panel="ex-1" role="tabpanel">
+          <div class="usecase-head">
+            <span class="step-badge">1</span>
+            <h3>Tidying everyday tabs alongside pinned &amp; internal pages</h3>
+          </div>
+          <div class="bay-2">
+            <div class="bay-cell">
+              <h4>Before (Open Tabs)</h4>
+              <ul>
+                <li>Pinned: Google Calendar</li>
+                <li><code>chrome://extensions</code> (internal page)</li>
+                <li><code>mail.google.com</code> — Inbox</li>
+                <li><code>docs.google.com</code> — Q4 Plan</li>
+                <li><code>youtube.com/watch?v=...</code></li>
+                <li><code>x.com/home</code>, <code>amazon.com/dp/...</code>, <code>slickdeals.net/f/...</code></li>
+              </ul>
+            </div>
+            <div class="bay-cell">
+              <h4>After clicking "Tidy now"</h4>
+              <ul>
+                <li>Status: <code>Grouped 6 tabs into 6 groups</code></li>
+                <li>Pinned tab &amp; <code>chrome://extensions</code> stay untouched and ungrouped</li>
+                <li>Created groups: <code>✉️ Email</code> (blue), <code>📄 Documents &amp; Office</code> (cyan), <code>🎬 Video &amp; Streaming</code> (red), <code>💬 Social</code> (pink), <code>🛒 Shopping</code> (orange), <code>🏷️ Deals</code> (green)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="usecase-panel" data-panel="ex-2" role="tabpanel">
+          <div class="usecase-head">
+            <span class="step-badge">2</span>
+            <h3>SharePoint &amp; Microsoft 365 tenant classification</h3>
+          </div>
+          <div class="bay-2">
+            <div class="bay-cell">
+              <h4>Before (Same <code>*.sharepoint.com</code> host)</h4>
+              <ul>
+                <li><code>Q4_Budget_Report.xlsx - Project Apollo</code></li>
+                <li><code>Weekly Sync-20261115_140000-Meeting Recording.mp4</code></li>
+                <li>5 pages from one team site: <code>Home</code>, <code>News</code>, <code>Tasks</code>, <code>Calendar</code>, <code>Team Directory - Project Apollo</code></li>
+              </ul>
+            </div>
+            <div class="bay-cell">
+              <h4>After clicking "Tidy now"</h4>
+              <ul>
+                <li><code>Q4_Budget_Report.xlsx</code> moves into <code>📄 Documents &amp; Office</code></li>
+                <li><code>Weekly Sync...mp4</code> moves into <code>🎥 Meetings &amp; Recordings</code></li>
+                <li>5 team site tabs form smart sub-group <code>🗂️ Project Apollo</code> (yellow)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="usecase-panel" data-panel="ex-3" role="tabpanel">
+          <div class="usecase-head">
+            <span class="step-badge">3</span>
+            <h3>Deduplicating tracking-parameter URLs</h3>
+          </div>
+          <div class="bay-2">
+            <div class="bay-cell">
+              <h4>Before</h4>
+              <ul>
+                <li>Tab 1: <code>https://example.com/post?utm_source=digest#top</code></li>
+                <li>Tab 2 (active): <code>https://Example.COM/post/</code></li>
+                <li>Tab 3: <code>https://example.com/post?fbclid=xyz</code></li>
+                <li>Tab 4: <code>https://example.com/post?page=2</code></li>
+              </ul>
+            </div>
+            <div class="bay-cell">
+              <h4>After clicking "Close duplicates"</h4>
+              <ul>
+                <li>Status: <code>Closed 2 duplicates</code></li>
+                <li>Tab 2 (active) and Tab 4 (<code>?page=2</code>) remain open</li>
+                <li>Tabs 1 and 3 are closed automatically</li>
+              </ul>
             </div>
           </div>
 
-          <div class="example-card">
-            <h3>Example 2: SharePoint &amp; Microsoft 365 tenant classification</h3>
-            <div class="example-cols">
-              <div class="example-box">
-                <strong>Before (Same <code>*.sharepoint.com</code> host)</strong>
-                <ul>
-                  <li><code>Q4_Budget_Report.xlsx - Project Apollo</code></li>
-                  <li><code>Weekly Sync-20261115_140000-Meeting Recording.mp4</code></li>
-                  <li>5 pages from one team site: <code>Home</code>, <code>News</code>, <code>Tasks</code>, <code>Calendar</code>, <code>Team Directory - Project Apollo</code></li>
-                </ul>
-              </div>
-              <div class="example-box">
-                <strong>After clicking "Tidy now"</strong>
-                <ul>
-                  <li><code>Q4_Budget_Report.xlsx</code> → <code>📄 Documents &amp; Office</code></li>
-                  <li><code>Weekly Sync...mp4</code> → <code>🎥 Meetings &amp; Recordings</code></li>
-                  <li>5 team site tabs → smart sub-group <code>🗂️ Project Apollo</code> (yellow)</li>
-                </ul>
-              </div>
+          <figure class="shot-frame" style="margin:14px 0 0;">
+            <svg viewBox="0 0 720 178" role="img" aria-label="Three duplicate URLs with tracking parameters, case differences and fragments normalize to one canonical URL" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="12" width="408" height="30" rx="6" class="svg-pillbox"/>
+              <text x="14" y="31.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan>example.com/post</tspan><tspan class="svg-junk">?utm_source=digest</tspan><tspan class="svg-junk">#top</tspan></text>
+              <path d="M412,27 C 446,27 446,74 480,74" class="svg-line-b" stroke-width="1.5"/>
+              <rect x="0" y="58" width="408" height="30" rx="6" class="svg-pillbox"/>
+              <text x="14" y="77.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan class="svg-junk">Example.COM</tspan><tspan>/post</tspan><tspan class="svg-junk">/</tspan></text>
+              <path d="M412,73 C 446,73 446,74 480,74" class="svg-line-b" stroke-width="1.5"/>
+              <rect x="0" y="104" width="408" height="30" rx="6" class="svg-pillbox"/>
+              <text x="14" y="123.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan>example.com/post</tspan><tspan class="svg-junk">?fbclid=xyz</tspan></text>
+              <path d="M412,119 C 446,119 446,74 480,74" class="svg-line-b" stroke-width="1.5"/>
+              <polygon points="480,70 488,74 480,78" class="svg-m"/>
+              <rect x="488" y="56" width="220" height="36" rx="6" class="svg-canon"/>
+              <text x="598" y="78.5" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-a">example.com/post</text>
+              <text x="598" y="110" font-size="10.5" text-anchor="middle" class="svg-m">the active copy stays open</text>
+              <circle cx="8" cy="158" r="7" fill="#1E8E3E"/>
+              <text x="8" y="161.5" font-size="10" font-weight="700" text-anchor="middle" class="svg-grp-ink">✓</text>
+              <text x="24" y="162" font-size="11" class="svg-m">example.com/post?page=2 stays open too — page=2 is a real parameter, not tracking junk.</text>
+            </svg>
+            <figcaption class="fig-caption">How duplicate detection sees URLs: host case, trailing slashes, fragments, and tracking parameters (<code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) are stripped before comparing, while real query parameters stay untouched.</figcaption>
+          </figure>
+        </div>
+
+        <div class="usecase-panel" data-panel="ex-4" role="tabpanel">
+          <div class="usecase-head">
+            <span class="step-badge">4</span>
+            <h3>Parking inactive tabs without losing unsaved work</h3>
+          </div>
+          <div class="bay-2">
+            <div class="bay-cell">
+              <h4>Before</h4>
+              <ul>
+                <li>Background article tab (inactive, silent)</li>
+                <li>Active tab, pinned tab, YouTube tab playing audio</li>
+                <li><code>● Compose Mail</code> and <code>Timesheet (unsaved)</code></li>
+              </ul>
+            </div>
+            <div class="bay-cell">
+              <h4>After clicking "Park inactive"</h4>
+              <ul>
+                <li>Status: <code>Parked 1 tab</code></li>
+                <li>Background article is unloaded from memory until clicked</li>
+                <li>Active, pinned, audible, <code>●</code>, and <code>(unsaved)</code> tabs stay loaded</li>
+              </ul>
             </div>
           </div>
+        </div>
 
-          <div class="example-card">
-            <h3>Example 3: Deduplicating tracking-parameter URLs</h3>
-            <div class="example-cols">
-              <div class="example-box">
-                <strong>Before</strong>
-                <ul>
-                  <li>Tab 1: <code>https://example.com/post?utm_source=digest#top</code></li>
-                  <li>Tab 2 (active): <code>https://Example.COM/post/</code></li>
-                  <li>Tab 3: <code>https://example.com/post?fbclid=xyz</code></li>
-                  <li>Tab 4: <code>https://example.com/post?page=2</code></li>
-                </ul>
-              </div>
-              <div class="example-box">
-                <strong>After clicking "Close duplicates"</strong>
-                <ul>
-                  <li>Status: <code>Closed 2 duplicates</code></li>
-                  <li>Tab 2 (active) and Tab 4 (<code>?page=2</code>) remain open</li>
-                  <li>Tabs 1 and 3 are closed automatically</li>
-                </ul>
-              </div>
-            </div>
-
-            <figure class="figure">
-              <svg viewBox="0 0 720 178" role="img" aria-label="Three duplicate URLs with tracking parameters, case differences and fragments normalize to one canonical URL" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="12" width="408" height="30" rx="8" class="svg-pillbox"/><text x="14" y="31.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan>example.com/post</tspan><tspan class="svg-junk">?utm_source=digest</tspan><tspan class="svg-junk">#top</tspan></text><path d="M412,27 C 446,27 446,74 480,74" class="svg-line-b" stroke-width="1.5"/><rect x="0" y="58" width="408" height="30" rx="8" class="svg-pillbox"/><text x="14" y="77.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan class="svg-junk">Example.COM</tspan><tspan>/post</tspan><tspan class="svg-junk">/</tspan></text><path d="M412,73 C 446,73 446,74 480,74" class="svg-line-b" stroke-width="1.5"/><rect x="0" y="104" width="408" height="30" rx="8" class="svg-pillbox"/><text x="14" y="123.5" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-t"><tspan>example.com/post</tspan><tspan class="svg-junk">?fbclid=xyz</tspan></text><path d="M412,119 C 446,119 446,74 480,74" class="svg-line-b" stroke-width="1.5"/><polygon points="480,70 488,74 480,78" class="svg-m"/><rect x="488" y="56" width="220" height="36" rx="8" class="svg-canon"/><text x="598" y="78.5" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" class="svg-a">example.com/post</text><text x="598" y="110" font-size="10.5" text-anchor="middle" class="svg-m">the active copy stays open</text><circle cx="8" cy="158" r="7" fill="#1e8e3e"/><text x="8" y="161.5" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">✓</text><text x="24" y="162" font-size="11" class="svg-m">example.com/post?page=2 stays open too — page=2 is a real parameter, not tracking junk.</text></svg>
-              <figcaption class="fig-caption">How duplicate detection sees URLs: host case, a trailing slash, fragments, and tracking parameters (<code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>) are stripped before comparing — real query parameters are preserved.</figcaption>
-            </figure>
+        <div class="usecase-panel" data-panel="ex-5" role="tabpanel">
+          <div class="usecase-head">
+            <span class="step-badge">5</span>
+            <h3>Teaching TabTidy via drag-and-drop &amp; frequent domains</h3>
           </div>
-
-          <div class="example-card">
-            <h3>Example 4: Parking inactive tabs without losing unsaved work</h3>
-            <div class="example-cols">
-              <div class="example-box">
-                <strong>Before</strong>
-                <ul>
-                  <li>Background article tab (inactive, silent)</li>
-                  <li>Active tab, pinned tab, YouTube tab playing audio</li>
-                  <li><code>● Compose Mail</code> and <code>Timesheet (unsaved)</code></li>
-                </ul>
-              </div>
-              <div class="example-box">
-                <strong>After clicking "Park inactive"</strong>
-                <ul>
-                  <li>Status: <code>Parked 1 tab</code></li>
-                  <li>Background article is discarded from memory until clicked</li>
-                  <li>Active, pinned, audible, <code>●</code>, and <code>(unsaved)</code> tabs stay loaded</li>
-                </ul>
-              </div>
+          <div class="bay-2">
+            <div class="bay-cell">
+              <h4>Drag Learning</h4>
+              <ul>
+                <li>An unknown domain <code>myportal.example</code> lands in <code>🔖 Other</code>.</li>
+                <li>Drag it into <code>✉️ Email</code>; TabTidy records <code>myportal.example</code> to <code>Email</code> locally.</li>
+                <li>Future tabs from <code>myportal.example</code> tidy directly into <code>✉️ Email</code>.</li>
+              </ul>
             </div>
-          </div>
-
-          <div class="example-card">
-            <h3>Example 5: Teaching TabTidy via drag-and-drop &amp; frequent strangers</h3>
-            <div class="example-cols">
-              <div class="example-box">
-                <strong>Drag Learning</strong>
-                <ul>
-                  <li>An unknown domain <code>myportal.example</code> lands in <code>🔖 Other</code>.</li>
-                  <li>Drag it into <code>✉️ Email</code>; TabTidy records <code>myportal.example → email</code> locally.</li>
-                  <li>Future tabs from <code>myportal.example</code> tidy directly into <code>✉️ Email</code>.</li>
-                </ul>
-              </div>
-              <div class="example-box">
-                <strong>3-Session Suggestions</strong>
-                <ul>
-                  <li>If an unmatched domain appears in <code>🔖 Other</code> across <strong>3 tidy sessions</strong>, the popup shows: <em>"Opened across 3 tidy sessions — assign a group?"</em></li>
-                  <li>Pick a category and click <strong>Accept</strong> (or <strong>Dismiss</strong>) to save a permanent rule.</li>
-                </ul>
-              </div>
+            <div class="bay-cell">
+              <h4>3-Session Suggestions</h4>
+              <ul>
+                <li>If an unmatched domain appears in <code>🔖 Other</code> across <strong>3 tidy sessions</strong>, the popup shows an inline suggestion card.</li>
+                <li>Pick a category and click <strong>Accept</strong> (or <strong>Dismiss</strong>) to save a permanent rule and move open tabs right away.</li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="learning" class="section">
+      <section id="learning" class="doc-section">
         <h2>Classification Priority, Learning &amp; Custom Rules</h2>
         <p class="lead">Signals are evaluated top-to-bottom — the first matching signal wins:</p>
-        <figure class="figure">
-        <svg viewBox="0 0 760 258" role="img" aria-label="The classification cascade: custom rules, learned rules, domain rules, URL path patterns, title keywords, page metadata, then the Other fallback" xmlns="http://www.w3.org/2000/svg"><line x1="27" y1="20" x2="27" y2="236" class="svg-line-b" stroke-width="1.5"/><rect x="54" y="6" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="20.5" r="11.5" class="svg-num"/><text x="27" y="24.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">1</text><text x="70" y="25.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Custom rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">your Options-page rules, checked in order: domain → path → title</tspan></text><rect x="54" y="42" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="56.5" r="11.5" class="svg-num"/><text x="27" y="60.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">2</text><text x="70" y="61.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Learned rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">created automatically when you drag a tab into a different group</tspan></text><rect x="54" y="78" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="92.5" r="11.5" class="svg-num"/><text x="27" y="96.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">3</text><text x="70" y="97.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Domain rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">built-in table · longest host match wins (music.youtube.com beats youtube.com)</tspan></text><rect x="54" y="114" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="128.5" r="11.5" class="svg-num"/><text x="27" y="132.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">4</text><text x="70" y="133.0" font-size="12.5" class="svg-t"><tspan font-weight="700">URL path patterns</tspan><tspan dx="10" font-size="11.5" class="svg-m">/Recordings/ · stream.aspx · /Shared Documents/ · /SitePages/</tspan></text><rect x="54" y="150" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="164.5" r="11.5" class="svg-num"/><text x="27" y="168.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">5</text><text x="70" y="169.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Title keywords</tspan><tspan dx="10" font-size="11.5" class="svg-m">file extensions · recording timestamps · &lt;List&gt; - &lt;Site&gt;</tspan></text><rect x="54" y="186" width="694" height="29" rx="7" class="svg-box"/><circle cx="27" cy="200.5" r="11.5" class="svg-num"/><text x="27" y="204.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">6</text><text x="70" y="205.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Page metadata</tspan><tspan dx="10" font-size="11.5" class="svg-m">Deep Classify only · &lt;meta&gt; tags · _spPageContextInfo</tspan></text><rect x="54" y="222" width="694" height="29" rx="7" class="svg-box" stroke-dasharray="5 4"/><circle cx="27" cy="236.5" r="11.5" class="svg-num"/><text x="27" y="240.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">7</text><text x="70" y="241.0" font-size="12.5" class="svg-t"><tspan font-weight="700">🔖 Other</tspan><tspan dx="10" font-size="11.5" class="svg-m">the fallback — unmatched tabs are grouped, never left behind</tspan></text></svg>
-        <figcaption class="fig-caption">Every tab walks the same cascade, and the first signal that matches decides the group — which is why your own rules and drag corrections always outrank the built-in table. The table below has the full detail for each step.</figcaption>
+        <figure class="shot-frame">
+          <svg viewBox="0 0 760 258" role="img" aria-label="The classification cascade: custom rules, learned rules, domain rules, URL path patterns, title keywords, page metadata, then the Other fallback" xmlns="http://www.w3.org/2000/svg">
+            <line x1="27" y1="20" x2="27" y2="236" class="svg-line-b" stroke-width="1.5"/>
+            <rect x="54" y="6" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="20.5" r="11.5" class="svg-num"/><text x="27" y="24.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">1</text><text x="70" y="25.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Custom rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">your Options-page rules, checked in order: domain, then path, then title</tspan></text>
+            <rect x="54" y="42" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="56.5" r="11.5" class="svg-num"/><text x="27" y="60.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">2</text><text x="70" y="61.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Learned rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">created automatically when you drag a tab into a different group</tspan></text>
+            <rect x="54" y="78" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="92.5" r="11.5" class="svg-num"/><text x="27" y="96.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">3</text><text x="70" y="97.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Domain rules</tspan><tspan dx="10" font-size="11.5" class="svg-m">built-in table · longest host match wins (music.youtube.com beats youtube.com)</tspan></text>
+            <rect x="54" y="114" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="128.5" r="11.5" class="svg-num"/><text x="27" y="132.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">4</text><text x="70" y="133.0" font-size="12.5" class="svg-t"><tspan font-weight="700">URL path patterns</tspan><tspan dx="10" font-size="11.5" class="svg-m">/Recordings/ · stream.aspx · /Shared Documents/ · /SitePages/</tspan></text>
+            <rect x="54" y="150" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="164.5" r="11.5" class="svg-num"/><text x="27" y="168.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">5</text><text x="70" y="169.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Title keywords</tspan><tspan dx="10" font-size="11.5" class="svg-m">file extensions · recording timestamps · &lt;List&gt; - &lt;Site&gt;</tspan></text>
+            <rect x="54" y="186" width="694" height="29" rx="6" class="svg-box"/><circle cx="27" cy="200.5" r="11.5" class="svg-num"/><text x="27" y="204.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">6</text><text x="70" y="205.0" font-size="12.5" class="svg-t"><tspan font-weight="700">Page metadata</tspan><tspan dx="10" font-size="11.5" class="svg-m">Deep Classify only · &lt;meta&gt; tags · _spPageContextInfo</tspan></text>
+            <rect x="54" y="222" width="694" height="29" rx="6" class="svg-box" stroke-dasharray="5 4"/><circle cx="27" cy="236.5" r="11.5" class="svg-num"/><text x="27" y="240.5" font-size="11" font-weight="700" text-anchor="middle" class="svg-a">7</text><text x="70" y="241.0" font-size="12.5" class="svg-t"><tspan font-weight="700">🔖 Other</tspan><tspan dx="10" font-size="11.5" class="svg-m">the fallback — unmatched tabs are grouped, never left behind</tspan></text>
+          </svg>
+          <figcaption class="fig-caption">Every tab walks the same cascade, and the first signal that matches decides the group — which is why your own rules and drag corrections always outrank the built-in table.</figcaption>
         </figure>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -438,7 +660,7 @@
               <tr>
                 <td><strong>1</strong></td>
                 <td>User Custom Rules</td>
-                <td>TabTidy Settings rules checked in order: <code>Domain contains</code> → <code>URL path contains</code> → <code>Title contains</code>. Ships with 2 editable SharePoint examples.</td>
+                <td>TabTidy Settings rules checked in order: <code>Domain contains</code>, then <code>URL path contains</code>, then <code>Title contains</code>. Ships with 2 editable SharePoint examples.</td>
               </tr>
               <tr>
                 <td><strong>2</strong></td>
@@ -453,31 +675,43 @@
               <tr>
                 <td><strong>4</strong></td>
                 <td>URL Path Patterns</td>
-                <td>SharePoint paths (<code>/Recordings/</code>, <code>stream.aspx</code>, <code>/Shared Documents/</code>, <code>/SitePages/</code>), <code>/deals/</code>, <code>/recipes/</code>.</td>
+                <td>Detects SharePoint/OneDrive files (<code>.docx</code>, <code>.xlsx</code>, <code>/Shared Documents/</code>), meeting recordings (<code>stream.aspx</code>, <code>/Recordings/</code>), and deals/recipes.</td>
               </tr>
               <tr>
                 <td><strong>5</strong></td>
                 <td>Tab Title Keywords</td>
-                <td>Office extensions, meeting recording date/time stamps, and SharePoint <code>&lt;List/Library&gt; - &lt;Site&gt;</code> patterns.</td>
+                <td>Matches SharePoint <code>&lt;List&gt; - &lt;Site&gt;</code> patterns, Office file extensions, and meeting recording timestamps.</td>
               </tr>
               <tr>
                 <td><strong>6</strong></td>
-                <td>Page Metadata</td>
-                <td>Only active when <strong>Deep Classify</strong> is enabled in TabTidy Settings (<code>window._spPageContextInfo</code> &amp; standard <code>&lt;meta&gt;</code> tags).</td>
+                <td>Deep Classify Metadata</td>
+                <td><em>Optional (off by default)</em> — reads SharePoint page context &amp; <code>&lt;meta&gt;</code> tags on demand during tidying.</td>
               </tr>
               <tr>
                 <td><strong>7</strong></td>
-                <td>Fallback</td>
-                <td>Unmatched tabs go into <code>🔖 Other</code> so nothing is silently left ungrouped.</td>
+                <td>Fallback (<code>🔖 Other</code>)</td>
+                <td>Unmatched tabs are grouped cleanly into <code>🔖 Other</code>; domains seen across <strong>3 tidy sessions</strong> trigger an inline suggestion card.</td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <div class="bay-2">
+          <div class="bay-cell">
+            <h4>Drag-to-Learn &amp; Leave Ungrouped</h4>
+            <p>Dragging a tab between groups in the browser tab strip or popup saves a local rule. Dragging a single tab out of all groups teaches TabTidy to leave it ungrouped. Clicking bulk <strong>Ungroup</strong> never creates learned rules.</p>
+          </div>
+          <div class="bay-cell">
+            <h4>Smart Sub-Grouping</h4>
+            <p>4+ tabs from the same SharePoint site create <code>🗂️ &lt;Site name&gt;</code>; 4+ tabs from one GitHub/GitLab/Bitbucket repo create <code>💻 &lt;repo&gt;</code>; 4+ tabs from one unmatched domain create a dedicated domain group.</p>
+          </div>
+        </div>
       </section>
 
-      <section id="privacy" class="section">
+      <section id="privacy" class="doc-section">
         <h2>Permissions &amp; Privacy</h2>
-        <p class="lead">TabTidy keeps permissions minimal and stores everything strictly on your device in local browser storage.</p>
+        <p class="lead">TabTidy is 100% local by design — zero analytics, zero telemetry, zero remote servers, and zero host permissions requested on install.</p>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -489,23 +723,44 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>tabs</code>, <code>tabGroups</code>, <code>storage</code></td>
-                <td>On install (base)</td>
-                <td>Read tab URLs/titles, create/update/collapse/ungroup tab groups, discard inactive tabs, and save rules locally. Zero host permissions required.</td>
+                <td><code>tabs</code></td>
+                <td>Install (Required)</td>
+                <td>Read open tab URLs/titles in your window, close duplicate tabs, and unload inactive tabs from memory.</td>
               </tr>
               <tr>
-                <td><code>scripting</code> + <code>*.sharepoint.com</code>, <code>*.office.com</code>, <code>*.microsoft.com</code></td>
-                <td>Optional — only if you enable <strong>Deep Classify</strong> in Options</td>
-                <td>Reads only page titles, standard <code>&lt;meta&gt;</code> tags, and SharePoint <code>_spPageContextInfo</code> site/list names on demand during tidying. Never reads document body content and never sends data anywhere.</td>
+                <td><code>tabGroups</code></td>
+                <td>Install (Required)</td>
+                <td>Create, colour, title, expand, collapse, and ungroup Chrome/Edge tab groups.</td>
+              </tr>
+              <tr>
+                <td><code>storage</code></td>
+                <td>Install (Required)</td>
+                <td>Store your categories, custom rules, learned corrections, and preferences locally on your machine.</td>
+              </tr>
+              <tr>
+                <td><code>scripting</code> + Microsoft 365 hosts</td>
+                <td>Optional (Off by default)</td>
+                <td>Only enabled if you turn on <strong>Deep Classify</strong> in Settings to inspect SharePoint/M365 page titles and metadata on demand during tidying.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <footer class="footer">
-        <span>TabTidy — Local tab organizer for Google Chrome &amp; Microsoft Edge.</span>
-        <span><a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a> · <a href="https://github.com/smedikon/TabTidy/blob/main/docs/README.md" target="_blank" rel="noreferrer">Markdown Docs</a> · <a href="https://github.com/smedikon/TabTidy" target="_blank" rel="noreferrer">GitHub Repository</a></span>
+      <div id="empty-filter" class="empty-filter" role="status">
+        <p style="margin:0 0 10px;">No documentation sections match your filter.</p>
+        <button id="clear-filter" class="btn btn-secondary btn-sm" type="button">Clear filter</button>
+      </div>
+
+      <footer class="doc-footer">
+        <span>TabTidy — Local tab organizer for Google Chrome &amp; Microsoft Edge</span>
+        <div class="doc-footer-links">
+          <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+          <a href="tutorial.html">Visual Tutorial</a>
+          <a href="https://github.com/smedikon/TabTidy/blob/main/docs/README.md" target="_blank" rel="noreferrer">Markdown Guide</a>
+          <a href="https://github.com/smedikon/TabTidy/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy Policy</a>
+          <a href="https://github.com/smedikon/TabTidy" target="_blank" rel="noreferrer">GitHub Repository</a>
+        </div>
       </footer>
     </main>
   </div>

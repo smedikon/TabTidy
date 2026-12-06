@@ -2,28 +2,31 @@
 
 # TabTidy Step-by-Step Tutorial (Windows & macOS)
 
-New to TabTidy? Follow these four visual steps to install the extension from this repository, tidy your first browser window, teach TabTidy your favorite domains, and tune your local preferences on **Windows** or **macOS**.
+New to TabTidy? Follow these five visual steps to install the extension from this repository, tidy your first browser window, teach TabTidy your favorite domains, tune your local preferences, and update in seconds on **Windows** or **macOS**.
 
 ## Contents
 
-- [Step 1 — Download, Extract & Load Unpacked (Windows & macOS)](#step-1--download-extract--load-unpacked-windows--macos)
+- [Step 1 — Download, Clone & Load Unpacked (Windows & macOS)](#step-1--download-clone--load-unpacked-windows--macos)
 - [Step 2 — Run Your First Tidy (Light & Dark Modes)](#step-2--run-your-first-tidy-light--dark-modes)
 - [Step 3 — Keyboard Shortcuts & Drag-to-Learn](#step-3--keyboard-shortcuts--drag-to-learn)
 - [Step 4 — Configure TabTidy Settings & Learned Rules](#step-4--configure-tabtidy-settings--learned-rules)
+- [Step 5 — Update TabTidy in Seconds (Git Pull + Reload)](#step-5--update-tabtidy-in-seconds-git-pull--reload)
 - [Quick Troubleshooting (Windows & macOS)](#quick-troubleshooting-windows--macos)
 
 ---
 
-## Step 1 — Download, Extract & Load Unpacked (Windows & macOS)
+## Step 1 — Download, Clone & Load Unpacked (Windows & macOS)
 
 ![Step 1 diagram: preparing the TabTidy folder on Windows or macOS and loading it unpacked in Chrome or Edge](images/tutorial-install-win-mac.svg)
 
 Keep the `TabTidy` folder in a permanent location on your computer — Chrome and Edge read unpacked extensions directly from that folder on disk, so moving or deleting it later removes the extension.
 
+> **Recommended for 1-command updates:** Clone once with `git clone https://github.com/smedikon/TabTidy.git` into your permanent folder so you can update later with `git pull` instead of downloading ZIPs.
+
 | Platform | How to Prepare the Folder | Recommended Folder Path |
 |---|---|---|
-| **Windows 10 / 11** | Download [`TabTidy-v1.3.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest), right-click it in File Explorer → **Extract All…**, and keep it in a permanent folder outside `Downloads` (`manifest.json` sits directly inside the release ZIP — no `TabTidy-main` wrapper unless you used **Code → Download ZIP**). | `C:\Users\<YourName>\Documents\TabTidy` |
-| **macOS** | Download [`TabTidy-v1.3.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and double-click in Finder (or run `git clone https://github.com/smedikon/TabTidy.git`), then keep/move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
+| **Windows 10 / 11** | Run `git clone https://github.com/smedikon/TabTidy.git` in PowerShell, or download [`TabTidy-v1.3.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) → **Extract All…** into a permanent folder outside `Downloads`. | `C:\Users\<YourName>\Documents\TabTidy` |
+| **macOS** | Run `git clone https://github.com/smedikon/TabTidy.git` in Terminal, or download [`TabTidy-v1.3.0.zip` on GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest) and move `TabTidy` outside `Downloads` so cleanup scripts never delete it. | `~/Documents/TabTidy` |
 
 ### Load into Google Chrome or Microsoft Edge
 
@@ -98,6 +101,26 @@ Click the **settings sliders icon** in the top-right corner of the popup (or rig
 - **Rule Tester & Custom Rules:** Test any URL or title live in the **Rule tester** to see which rule matches, or add `Domain contains`, `URL path contains`, or `Title contains` rules.
 - **Learned corrections:** Review every saved `domain → group` rule, delete an individual rule, or click **Reset all learned**.
 - **Custom rules, Categories & Backup:** Add `Domain contains`, `URL path contains`, or `Title contains` rules, customize category emojis/colours, or use **Export JSON** / **Import JSON (Merge)** under **Backup & transfer** to move your setup safely between browsers.
+
+---
+
+## Step 5 — Update TabTidy in Seconds (Git Pull + Reload)
+
+If you cloned with Git, updating takes one command and one click in Chrome or Edge — no manual ZIP downloads required:
+
+1. Pull the latest version into your `TabTidy` folder:
+   - **macOS / Linux (Terminal):**
+     ```bash
+     cd ~/Documents/TabTidy && git pull
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     cd "$HOME\Documents\TabTidy"; git pull
+     ```
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and click the **Reload (`↻`)** icon on the **TabTidy** card.
+
+> **Optional 1-click shortcut:** Save `git -C "%USERPROFILE%\Documents\TabTidy" pull` as `update-tabtidy.bat` (Windows) or `cd ~/Documents/TabTidy && git pull` as `update-tabtidy.command` (macOS) to pull updates with a double-click before hitting **Reload (`↻`)**.  
+> **Installed via Release ZIP?** Extract the new `TabTidy-v*.zip` over your **existing** `TabTidy` folder (do not remove the extension first) and click **Reload (`↻`)**. All preferences, custom rules, learned corrections, and stashed groups stay preserved in local browser storage.
 
 ---
 

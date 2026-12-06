@@ -39,7 +39,7 @@
   function renderCategoriesGrid() {
     const grid = document.getElementById('categories-grid');
     if (!grid) return;
-    grid.innerHTML = '';
+    grid.textContent = '';
     for (const cat of CATEGORIES) {
       const card = document.createElement('div');
       card.className = 'cat-card';
@@ -105,7 +105,7 @@
 
     statusEl.textContent = statusMsg;
     updateLearnedNote();
-    strip.innerHTML = '';
+    strip.textContent = '';
 
     const ungrouped = simTabs.filter((t) => !t.groupKey);
     const groupedMap = new Map();
@@ -156,6 +156,16 @@
 
     const main = document.createElement('div');
     main.className = 'sim-tab-main';
+
+    if (isGrouped && tab.domain) {
+      const grip = document.createElement('span');
+      grip.setAttribute('aria-hidden', 'true');
+      grip.style.color = 'var(--color-muted)';
+      grip.style.fontSize = '12px';
+      grip.style.letterSpacing = '-1px';
+      grip.textContent = '⋮⋮';
+      main.appendChild(grip);
+    }
 
     const textWrap = document.createElement('div');
     textWrap.style.minWidth = '0';
@@ -323,34 +333,179 @@
     });
   }
 
-  // Theme Toggle
+  // Theme Toggle (Studio Dark default, optional Light)
   function bindThemeToggle() {
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
-    const modes = ['auto', 'light', 'dark'];
-    let idx = 0;
+    const STORAGE_KEY = 'tabtidy-docs-theme';
+    let mode = 'dark';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') mode = saved;
+    } catch (_) {}
 
     function applyMode() {
-      const mode = modes[idx];
-      if (mode === 'auto') {
-        document.documentElement.removeAttribute('data-theme');
-        btn.textContent = 'Theme: Auto';
+      if (mode === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        btn.textContent = 'Theme: Light';
       } else {
-        document.documentElement.setAttribute('data-theme', mode);
-        btn.textContent = `Theme: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`;
+        document.documentElement.removeAttribute('data-theme');
+        btn.textContent = 'Theme: Dark';
       }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, mode);
+      } catch (_) {}
     }
 
+    applyMode();
     btn.addEventListener('click', () => {
-      idx = (idx + 1) % modes.length;
+      mode = mode === 'dark' ? 'light' : 'dark';
       applyMode();
     });
   }
 
-  // Sidebar Navigation: Expand/Collapse All + Scroll-Spy
+  // Copy-to-Clipboard Buttons
+  function bindCopyButtons() {
+    const buttons = Array.from(document.querySelectorAll('.copy-btn[data-copy-target]'));
+    for (const btn of buttons) {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!target) return;
+        const text = target.textContent.trim();
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        btn.textContent = copied ? 'Copied' : 'Copy';
+        window.setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1800);
+      });
+    }
+  }
+
+  // Interactive Use-Case Tabs
+  function bindUseCaseTabs() {
+    const tabs = Array.from(document.querySelectorAll('.tab-btn[data-tab]'));
+    const panels = Array.from(document.querySelectorAll('.usecase-panel[data-panel]'));
+    if (!tabs.length || !panels.length) return;
+
+    function selectTab(tabId) {
+      for (const tab of tabs) {
+        const active = tab.getAttribute('data-tab') === tabId;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      for (const panel of panels) {
+        panel.classList.toggle('is-active', panel.getAttribute('data-panel') === tabId);
+      }
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => selectTab(tab.getAttribute('data-tab')));
+    }
+  }
+
+  // Live Documentation Filter
+  function bindDocsFilter() {
+    const input = document.getElementById('docs-filter');
+    const emptyBanner = document.getElementById('empty-filter');
+    const clearBtn = document.getElementById('clear-filter');
+    if (!input) return;
+
+    const sections = Array.from(document.querySelectorAll('main.content > section.doc-section'));
+    const groups = Array.from(document.querySelectorAll('.sidebar details.nav-group'));
+    const savedOpenState = new Map(groups.map((g) => [g, g.open]));
+
+    function applyFilter() {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        for (const sec of sections) sec.classList.remove('is-hidden-by-filter');
+        for (const link of document.querySelectorAll('.sidebar .side-link')) {
+          link.classList.remove('is-hidden-by-filter');
+        }
+        for (const g of groups) {
+          g.classList.remove('is-hidden-by-filter');
+          if (savedOpenState.has(g)) g.open = savedOpenState.get(g);
+        }
+        if (emptyBanner) emptyBanner.classList.remove('is-visible');
+        return;
+      }
+
+      const visibleSectionIds = new Set();
+      for (const sec of sections) {
+        const matches = sec.textContent.toLowerCase().includes(q);
+        sec.classList.toggle('is-hidden-by-filter', !matches);
+        if (matches && sec.id) visibleSectionIds.add(sec.id);
+      }
+
+      for (const g of groups) {
+        const links = Array.from(g.querySelectorAll('.side-link'));
+        let visibleCount = 0;
+        for (const link of links) {
+          const href = link.getAttribute('href') || '';
+          const linkMatches = link.textContent.toLowerCase().includes(q);
+          const targetMatch = href.startsWith('#') ? visibleSectionIds.has(href.slice(1)) : linkMatches;
+          const show = linkMatches || targetMatch;
+          link.classList.toggle('is-hidden-by-filter', !show);
+          if (show) visibleCount += 1;
+        }
+        g.classList.toggle('is-hidden-by-filter', visibleCount === 0);
+        if (visibleCount > 0) g.open = true;
+      }
+
+      if (emptyBanner) {
+        emptyBanner.classList.toggle('is-visible', visibleSectionIds.size === 0);
+      }
+    }
+
+    input.addEventListener('input', applyFilter);
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        applyFilter();
+        input.focus();
+      });
+    }
+  }
+
+  // Sidebar Navigation: Expand/Collapse All + Auto-Expanding Scroll-Spy + Mobile Collapse
   function bindNavigation() {
+    const sidebar = document.querySelector('.sidebar');
+    const mobileBtn = document.getElementById('sidebar-mobile-toggle');
     const groups = Array.from(document.querySelectorAll('.sidebar details.nav-group'));
     const toggleAllBtn = document.getElementById('nav-toggle-all');
+
+    function setMobileCollapsed(collapsed) {
+      if (!sidebar || !mobileBtn) return;
+      sidebar.classList.toggle('is-mobile-collapsed', collapsed);
+      mobileBtn.textContent = collapsed ? 'Show menu' : 'Hide menu';
+      mobileBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    if (sidebar && mobileBtn) {
+      const isNarrow = window.matchMedia('(max-width: 960px)').matches;
+      setMobileCollapsed(isNarrow);
+      mobileBtn.addEventListener('click', () => {
+        setMobileCollapsed(!sidebar.classList.contains('is-mobile-collapsed'));
+      });
+    }
 
     function syncToggleLabel() {
       if (!toggleAllBtn || !groups.length) return;
@@ -372,7 +527,7 @@
       syncToggleLabel();
     }
 
-    const links = Array.from(document.querySelectorAll('.sidebar a.nav-link[href^="#"]'));
+    const links = Array.from(document.querySelectorAll('.sidebar a.side-link[href^="#"]'));
     const items = links
       .map((link) => {
         const id = link.getAttribute('href').slice(1);
@@ -386,12 +541,15 @@
     function setActive(id, ensureGroupOpen) {
       for (const item of items) {
         const match = item.id === id;
-        item.link.classList.toggle('active', match);
+        item.link.classList.toggle('is-active', match);
         if (match) {
           item.link.setAttribute('aria-current', 'location');
           if (ensureGroupOpen) {
             const parentGroup = item.link.closest('details.nav-group');
-            if (parentGroup && !parentGroup.open) parentGroup.open = true;
+            if (parentGroup && !parentGroup.open) {
+              parentGroup.open = true;
+              syncToggleLabel();
+            }
           }
         } else {
           item.link.removeAttribute('aria-current');
@@ -400,17 +558,20 @@
     }
 
     function updateActiveOnScroll() {
+      const visibleItems = items.filter((item) => !item.section.classList.contains('is-hidden-by-filter'));
+      if (!visibleItems.length) return;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
-        setActive(items[items.length - 1].id, false);
+        setActive(visibleItems[visibleItems.length - 1].id, true);
         return;
       }
-      let currentId = items[0].id;
-      for (const item of items) {
-        if (item.section.getBoundingClientRect().top <= 120) {
+      const threshold = Math.min(280, Math.max(150, window.innerHeight * 0.32));
+      let currentId = visibleItems[0].id;
+      for (const item of visibleItems) {
+        if (item.section.getBoundingClientRect().top <= threshold) {
           currentId = item.id;
         }
       }
-      setActive(currentId, false);
+      setActive(currentId, true);
     }
 
     let ticking = false;
@@ -448,6 +609,9 @@
     renderCategoriesGrid();
     bindSimulator();
     bindThemeToggle();
+    bindCopyButtons();
+    bindUseCaseTabs();
+    bindDocsFilter();
     bindNavigation();
     resetSim();
   });
