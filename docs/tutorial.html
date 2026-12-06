@@ -163,7 +163,7 @@
 
         <p style="margin-top:14px;">Next, open <code>chrome://extensions</code> (Chrome) or <code>edge://extensions</code> (Edge), turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong> on your <code>TabTidy</code> folder, and pin <strong>TabTidy</strong> to your toolbar.</p>
 
-        <figure class="shot-frame" style="margin:14px 0 0;">
+        <figure class="shot-frame is-zoomable" data-zoom-title="Install Folder &amp; Load Unpacked (Windows &amp; macOS)" style="margin:14px 0 0;">
           <img src="images/tutorial-install-win-mac.svg" alt="Visual guide showing Windows and macOS folder setup alongside Chrome and Edge Developer mode and Load unpacked steps">
           <figcaption class="fig-caption">Prepare a permanent folder on Windows or macOS, then enable Developer mode, Load unpacked, and pin TabTidy.</figcaption>
         </figure>
@@ -176,14 +176,14 @@
         <div class="bay-2">
           <div class="bay-cell">
             <h4>Dark mode</h4>
-            <div class="shot-frame">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy Popup — Dark Mode">
               <img class="shot-preview-popup" src="images/popup-dark.png" alt="TabTidy popup in dark mode matching OS appearance">
             </div>
             <p>Automatically follows Windows and macOS dark appearance.</p>
           </div>
           <div class="bay-cell">
             <h4>Light mode</h4>
-            <div class="shot-frame">
+            <div class="shot-frame is-zoomable" data-zoom-title="TabTidy Popup — Light Mode">
               <img class="shot-preview-popup" src="images/popup-light.png" alt="TabTidy popup in light mode with Tidy now button, Park inactive and Close duplicates actions, and expanded colour-coded groups">
             </div>
             <p>Primary Tidy now action, Park inactive, Close duplicates, and expandable groups.</p>
@@ -201,7 +201,7 @@
         <h2>Step 3 — Keyboard Shortcuts &amp; Drag-to-Learn</h2>
         <p class="lead">Trigger core actions directly from the keyboard on Windows or macOS, or expand any group row and drag a tab by its <strong>6-dot drag grip</strong> onto another group row to save a permanent local rule.</p>
 
-        <figure class="shot-frame" style="margin:12px 0 0;">
+        <figure class="shot-frame is-zoomable" data-zoom-title="Keyboard Shortcuts &amp; Drag-to-Learn" style="margin:12px 0 0;">
           <img src="images/tutorial-shortcuts-and-drag.svg" alt="Windows and macOS keyboard shortcut comparison alongside drag-to-learn workflow moving a tab from Other to Email">
           <figcaption class="fig-caption">Windows vs. macOS default shortcuts and 2-second drag-to-learn workflow (macOS Chrome may reserve ⌘+⇧+H; rebind at chrome://extensions/shortcuts).</figcaption>
         </figure>
@@ -215,11 +215,14 @@
         <h2>Step 4 — Configure Settings, Rules &amp; Autopilot</h2>
         <p class="lead">Click the <strong>settings sliders icon</strong> in the top-right corner of the popup (or right-click the toolbar icon and pick <strong>Options</strong>) to open <strong>TabTidy Settings</strong>.</p>
 
-        <figure class="shot-frame" style="margin:12px 0 0;">
-          <img class="shot-preview-options shot-dark" src="images/options-dark.png" alt="TabTidy Settings page in dark mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
-          <img class="shot-preview-options shot-light" src="images/options-light.png" alt="TabTidy Settings page in light mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
-          <figcaption class="fig-caption">TabTidy Settings: toggle Preferences, manage Learned corrections and Custom rules, customize Categories, and review Keyboard shortcuts.</figcaption>
+        <figure class="shot-frame shot-frame-tall is-zoomable" data-zoom-title="TabTidy Settings — Full Page" style="margin:12px 0 0;">
+          <img class="shot-dark" src="images/options-dark.png" alt="TabTidy Settings page in dark mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
+          <img class="shot-light" src="images/options-light.png" alt="TabTidy Settings page in light mode showing Preferences, Learned corrections list, Custom rules, Categories, and Keyboard shortcuts">
+          <div class="shot-fade">
+            <button type="button" class="btn btn-secondary btn-sm shot-expand-btn">Expand full Settings page</button>
+          </div>
         </figure>
+        <p class="fig-caption">TabTidy Settings: toggle Preferences, manage Learned corrections and Custom rules, customize Categories, and review Keyboard shortcuts.</p>
 
         <ul class="steps-list" style="margin-top:14px;">
           <li><strong>Preferences &amp; Autopilot:</strong> Toggle <strong>Collapse inactive groups</strong>, optional <strong>Deep Classify</strong>, opt-in <strong>Auto-tidy new tabs</strong>, and <strong>Scheduled Auto-Park</strong>, and tune your <strong>Park threshold</strong>, <strong>Suggestion sensitivity</strong>, and <strong>Smart sub-group threshold</strong>.</li>
