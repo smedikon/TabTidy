@@ -45,6 +45,11 @@ Keep that folder in place — Chrome and Edge read unpacked extensions directly 
 3. Click **Load unpacked** and select the `TabTidy` folder containing `manifest.json`.
 4. Pin **TabTidy** to your toolbar (Extensions puzzle icon → **Pin** in Chrome; Extensions icon → eye icon **Show in toolbar** in Edge).
 
+### 3. Updating TabTidy
+
+- **Installed via Git:** Run `git pull` inside your `TabTidy` folder, then click **Reload (`↻`)** on the **TabTidy** card at `chrome://extensions` or `edge://extensions`.
+- **Installed via Release ZIP:** Extract the new `TabTidy-v*.zip` over your **existing** `TabTidy` folder (without removing the extension), then click **Reload (`↻`)**. All preferences, rules, learned corrections, and stashed groups stay intact locally.
+
 > Prefer a visual walkthrough with light/dark mode screenshots and Windows vs. macOS folder tips? Follow the **[Visual Step-by-Step Tutorial (Windows & macOS)](./docs/tutorial.md)**.
 
 ---

@@ -22,8 +22,8 @@
       </a>
       <div class="topbar-actions">
         <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-sm btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
-        <a href="index.html" class="btn btn-sm">← Overview &amp; Simulator</a>
-        <a href="https://github.com/smedikon/TabTidy/blob/main/docs/tutorial.md" class="btn btn-sm" target="_blank" rel="noreferrer">Markdown Tutorial</a>
+        <a href="index.html" class="btn btn-sm">Overview</a>
+        <a href="tutorial.html" class="btn btn-sm btn-nav-active" aria-current="page">Tutorial (Win &amp; Mac)</a>
         <a href="https://github.com/smedikon/TabTidy" class="btn btn-sm" target="_blank" rel="noreferrer">GitHub Repo</a>
         <button id="theme-toggle" class="btn btn-sm" type="button">Theme: Auto</button>
       </div>
@@ -31,24 +31,49 @@
   </header>
 
   <div class="layout">
-    <aside class="sidebar">
-      <p class="nav-title">Tutorial (Win &amp; Mac)</p>
-      <ul class="nav-list">
-        <li><a class="nav-link" href="#overview">Quick Start</a></li>
-        <li><a class="nav-link" href="#step-1">1. Install &amp; Pin</a></li>
-        <li><a class="nav-link" href="#step-2">2. First Tidy &amp; Actions</a></li>
-        <li><a class="nav-link" href="#step-3">3. Shortcuts &amp; Drag Learning</a></li>
-        <li><a class="nav-link" href="#step-4">4. Settings &amp; Rules</a></li>
-        <li><a class="nav-link" href="#troubleshooting">Troubleshooting</a></li>
-      </ul>
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <p class="nav-title">Documentation</p>
+        <button id="nav-toggle-all" class="nav-toggle-all" type="button" aria-expanded="false">Expand all</button>
+      </div>
 
-      <p class="nav-title" style="margin-top:18px;">Reference Docs</p>
-      <ul class="nav-list">
-        <li><a class="nav-link" href="index.html#overview">Interactive Simulator</a></li>
-        <li><a class="nav-link" href="index.html#categories">20 Built-in Categories</a></li>
-        <li><a class="nav-link" href="index.html#examples">Usage Examples</a></li>
-        <li><a class="nav-link" href="index.html#learning">Learning &amp; Custom Rules</a></li>
-      </ul>
+      <details class="nav-group">
+        <summary class="nav-group-summary"><span>Getting Started</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html#overview">Overview &amp; Simulator</a></li>
+          <li><a class="nav-link" href="index.html#install">Chrome &amp; Edge Install</a></li>
+          <li><a class="nav-link" href="index.html#updating">Updating TabTidy</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group" open>
+        <summary class="nav-group-summary"><span>Visual Tutorial</span><span class="nav-badge">Win &amp; Mac</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#overview">Quick Start</a></li>
+          <li><a class="nav-link" href="#step-1">1. Install &amp; Pin</a></li>
+          <li><a class="nav-link" href="#step-2">2. First Tidy &amp; Actions</a></li>
+          <li><a class="nav-link" href="#step-3">3. Shortcuts &amp; Drag Learning</a></li>
+          <li><a class="nav-link" href="#step-4">4. Settings &amp; Rules</a></li>
+          <li><a class="nav-link" href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group">
+        <summary class="nav-group-summary"><span>Using TabTidy</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html#features">Features &amp; Shortcuts</a></li>
+          <li><a class="nav-link" href="index.html#categories">20 Built-in Categories</a></li>
+          <li><a class="nav-link" href="index.html#examples">Usage Examples</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group">
+        <summary class="nav-group-summary"><span>Rules &amp; Privacy</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html#learning">Learning &amp; Custom Rules</a></li>
+          <li><a class="nav-link" href="index.html#privacy">Permissions &amp; Privacy</a></li>
+        </ul>
+      </details>
     </aside>
 
     <main class="content">

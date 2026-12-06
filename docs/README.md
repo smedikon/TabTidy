@@ -10,6 +10,7 @@
 
 - **[Step-by-Step Visual Tutorial (Windows & macOS) →](./tutorial.md)**
 - [Installation (Google Chrome & Microsoft Edge)](#installation-google-chrome--microsoft-edge)
+- [Updating TabTidy](#updating-tabtidy)
 - [Popup Controls & Keyboard Shortcuts](#popup-controls--keyboard-shortcuts)
 - [5 Concrete Usage Examples](#5-concrete-usage-examples)
 - [How Classification Works](#how-classification-works)
@@ -49,6 +50,11 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 3. Click **Load unpacked**.
 4. Select the exact same `TabTidy` folder.
 5. Click the **Extensions** icon in Edge's toolbar and click **Show in toolbar** (eye icon) next to **TabTidy**.
+
+### Updating TabTidy
+Keep your settings, custom rules, learned corrections, and stashed groups intact when updating:
+- **Installed via Git:** Run `git pull` inside your `TabTidy` folder, then open `chrome://extensions` or `edge://extensions` and click the **Reload (`↻`)** icon on the **TabTidy** card.
+- **Installed via Release ZIP:** Download the newest `TabTidy-v*.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**, extract it over your **existing** `TabTidy` folder (do not remove the extension first), and click **Reload (`↻`)** on `chrome://extensions` or `edge://extensions`.
 
 ---
 

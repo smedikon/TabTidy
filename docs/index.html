@@ -22,8 +22,8 @@
       </a>
       <div class="topbar-actions">
         <a href="https://github.com/smedikon/TabTidy/releases/latest" class="btn btn-sm btn-primary" target="_blank" rel="noreferrer">Download v1.3.0 (.zip)</a>
+        <a href="index.html" class="btn btn-sm btn-nav-active" aria-current="page">Overview</a>
         <a href="tutorial.html" class="btn btn-sm">Tutorial (Win &amp; Mac)</a>
-        <a href="https://github.com/smedikon/TabTidy/blob/main/docs/README.md" class="btn btn-sm" target="_blank" rel="noreferrer">Markdown Guide</a>
         <a href="https://github.com/smedikon/TabTidy" class="btn btn-sm" target="_blank" rel="noreferrer">GitHub Repo</a>
         <button id="theme-toggle" class="btn btn-sm" type="button">Theme: Auto</button>
       </div>
@@ -31,18 +31,49 @@
   </header>
 
   <div class="layout">
-    <aside class="sidebar">
-      <p class="nav-title">Documentation</p>
-      <ul class="nav-list">
-        <li><a class="nav-link" href="#overview">Overview &amp; Simulator</a></li>
-        <li><a class="nav-link" href="tutorial.html">Tutorial (Win &amp; Mac) →</a></li>
-        <li><a class="nav-link" href="#install">Chrome &amp; Edge Install</a></li>
-        <li><a class="nav-link" href="#features">Features &amp; Shortcuts</a></li>
-        <li><a class="nav-link" href="#categories">20 Built-in Categories</a></li>
-        <li><a class="nav-link" href="#examples">Usage Examples</a></li>
-        <li><a class="nav-link" href="#learning">Learning &amp; Custom Rules</a></li>
-        <li><a class="nav-link" href="#privacy">Permissions &amp; Privacy</a></li>
-      </ul>
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <p class="nav-title">Documentation</p>
+        <button id="nav-toggle-all" class="nav-toggle-all" type="button" aria-expanded="false">Expand all</button>
+      </div>
+
+      <details class="nav-group" open>
+        <summary class="nav-group-summary"><span>Getting Started</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#overview">Overview &amp; Simulator</a></li>
+          <li><a class="nav-link" href="#install">Chrome &amp; Edge Install</a></li>
+          <li><a class="nav-link" href="#updating">Updating TabTidy</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group">
+        <summary class="nav-group-summary"><span>Visual Tutorial</span><span class="nav-badge">Win &amp; Mac</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tutorial.html#overview">Quick Start</a></li>
+          <li><a class="nav-link" href="tutorial.html#step-1">1. Install &amp; Pin</a></li>
+          <li><a class="nav-link" href="tutorial.html#step-2">2. First Tidy &amp; Actions</a></li>
+          <li><a class="nav-link" href="tutorial.html#step-3">3. Shortcuts &amp; Drag Learning</a></li>
+          <li><a class="nav-link" href="tutorial.html#step-4">4. Settings &amp; Rules</a></li>
+          <li><a class="nav-link" href="tutorial.html#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group" open>
+        <summary class="nav-group-summary"><span>Using TabTidy</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#features">Features &amp; Shortcuts</a></li>
+          <li><a class="nav-link" href="#categories">20 Built-in Categories</a></li>
+          <li><a class="nav-link" href="#examples">Usage Examples</a></li>
+        </ul>
+      </details>
+
+      <details class="nav-group" open>
+        <summary class="nav-group-summary"><span>Rules &amp; Privacy</span></summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#learning">Learning &amp; Custom Rules</a></li>
+          <li><a class="nav-link" href="#privacy">Permissions &amp; Privacy</a></li>
+        </ul>
+      </details>
     </aside>
 
     <main class="content">
@@ -138,6 +169,35 @@
               <li>Click the <strong>Extensions</strong> icon in the toolbar and click the eye (<strong>Show in toolbar</strong>) icon next to <strong>TabTidy</strong>.</li>
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section id="updating" class="section">
+        <h2>Updating TabTidy</h2>
+        <p class="lead">Keep your installation up to date without losing your settings, custom rules, learned corrections, or stashed groups.</p>
+
+        <div class="card-grid-2">
+          <div class="card">
+            <h3>Installed via Git (Fastest)</h3>
+            <ol class="steps-list">
+              <li>Run <code>git pull</code> inside your <code>TabTidy</code> folder.</li>
+              <li>Open <code>chrome://extensions</code> (Chrome) or <code>edge://extensions</code> (Edge).</li>
+              <li>Click the <strong>Reload (&#8635;)</strong> icon on the <strong>TabTidy</strong> card.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h3>Installed via Release ZIP</h3>
+            <ol class="steps-list">
+              <li>Download the newest <code>TabTidy-v*.zip</code> from <a href="https://github.com/smedikon/TabTidy/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>.</li>
+              <li>Extract and replace the files inside your <strong>existing</strong> <code>TabTidy</code> folder (do not remove the extension first).</li>
+              <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and click the <strong>Reload (&#8635;)</strong> icon on the <strong>TabTidy</strong> card.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:16px;">
+          <strong>Your data stays safe:</strong> Preferences, categories, custom rules, learned corrections, and stashed groups are stored locally in the browser and survive reloads. You can also export a JSON backup anytime under <strong>TabTidy Settings → Backup &amp; transfer</strong>. Automatic background updates become available once TabTidy is published on the Chrome Web Store or Microsoft Edge Add-ons.
         </div>
       </section>
 
