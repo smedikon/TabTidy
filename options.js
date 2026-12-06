@@ -23,6 +23,13 @@
   const chkDeepClassify = document.getElementById('chk-deep-classify');
   const selParkThreshold = document.getElementById('sel-park-threshold');
   const selSuggestionThreshold = document.getElementById('sel-suggestion-threshold');
+  const selSubgroupThreshold = document.getElementById('sel-subgroup-threshold');
+  const chkAutoTidy = document.getElementById('chk-auto-tidy');
+  const chkAutoPark = document.getElementById('chk-auto-park');
+  const ruleTestUrl = document.getElementById('rule-test-url');
+  const ruleTestTitle = document.getElementById('rule-test-title');
+  const ruleTestResult = document.getElementById('rule-test-result');
+  let latestState = null;
   const btnExportBackup = document.getElementById('btn-export-backup');
   const btnImportBackup = document.getElementById('btn-import-backup');
   const importBackupFile = document.getElementById('import-backup-file');
@@ -111,9 +118,18 @@
       acceptBtn.className = 'btn btn-accept btn-small';
       acceptBtn.textContent = 'Accept';
       acceptBtn.addEventListener('click', async () => {
-        await S.assignStranger(item.domain, select.value);
-        showToast(`Rule added for ${item.domain}`);
-        await renderAll();
+        chrome.runtime.sendMessage(
+          { action: 'acceptSuggestion', domain: item.domain, categoryId: select.value },
+          async (res) => {
+            if (chrome.runtime.lastError || !res || !res.ok) {
+              await S.assignStranger(item.domain, select.value);
+              showToast(`Rule added for ${item.domain}`);
+            } else {
+              showToast(res.message || `Rule added for ${item.domain}`);
+            }
+            await renderAll();
+          }
+        );
       });
 
       const dismissBtn = document.createElement('button');
@@ -390,10 +406,35 @@
     }
   }
 
+  function renderRuleTester() {
+    const urlVal = (ruleTestUrl.value || '').trim();
+    const titleVal = (ruleTestTitle.value || '').trim();
+    if (!urlVal && !titleVal) {
+      ruleTestResult.textContent = 'Enter a URL or title above to preview which group and rule matches it.';
+      return;
+    }
+    const info = C.explainTabClassification(urlVal || 'https://example.invalid/', titleVal, latestState);
+    if (!info) {
+      ruleTestResult.textContent = 'Enter a valid URL or title.';
+      return;
+    }
+    ruleTestResult.innerHTML = '';
+    const chip = document.createElement('span');
+    chip.className = 'color-chip';
+    chip.setAttribute('data-color', info.color || 'grey');
+    const txt = document.createElement('span');
+    txt.textContent = `${info.groupTitle} — matched via ${info.reason}`;
+    ruleTestResult.appendChild(chip);
+    ruleTestResult.appendChild(txt);
+  }
+
   function syncPreferencesSwitches(settings) {
     chkCollapseOptions.setAttribute('aria-checked', String(Boolean(settings.collapseInactiveGroups)));
     selParkThreshold.value = String(typeof settings.parkThresholdMinutes === 'number' ? settings.parkThresholdMinutes : 0);
     selSuggestionThreshold.value = String(typeof settings.suggestionThreshold === 'number' ? settings.suggestionThreshold : 3);
+    selSubgroupThreshold.value = String(typeof settings.smartSubgroupThreshold === 'number' ? settings.smartSubgroupThreshold : 4);
+    chkAutoTidy.setAttribute('aria-checked', String(Boolean(settings.autoTidyEnabled)));
+    chkAutoPark.setAttribute('aria-checked', String(Boolean(settings.autoParkEnabled)));
     if (!chrome.permissions || typeof chrome.permissions.contains !== 'function') {
       chkDeepClassify.setAttribute('aria-checked', String(Boolean(settings.deepClassifyEnabled)));
       return;
@@ -405,6 +446,7 @@
 
   async function renderAll() {
     const state = await S.loadState();
+    latestState = state;
 
     document.querySelectorAll('form[data-rule-type]').forEach((form) => {
       const sel = form.querySelector('.category-select');
@@ -418,6 +460,7 @@
     renderCategories(state);
     renderLearnedRules(state);
     syncPreferencesSwitches(state.settings);
+    renderRuleTester();
     renderShortcuts();
   }
 
@@ -542,6 +585,35 @@
     showToast(val === 0 ? 'Suggestions turned off' : `Suggestion sensitivity: ${selSuggestionThreshold.options[selSuggestionThreshold.selectedIndex].text}`);
     await renderAll();
   });
+
+  selSubgroupThreshold.addEventListener('change', async () => {
+    const val = Number(selSubgroupThreshold.value);
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, smartSubgroupThreshold: val } });
+    showToast(val === 0 ? 'Smart sub-groups turned off' : `Smart sub-group threshold: ${selSubgroupThreshold.options[selSubgroupThreshold.selectedIndex].text}`);
+  });
+
+  chkAutoTidy.addEventListener('click', async () => {
+    const nextVal = chkAutoTidy.getAttribute('aria-checked') !== 'true';
+    chkAutoTidy.setAttribute('aria-checked', String(nextVal));
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, autoTidyEnabled: nextVal } });
+    showToast(nextVal ? 'Auto-tidy new tabs enabled' : 'Auto-tidy new tabs disabled');
+  });
+
+  chkAutoPark.addEventListener('click', async () => {
+    const nextVal = chkAutoPark.getAttribute('aria-checked') !== 'true';
+    chkAutoPark.setAttribute('aria-checked', String(nextVal));
+    const st = await S.loadState();
+    await S.saveState({ settings: { ...st.settings, autoParkEnabled: nextVal } });
+    if (chrome.runtime && typeof chrome.runtime.sendMessage === 'function') {
+      chrome.runtime.sendMessage({ action: 'syncAlarms' });
+    }
+    showToast(nextVal ? 'Scheduled Auto-Park enabled' : 'Scheduled Auto-Park disabled');
+  });
+
+  ruleTestUrl.addEventListener('input', renderRuleTester);
+  ruleTestTitle.addEventListener('input', renderRuleTester);
 
   btnExportBackup.addEventListener('click', async () => {
     const data = await S.exportBackupFromStorage();

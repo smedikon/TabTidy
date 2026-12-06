@@ -17,6 +17,9 @@
   const btnExpandAll = document.getElementById('btn-expand-all');
   const btnCollapseAll = document.getElementById('btn-collapse-all');
   const btnUngroupAll = document.getElementById('btn-ungroup-all');
+  const btnResort = document.getElementById('btn-resort');
+  const btnScopeWindow = document.getElementById('scope-window');
+  const btnScopeAll = document.getElementById('scope-all');
   const openSidePanelBtn = document.getElementById('open-sidepanel-btn');
   const openOptionsBtn = document.getElementById('open-options-btn');
   const unsupportedBanner = document.getElementById('unsupported-banner');
@@ -36,6 +39,7 @@
 
   const isSidePanel = new URLSearchParams(window.location.search).get('mode') === 'sidepanel';
   let currentWindowId = null;
+  let currentScope = 'window';
   const expandedGroupIds = new Set();
   const UNGROUPED_KEY = '__ungrouped_drawer__';
   let searchQuery = '';
@@ -72,6 +76,18 @@
       const q = typeof windowId === 'number' ? { windowId } : { currentWindow: true };
       chrome.tabs.query(q, (tabs) => {
         if (chrome.runtime.lastError) {
+          resolve([]);
+          return;
+        }
+        resolve(tabs || []);
+      });
+    });
+  }
+
+  function queryAllWindowTabs() {
+    return new Promise((resolve) => {
+      chrome.tabs.query({}, (tabs) => {
+        if (chrome.runtime && chrome.runtime.lastError) {
           resolve([]);
           return;
         }
@@ -376,10 +392,20 @@
       acceptBtn.className = 'btn btn-accept';
       acceptBtn.textContent = 'Accept';
       acceptBtn.addEventListener('click', async () => {
-        await S.assignStranger(item.domain, select.value);
-        const cat = assignableCategories.find((c) => c.id === select.value);
-        const label = cat ? C.formatGroupTitle(cat) : select.value;
-        setStatus(`Assigned ${item.domain} → ${label}`, false);
+        const res = await sendRuntimeMessage({
+          action: 'acceptSuggestion',
+          windowId: currentWindowId,
+          domain: item.domain,
+          categoryId: select.value
+        });
+        if (res && res.ok) {
+          setStatus(res.message || `Assigned ${item.domain}`, false);
+        } else {
+          await S.assignStranger(item.domain, select.value);
+          const cat = assignableCategories.find((c) => c.id === select.value);
+          const label = cat ? C.formatGroupTitle(cat) : select.value;
+          setStatus(`Assigned ${item.domain} → ${label}`, false);
+        }
         await refreshState();
       });
 
@@ -622,6 +648,9 @@
     btnExpandAll.disabled = !tabGroupsOk || !hasGroups;
     btnCollapseAll.disabled = !tabGroupsOk || !hasGroups;
     btnUngroupAll.disabled = !tabGroupsOk || !hasGroups;
+    if (btnResort) {
+      btnResort.disabled = !tabGroupsOk || (tabs.length === 0);
+    }
 
     groupsHeadingEl.textContent = groups.length === 1
       ? '1 group'
@@ -902,6 +931,14 @@
     }
   }
 
+  function syncScopeButtons(scope) {
+    currentScope = scope === 'all' ? 'all' : 'window';
+    btnScopeWindow.classList.toggle('is-active', currentScope === 'window');
+    btnScopeWindow.setAttribute('aria-pressed', String(currentScope === 'window'));
+    btnScopeAll.classList.toggle('is-active', currentScope === 'all');
+    btnScopeAll.setAttribute('aria-pressed', String(currentScope === 'all'));
+  }
+
   async function refreshState() {
     const [state, tabs, groups, popupMeta] = await Promise.all([
       S.loadState(),
@@ -910,13 +947,17 @@
       sendRuntimeMessage({ action: 'getPopupState', windowId: currentWindowId })
     ]);
 
+    syncScopeButtons(state.settings.actionScope);
+    const scopeTabs = currentScope === 'all' ? await queryAllWindowTabs() : tabs;
+
     const tabGroupsOk = Boolean(chrome.tabGroups && typeof chrome.tabs.group === 'function');
-    const metrics = computeWindowMetrics(tabs, state);
+    const metrics = computeWindowMetrics(scopeTabs, state);
 
     const dupLabel = metrics.dupCount === 0
       ? '0 duplicates'
       : `${metrics.dupCount} ${metrics.dupCount === 1 ? 'duplicate' : 'duplicates'}`;
-    windowSummaryEl.textContent = `${metrics.openCount} open ${metrics.openCount === 1 ? 'tab' : 'tabs'} · ${dupLabel}`;
+    const scopeSuffix = currentScope === 'all' ? ' (all windows)' : '';
+    windowSummaryEl.textContent = `${metrics.openCount} open ${metrics.openCount === 1 ? 'tab' : 'tabs'} · ${dupLabel}${scopeSuffix}`;
 
     unsupportedBanner.hidden = tabGroupsOk;
     btnTidy.disabled = !tabGroupsOk;
@@ -937,7 +978,7 @@
   }
 
   async function runAction(actionName) {
-    const res = await sendRuntimeMessage({ action: actionName, windowId: currentWindowId });
+    const res = await sendRuntimeMessage({ action: actionName, windowId: currentWindowId, scope: currentScope });
     if (res && res.ok) {
       setStatus(buildTidySummaryText(res, actionName), false);
     } else {
@@ -949,9 +990,18 @@
   btnTidy.addEventListener('click', () => runAction('tidy'));
   btnPark.addEventListener('click', () => runAction('parkInactive'));
   btnDuplicates.addEventListener('click', () => runAction('closeDuplicates'));
+  btnResort.addEventListener('click', () => runAction('reSort'));
   btnExpandAll.addEventListener('click', () => runAction('expandAll'));
   btnCollapseAll.addEventListener('click', () => runAction('collapseAll'));
   btnUngroupAll.addEventListener('click', () => runAction('ungroupAll'));
+
+  async function setScope(nextScope) {
+    syncScopeButtons(nextScope);
+    await sendRuntimeMessage({ action: 'setActionScope', value: nextScope });
+    await refreshState();
+  }
+  btnScopeWindow.addEventListener('click', () => setScope('window'));
+  btnScopeAll.addEventListener('click', () => setScope('all'));
   btnUndo.addEventListener('click', async () => {
     const res = await sendRuntimeMessage({ action: 'undoLast', windowId: currentWindowId });
     if (res && res.ok) {

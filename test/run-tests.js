@@ -108,11 +108,13 @@ function createChromeMock() {
     onStartup: [],
     onMessage: [],
     onCommand: [],
+    onAlarm: [],
     tabsOnUpdated: [],
     tabsOnRemoved: [],
     tabGroupsOnRemoved: [],
     tabGroupsOnUpdated: []
   };
+  const activeAlarms = new Map();
   let storageGetCalls = 0;
   let grantedPermissions = false;
   const mockMetadataByTabId = {};
@@ -183,7 +185,17 @@ function createChromeMock() {
     },
     windows: {
       getLastFocused: (_opts, cb) => cb({ id: 1 }),
-      getCurrent: (_opts, cb) => cb({ id: 1 })
+      getCurrent: (_opts, cb) => cb({ id: 1 }),
+      getAll: (_opts, cb) => {
+        const winIds = Array.from(new Set(tabs.map((t) => t.windowId)));
+        if (winIds.length === 0) winIds.push(1);
+        cb(winIds.map((id) => ({ id, type: 'normal' })));
+      }
+    },
+    alarms: {
+      create: (name, info) => { activeAlarms.set(name, info || {}); },
+      clear: (name) => { activeAlarms.delete(name); },
+      onAlarm: { addListener: (fn) => listeners.onAlarm.push(fn) }
     },
     tabs: {
       onUpdated: { addListener: (fn) => listeners.tabsOnUpdated.push(fn) },
@@ -256,6 +268,20 @@ function createChromeMock() {
         tab.discarded = true;
         cb(clone(tab));
       },
+      move: (tabIds, props, cb) => {
+        const ids = Array.isArray(tabIds) ? tabIds : [tabIds];
+        let targetIdx = typeof (props && props.index) === 'number' ? props.index : tabs.length;
+        for (const id of ids) {
+          const curIdx = tabs.findIndex((t) => t.id === id);
+          if (curIdx === -1) continue;
+          const [item] = tabs.splice(curIdx, 1);
+          const bounded = Math.max(0, Math.min(targetIdx, tabs.length));
+          tabs.splice(bounded, 0, item);
+          targetIdx = bounded + 1;
+        }
+        tabs.forEach((t, i) => { t.index = i; });
+        if (cb) cb(clone(tabs));
+      },
       create: (props, cb) => {
         const tab = {
           id: nextTabId++,
@@ -323,7 +349,7 @@ function createChromeMock() {
     tabDefs.forEach((def, idx) => {
       tabs.push({
         id: def.id || nextTabId++,
-        windowId: 1,
+        windowId: def.windowId || 1,
         index: idx,
         url: def.url,
         title: def.title || '',
@@ -360,6 +386,7 @@ function createChromeMock() {
     setGrantedPermissions: (val) => { grantedPermissions = val; },
     getStorageGetCalls: () => storageGetCalls,
     resetStorageGetCalls: () => { storageGetCalls = 0; },
+    getAlarms: () => activeAlarms,
     resetWindow,
     simulateUserDrag,
     resetAllStorage
@@ -909,6 +936,93 @@ const stashMergeRes = await S.importBackupMerge(backupWithStash);
 assertEqual(stashMergeRes.addedStashed, 1, 'Backup merge imports non-duplicate stashedGroups');
 const stashDupMerge = await S.importBackupMerge(backupWithStash);
 assertEqual(stashDupMerge.addedStashed, 0, 'Backup merge skips duplicate stashedGroup IDs');
+
+// =========================================================================
+// Test 11: v1.3.0 Rule Tester, Sub-group Threshold, Instant Accept Move, Re-Sort, Multi-Window & Autopilot
+// =========================================================================
+mock.resetAllStorage();
+await S.addCustomRule({ type: 'domain', pattern: 'corp-wiki.example', categoryId: 'work' });
+let st11 = await S.loadState();
+
+// 11a. Rule Tester explainTabClassification
+const exCustom = C.explainTabClassification('corp-wiki.example/page', 'Wiki', st11);
+assert(!exCustom.skipped && exCustom.categoryId === 'work' && exCustom.reason === 'Custom rule', 'Rule Tester explains custom rule');
+const exDomain = C.explainTabClassification('https://mail.google.com/mail/u/0/#inbox', 'Inbox', st11);
+assert(!exDomain.skipped && exDomain.categoryId === 'email' && exDomain.reason === 'Built-in domain list', 'Rule Tester explains built-in domain');
+const exInternal = C.explainTabClassification('chrome://extensions', 'Extensions', st11);
+assert(exInternal.skipped && exInternal.source === 'internal', 'Rule Tester marks internal pages skipped');
+
+// 11b. Configurable smartSubgroupThreshold (0 = Off, 3 = splits at 3)
+mock.resetAllStorage();
+mock.resetWindow([
+  { url: 'https://github.com/vercel/next.js/issues/1', title: 'Issue 1' },
+  { url: 'https://github.com/vercel/next.js/issues/2', title: 'Issue 2' },
+  { url: 'https://github.com/vercel/next.js/pulls', title: 'PRs' }
+]);
+await S.saveState({ settings: { ...(await S.loadState()).settings, smartSubgroupThreshold: 0 } });
+await BG.tidyTabs(1, 'window');
+assert(!mock.groups.some((g) => g.title === '💻 next.js'), 'smartSubgroupThreshold=0 keeps tabs in Dev & Code');
+mock.resetWindow([
+  { url: 'https://github.com/vercel/next.js/issues/1', title: 'Issue 1' },
+  { url: 'https://github.com/vercel/next.js/issues/2', title: 'Issue 2' },
+  { url: 'https://github.com/vercel/next.js/pulls', title: 'PRs' }
+]);
+await S.saveState({ settings: { ...(await S.loadState()).settings, smartSubgroupThreshold: 3 } });
+await BG.tidyTabs(1, 'window');
+assert(mock.groups.some((g) => g.title === '💻 next.js'), 'smartSubgroupThreshold=3 splits 3 repo tabs');
+
+// 11c. Instant Move on Suggestion Accept
+mock.resetAllStorage();
+mock.resetWindow([
+  { id: 951, url: 'https://newportal.example/a', title: 'Portal A' },
+  { id: 952, url: 'https://newportal.example/b', title: 'Portal B' }
+]);
+await BG.tidyTabs(1, 'window');
+assertEqual(mock.groups.find((g) => g.id === mock.tabs[0].groupId).title, '🔖 Other', 'Starts in Other');
+const acceptRes = await BG.acceptSuggestion(1, 'newportal.example', 'work');
+assert(acceptRes.ok && acceptRes.movedCount === 2, 'acceptSuggestion immediately moves both open matching tabs');
+assertEqual(mock.groups.find((g) => g.id === mock.tabs[0].groupId).title, '🤝 Work & Collaboration', 'Tabs moved into Work & Collaboration');
+
+// 11d. Re-sort & Alphabetical ordering after new custom rule
+await S.addCustomRule({ type: 'domain', pattern: 'z-docs.example', categoryId: 'documents' });
+mock.resetWindow([
+  { id: 961, url: 'https://youtube.com/watch?v=1', title: 'Zebra Video' },
+  { id: 962, url: 'https://z-docs.example/spec', title: 'Alpha Spec' }
+]);
+await BG.tidyTabs(1, 'window');
+const resortRes = await BG.reSortWindow(1, 'window');
+assert(resortRes.ok && resortRes.sortedTabs === 2, 'reSortWindow sorts grouped tabs');
+assertEqual(mock.tabs[0].title, 'Alpha Spec', 'Alphabetical Re-sort puts Documents & Office before Video & Streaming');
+
+// 11e. All Windows Close Duplicates + Undo across multiple windows
+mock.resetAllStorage();
+mock.resetWindow([
+  { id: 971, windowId: 1, url: 'https://example.org/shared?utm_source=a', title: 'Win1 Active', active: true },
+  { id: 972, windowId: 2, url: 'https://example.org/shared#frag', title: 'Win2 Dup' }
+]);
+const dupAllRes = await BG.closeDuplicates(1, 'all');
+assertEqual(dupAllRes.closedCount, 1, 'All-windows closeDuplicates closes cross-window duplicate');
+assertEqual(mock.tabs.length, 1, '1 tab remains after cross-window deduplication');
+const undoDupAll = await BG.undoLastAction(1);
+assert(undoDupAll.ok && undoDupAll.restoredCount === 1, 'Undo restores cross-window duplicate');
+assertEqual(mock.tabs[1].windowId, 2, 'Restored duplicate returns to original windowId 2');
+
+// 11f. Scheduled Auto-Park alarm & 15-minute safety floor
+mock.resetAllStorage();
+await BG.syncAutoParkAlarm(true);
+assert(mock.getAlarms().has('tabtidy-auto-park'), 'syncAutoParkAlarm registers alarm when enabled');
+const now11 = Date.now();
+await S.saveState({ settings: { ...(await S.loadState()).settings, parkThresholdMinutes: 0, autoParkEnabled: true } });
+mock.resetWindow([
+  { id: 981, url: 'https://example.com/fresh', title: 'Fresh 5m', lastAccessed: now11 - 5 * 60 * 1000 },
+  { id: 982, url: 'https://example.com/old', title: 'Old 25m', lastAccessed: now11 - 25 * 60 * 1000 }
+]);
+const autoParkRes = await BG.handleAutoParkAlarm();
+assertEqual(autoParkRes.parkedCount, 1, 'Scheduled Auto-Park enforces 15m safety floor even when threshold is Immediate');
+assertEqual(mock.tabs[0].discarded, false, '5m tab protected by 15m auto-park floor');
+assertEqual(mock.tabs[1].discarded, true, '25m tab parked by Scheduled Auto-Park');
+await BG.syncAutoParkAlarm(false);
+assert(!mock.getAlarms().has('tabtidy-auto-park'), 'syncAutoParkAlarm clears alarm when disabled');
 
 print('ALL TABTIDY AUTOMATED TESTS PASSED!');
 }

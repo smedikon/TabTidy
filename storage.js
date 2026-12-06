@@ -24,23 +24,35 @@
 
   const VALID_PARK_THRESHOLDS = [0, 15, 30, 60, 240];
   const VALID_SUGGESTION_THRESHOLDS = [0, 2, 3, 5];
+  const VALID_SUBGROUP_THRESHOLDS = [0, 3, 4, 6];
+  const VALID_ACTION_SCOPES = ['window', 'all'];
 
   const DEFAULT_SETTINGS = {
     collapseInactiveGroups: false,
     deepClassifyEnabled: false,
     parkThresholdMinutes: 0,
-    suggestionThreshold: 3
+    suggestionThreshold: 3,
+    smartSubgroupThreshold: 4,
+    autoTidyEnabled: false,
+    autoParkEnabled: false,
+    actionScope: 'window'
   };
 
   function normalizeSettings(rawSettings) {
     const src = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
     const park = Number(src.parkThresholdMinutes);
     const sug = src.suggestionThreshold === 0 ? 0 : Number(src.suggestionThreshold);
+    const sub = src.smartSubgroupThreshold === 0 ? 0 : Number(src.smartSubgroupThreshold);
+    const scope = typeof src.actionScope === 'string' ? src.actionScope : 'window';
     return {
       collapseInactiveGroups: Boolean(src.collapseInactiveGroups),
       deepClassifyEnabled: Boolean(src.deepClassifyEnabled),
       parkThresholdMinutes: VALID_PARK_THRESHOLDS.includes(park) ? park : 0,
-      suggestionThreshold: VALID_SUGGESTION_THRESHOLDS.includes(sug) ? sug : 3
+      suggestionThreshold: VALID_SUGGESTION_THRESHOLDS.includes(sug) ? sug : 3,
+      smartSubgroupThreshold: VALID_SUBGROUP_THRESHOLDS.includes(sub) ? sub : 4,
+      autoTidyEnabled: Boolean(src.autoTidyEnabled),
+      autoParkEnabled: Boolean(src.autoParkEnabled),
+      actionScope: VALID_ACTION_SCOPES.includes(scope) ? scope : 'window'
     };
   }
 
@@ -437,7 +449,11 @@
       settings: {
         collapseInactiveGroups: settings.collapseInactiveGroups,
         parkThresholdMinutes: settings.parkThresholdMinutes,
-        suggestionThreshold: settings.suggestionThreshold
+        suggestionThreshold: settings.suggestionThreshold,
+        smartSubgroupThreshold: settings.smartSubgroupThreshold,
+        autoTidyEnabled: settings.autoTidyEnabled,
+        autoParkEnabled: settings.autoParkEnabled,
+        actionScope: settings.actionScope
       },
       categories: clone((state && state.categories) || []),
       customRules: clone((state && state.customRules) || []),
@@ -468,6 +484,18 @@
         : {}),
       ...(inSettings.suggestionThreshold !== undefined
         ? { suggestionThreshold: inSettings.suggestionThreshold }
+        : {}),
+      ...(inSettings.smartSubgroupThreshold !== undefined
+        ? { smartSubgroupThreshold: inSettings.smartSubgroupThreshold }
+        : {}),
+      ...(typeof inSettings.autoTidyEnabled === 'boolean'
+        ? { autoTidyEnabled: inSettings.autoTidyEnabled }
+        : {}),
+      ...(typeof inSettings.autoParkEnabled === 'boolean'
+        ? { autoParkEnabled: inSettings.autoParkEnabled }
+        : {}),
+      ...(typeof inSettings.actionScope === 'string'
+        ? { actionScope: inSettings.actionScope }
         : {}),
       deepClassifyEnabled: state.settings.deepClassifyEnabled
     });
@@ -581,6 +609,8 @@
   root.TabTidyStorage = {
     VALID_PARK_THRESHOLDS,
     VALID_SUGGESTION_THRESHOLDS,
+    VALID_SUBGROUP_THRESHOLDS,
+    VALID_ACTION_SCOPES,
     DEFAULT_CUSTOM_RULES,
     DEFAULT_SETTINGS,
     SUGGESTION_THRESHOLD,

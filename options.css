@@ -337,6 +337,22 @@ h3 {
   gap: var(--space-4);
 }
 
+.rule-tester-block {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.rule-test-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  min-height: 24px;
+}
+
 .rule-block {
   display: flex;
   flex-direction: column;

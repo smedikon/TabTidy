@@ -31,6 +31,7 @@ This data never uses `chrome.storage.sync` and never leaves your browser profile
 - **`tabGroups`**: Creates, names, colours, expands, collapses, and ungroups browser tab groups, and listens for manual tab-group drags so TabTidy can learn your preferences.
 - **`storage`**: Persists your rules, categories, stashed groups, and preferences in `chrome.storage.local`.
 - **`sidePanel`**: Lets you optionally open TabTidy in Chrome or Edge's persistent Side Panel from the popup header.
+- **`alarms`**: Used strictly locally only if you enable optional **Scheduled Auto-Park** in **TabTidy Settings**.
 
 TabTidy requests **zero host permissions** on install.
 

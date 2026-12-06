@@ -2,7 +2,7 @@
 
 > **Start Here — Guided Visual Walkthrough:** New to TabTidy? Follow the **[Step-by-Step Visual Tutorial (Windows & macOS)](./tutorial.md)** on GitHub, or view it on the **[live GitHub Pages site](https://smedikon.github.io/TabTidy/tutorial.html)**.  
 > **Live Interactive Simulator:** Try the **[Interactive TabTidy Simulator](https://smedikon.github.io/TabTidy/)** on GitHub Pages (or open `docs/index.html` locally in Chrome or Edge).  
-> **Latest Download:** Grab `TabTidy-v1.2.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
+> **Latest Download:** Grab `TabTidy-v1.3.0.zip` from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)**.
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](images/before-after.svg)
 
@@ -28,7 +28,7 @@ TabTidy works identically in both Google Chrome and Microsoft Edge from the same
 
 ### 1. Get the `TabTidy` Folder
 
-- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.2.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
+- **Option A — Download Release ZIP (Recommended):** Download **`TabTidy-v1.3.0.zip`** from **[GitHub Releases](https://github.com/smedikon/TabTidy/releases/latest)** and extract it to a permanent folder on disk (make sure `manifest.json` sits directly inside).
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git
@@ -64,7 +64,8 @@ Keep the folder in a permanent location on your disk (make sure `manifest.json` 
 | **Search & Ungrouped drawer** | Live-filter open tabs or groups (`Enter` jumps to the top match) and expand **Ungrouped** to inspect, close (`×`), or move loose tabs before tidying | — |
 | **Stash / Restore (one-shot)** | Per-group **Stash** saves the group and closes its tabs (with footer **Undo**); **Restore** in the **Stashed** tray reopens the exact coloured group and clears it from the tray | — |
 | **Side Panel pop-out** | Header icon opens TabTidy in Chrome or Edge's persistent Side Panel with automatic live tab sync | — |
-| **Undo (footer)** | Reverses the most recent **Tidy now** (ungroups those tabs), **Close duplicates** (reopens closed duplicate URLs), or **Stash** | — |
+| **This window / All windows** | Scope switch for **Tidy now**, **Close duplicates**, **Park inactive**, and **Re-sort** | — |
+| **Re-sort** | Re-evaluates existing groups against updated rules/colours and sorts groups & tabs alphabetically | — |
 | **Collapse groups I'm not in** | Remembered switch that automatically collapses every group except the active tab's group | — |
 
 Customize or assign any shortcut at `chrome://extensions/shortcuts` (Chrome) or `edge://extensions/shortcuts` (Edge).
@@ -163,7 +164,7 @@ Open **TabTidy Settings** via the top-right **settings sliders icon** in the pop
 - **Custom Rules**: Add, edit, or delete rules for `Domain contains`, `URL path contains`, and `Title contains`. Pre-seeded with two editable SharePoint examples (`/Recordings/` and `Contoso Intranet`).
 - **Categories**: Change the emoji or colour of any built-in category, or add custom categories (if you leave the emoji blank, TabTidy picks one automatically from a built-in keyword dictionary and falls back to `🔖`).
 - **Learned Rules**: Inspect every domain learned from your drags, delete individual entries, or click **Reset all learned**.
-- **Preferences & Backup**: Adjust **Park threshold** (`Immediate` default, `15m`, `30m`, `1h`, `4h`) and **Suggestion sensitivity** (`Off / 2 / 3 / 5 sessions`), and use **Export JSON** / **Import JSON (Merge)** under **Backup & transfer** to move rules across computers without overwriting existing ones.
+- **Preferences & Backup:** Adjust **Park threshold** (`Immediate` default, `15m`, `30m`, `1h`, `4h`), **Suggestion sensitivity** (`Off / 2 / 3 / 5 sessions`), **Smart sub-group threshold** (`Off / 3 / 4 / 6 tabs`), opt-in **Auto-tidy new tabs** & **Scheduled Auto-Park**, test any URL in the **Rule tester**, and use **Export JSON** / **Import JSON (Merge)** under **Backup & transfer**.
 
 ---
 

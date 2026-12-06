@@ -1302,9 +1302,14 @@
   }
 
   /**
-   * Computes tab-group assignments for all eligible ungrouped, non-pinned, non-internal tabs.
+   * Computes tab-group assignments for all eligible ungrouped (or all, when includeGrouped)
+   * non-pinned, non-internal tabs.
    */
-  function planGrouping(tabs, state, existingGroups, metadataByTabId) {
+  function planGrouping(tabs, state, existingGroups, metadataByTabId, options) {
+    const includeGrouped = Boolean(options && options.includeGrouped);
+    const subThreshold = state && state.settings && typeof state.settings.smartSubgroupThreshold === 'number'
+      ? state.settings.smartSubgroupThreshold
+      : SMART_SUBGROUP_THRESHOLD;
     const categoryLookup = buildCategoryLookup(state && state.categories);
     const existingTitleSet = new Set(
       (existingGroups || [])
@@ -1317,7 +1322,7 @@
 
     for (const tab of tabs || []) {
       if (!tab || tab.pinned) continue;
-      if (typeof tab.groupId === 'number' && tab.groupId !== -1) continue;
+      if (!includeGrouped && typeof tab.groupId === 'number' && tab.groupId !== -1) continue;
       const rawUrl = tab.url || tab.pendingUrl || '';
       if (isInternalUrl(rawUrl)) continue;
 
@@ -1377,31 +1382,31 @@
         if (result.customGroupColor && VALID_GROUP_COLORS.includes(result.customGroupColor)) {
           groupColor = result.customGroupColor;
         }
-      } else if (result.categoryId === 'sharepoint' && result.siteName) {
+      } else if (subThreshold > 0 && result.categoryId === 'sharepoint' && result.siteName) {
         const candidateTitle = `${spCat.emoji} ${result.siteName}`;
         const count = spSiteCounts.get(result.siteName.toLowerCase()) || 0;
-        if (count >= SMART_SUBGROUP_THRESHOLD || existingTitleSet.has(candidateTitle)) {
+        if (count >= subThreshold || existingTitleSet.has(candidateTitle)) {
           groupTitle = candidateTitle;
           groupColor = spCat.color;
           isSmartSubGroup = true;
         }
-      } else if (result.categoryId === 'dev') {
+      } else if (subThreshold > 0 && result.categoryId === 'dev') {
         const repo = extractGitHubRepoName(rawUrl);
         if (repo) {
           const candidateTitle = `${devCat.emoji} ${repo}`;
           const count = repoCounts.get(repo.toLowerCase()) || 0;
-          if (count >= SMART_SUBGROUP_THRESHOLD || existingTitleSet.has(candidateTitle)) {
+          if (count >= subThreshold || existingTitleSet.has(candidateTitle)) {
             groupTitle = candidateTitle;
             groupColor = devCat.color;
             isSmartSubGroup = true;
           }
         }
-      } else if (result.categoryId === 'other' && result.domain && result.source !== 'learned') {
+      } else if (subThreshold > 0 && result.categoryId === 'other' && result.domain && result.source !== 'learned') {
         const siteLabel = friendlySiteNameFromDomain(result.domain);
         const emoji = autoPickEmoji(siteLabel, result.domain);
         const candidateTitle = `${emoji} ${siteLabel}`;
         const count = otherDomainCounts.get(result.domain) || 0;
-        if (count >= SMART_SUBGROUP_THRESHOLD || existingTitleSet.has(candidateTitle)) {
+        if (count >= subThreshold || existingTitleSet.has(candidateTitle)) {
           groupTitle = candidateTitle;
           groupColor = otherCat.color;
           isSmartSubGroup = true;
@@ -1426,6 +1431,59 @@
     };
   }
 
+  const SOURCE_LABELS = {
+    custom: 'Custom rule',
+    learned: 'Learned drag rule',
+    sharepoint: 'SharePoint / Microsoft 365',
+    domain: 'Built-in domain list',
+    path: 'URL path pattern',
+    title: 'Tab title keyword',
+    metadata: 'Deep Classify metadata',
+    fallback: 'Fallback (Other)'
+  };
+
+  function explainTabClassification(rawUrl, title, state) {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) return null;
+    const normalizedUrl = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+    if (isInternalUrl(normalizedUrl)) {
+      return {
+        skipped: true,
+        categoryId: null,
+        groupTitle: 'Skipped',
+        color: 'grey',
+        source: 'internal',
+        reason: 'Browser internal page (always skipped)'
+      };
+    }
+
+    const res = classifyTab({ url: normalizedUrl, title: String(title || '').trim() }, state, null);
+    if (res.categoryId === '__ungrouped__') {
+      return {
+        skipped: true,
+        categoryId: '__ungrouped__',
+        groupTitle: 'Leave ungrouped',
+        color: 'grey',
+        source: 'learned',
+        reason: 'Learned rule: Leave ungrouped'
+      };
+    }
+
+    const lookup = buildCategoryLookup(state && state.categories);
+    const cat = lookup.get(res.categoryId) || lookup.get('other');
+    const groupTitle = res.customGroupTitle || formatGroupTitle(cat);
+    const color = res.customGroupColor || (cat && cat.color) || 'grey';
+    return {
+      skipped: false,
+      categoryId: res.categoryId,
+      groupTitle,
+      color,
+      source: res.source,
+      reason: SOURCE_LABELS[res.source] || 'Built-in rule'
+    };
+  }
+
   root.TabTidyClassifier = {
     VALID_GROUP_COLORS,
     BUILTIN_CATEGORIES,
@@ -1444,6 +1502,7 @@
     pickDuplicateKeeper,
     extractSharePointSiteName,
     classifyTab,
+    explainTabClassification,
     planGrouping,
     resolveGroupTitleToCategory,
     formatGroupTitle,

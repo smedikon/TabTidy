@@ -42,6 +42,10 @@
     </div>
 
     <section class="actions-block" aria-label="Quick actions">
+      <div class="scope-bar" role="group" aria-label="Action scope">
+        <button id="scope-window" type="button" class="scope-btn is-active" aria-pressed="true">This window</button>
+        <button id="scope-all" type="button" class="scope-btn" aria-pressed="false">All windows</button>
+      </div>
       <button id="btn-tidy" class="btn btn-primary" type="button">
         <span>Tidy now</span>
         <span id="tidy-count" class="btn-count num" hidden>0</span>
@@ -66,6 +70,7 @@
       <div class="groups-toolbar">
         <span id="groups-heading" class="groups-heading num">Groups</span>
         <div class="group-bulk-actions" role="group" aria-label="All groups controls">
+          <button id="btn-resort" class="btn-inline" type="button" title="Re-sort all groups and tabs alphabetically">Re-sort</button>
           <button id="btn-expand-all" class="btn-inline" type="button" title="Expand all tab groups">Expand</button>
           <button id="btn-collapse-all" class="btn-inline" type="button" title="Collapse all tab groups">Collapse</button>
           <button id="btn-ungroup-all" class="btn-inline" type="button" title="Ungroup all tabs in this window">Ungroup</button>

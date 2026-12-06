@@ -39,7 +39,7 @@ jobs:
 
           manifest = json.load(open('manifest.json', encoding='utf-8'))
           assert manifest['manifest_version'] == 3, 'Expected MV3'
-          assert manifest['permissions'] == ['tabs', 'tabGroups', 'storage', 'sidePanel']
+          assert manifest['permissions'] == ['tabs', 'tabGroups', 'storage', 'sidePanel', 'alarms']
 
           for svg in ['docs/images/before-after.svg', 'docs/images/tutorial-install-win-mac.svg', 'docs/images/tutorial-shortcuts-and-drag.svg']:
               ET.parse(svg)

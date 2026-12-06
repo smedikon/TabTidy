@@ -4,7 +4,7 @@
 
 TabTidy sorts open browser tabs into named, coloured, emoji-prefixed tab groups, closes duplicate URLs safely, parks inactive tabs to save memory, and learns from your manual drag corrections — all stored locally on your machine with zero network requests.
 
-[Download v1.2.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
+[Download v1.3.0 ZIP](https://github.com/smedikon/TabTidy/releases/latest) · [Visual Tutorial (Win & Mac)](./docs/tutorial.md) · [Live Interactive Simulator](https://smedikon.github.io/TabTidy/) · [Full Documentation](./docs/README.md) · [Privacy Policy](./PRIVACY.md) · [MIT License](./LICENSE)
 
 ![TabTidy before and after: eight loose tabs with two duplicates become six colour-coded groups after one click of Tidy now](./docs/images/before-after.svg)
 
@@ -12,9 +12,11 @@ TabTidy sorts open browser tabs into named, coloured, emoji-prefixed tab groups,
 
 ## Features
 
-- **Tidy now & 1-click Undo:** Classifies ungrouped, non-pinned, non-internal tabs in your current window into 20 built-in categories (plus smart sub-groups), reusing matching existing groups — with a footer **Undo** button to reverse the last tidy or duplicate cleanup.
+- **Tidy now, Re-sort & 1-click Undo:** Classifies ungrouped, non-pinned, non-internal tabs into 20 built-in categories (plus configurable smart sub-groups), **Re-sort** updates existing groups alphabetically after rule changes, and footer **Undo** reverses the last tidy, duplicate cleanup, or stash.
+- **This window / All windows Scope:** Switch between current-window and all-windows scope for **Tidy now**, **Close duplicates**, **Park inactive**, and **Re-sort**.
 - **Close duplicates:** Detects equal normalized URLs (stripping `#fragments`, trailing slashes, `utm_*`, `fbclid`, `gclid`, and common click-tracking params while preserving real query parameters) and keeps **pinned → active → leftmost**.
-- **Park inactive:** Unloads inactive background tabs from memory to free RAM (either **Immediate** by default or after a configurable `15m / 30m / 1h / 4h` idle delay) — automatically protecting active, pinned, audible, and unsaved-form (`●`, `(unsaved)`) tabs.
+- **Park inactive & Opt-In Autopilot:** Unloads inactive background tabs immediately or after a `15m / 30m / 1h / 4h` delay, plus optional (off-by-default) **Auto-tidy new tabs** and **Scheduled Auto-Park** in **TabTidy Settings**.
+- **Rule Tester & Instant Suggestions:** Preview which rule matches any URL/title live inside **TabTidy Settings**, and clicking **Accept** on a frequent-domain suggestion immediately moves matching open tabs into that group.
 - **Groups, Search, Tab Close & Side Panel:** Filter tabs or groups live (press `Enter` to jump to the top match), inspect loose tabs in the collapsible **Ungrouped** drawer, close individual tabs (`×`), or click the header icon to pop TabTidy into the persistent **Side Panel**.
 - **Session Stashing (One-Shot):** Click **Stash** on any group to save its colour, title, and tabs locally and close them out of your tab strip (with footer **Undo**); click **Restore** in the **Stashed** tray to reopen the exact group and remove it from the tray.
 - **Drag-to-learn & customizable suggestions:** Dragging a tab out of a TabTidy group into another group teaches TabTidy `domain → category` locally; unmatched domains surface an inline **Accept** / **Dismiss** suggestion card after your chosen threshold (`Off / 2 / 3 / 5 sessions`).
@@ -28,7 +30,7 @@ The same download works identically in both **Google Chrome** and **Microsoft Ed
 
 ### 1. Get the Extension Folder
 
-- **Option A — Download Release ZIP (No Git required):** Download **`TabTidy-v1.2.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
+- **Option A — Download Release ZIP (No Git required):** Download **`TabTidy-v1.3.0.zip`** from the [latest GitHub Release](https://github.com/smedikon/TabTidy/releases/latest), extract it, and keep the folder in a permanent directory (for example, `C:\Users\<YourName>\Documents\TabTidy` on Windows or `~/Documents/TabTidy` on macOS). *(If using **Code → Download ZIP**, select the inner `TabTidy` folder where `manifest.json` sits directly inside.)*
 - **Option B — Clone with Git:**
   ```bash
   git clone https://github.com/smedikon/TabTidy.git

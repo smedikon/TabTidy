@@ -74,6 +74,39 @@
             <option value="5">After 5 sessions</option>
           </select>
         </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">Smart sub-group threshold</div>
+            <div class="setting-desc">Split repeated tabs from the same SharePoint site, code repository, or domain into their own named sub-group.</div>
+          </div>
+          <select id="sel-subgroup-threshold" class="input setting-select" aria-label="Smart sub-group threshold">
+            <option value="0">Off</option>
+            <option value="3">After 3 tabs</option>
+            <option value="4">After 4 tabs</option>
+            <option value="6">After 6 tabs</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">Auto-tidy new tabs</div>
+            <div class="setting-desc">Automatically sort newly opened web tabs into groups once they finish loading (always respects pinned and <em>Leave ungrouped</em> rules).</div>
+          </div>
+          <button id="chk-auto-tidy" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Auto-tidy new tabs">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <div class="setting-title">Scheduled Auto-Park</div>
+            <div class="setting-desc">Periodically unload inactive background tabs in the background (enforces at least a 15-minute idle safety delay even if Park threshold is Immediate).</div>
+          </div>
+          <button id="chk-auto-park" type="button" role="switch" aria-checked="false" class="switch-btn" aria-label="Scheduled Auto-Park">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -108,6 +141,14 @@
       </div>
 
       <div class="rules-stack">
+        <div class="rule-block rule-tester-block">
+          <h3>Rule tester</h3>
+          <div class="inline-form">
+            <input id="rule-test-url" type="text" class="input pattern-input" placeholder="Test URL or domain (e.g. docs.google.com/document/d/1)" aria-label="Test URL for rule tester">
+            <input id="rule-test-title" type="text" class="input pattern-input" placeholder="Optional page title" aria-label="Test page title for rule tester">
+          </div>
+          <div id="rule-test-result" class="rule-test-result">Enter a URL or title above to preview which group and rule matches it.</div>
+        </div>
         <div class="rule-block">
           <h3>Domain contains → category</h3>
           <form class="inline-form" data-rule-type="domain">
